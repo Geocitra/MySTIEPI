@@ -1,0 +1,185 @@
+import { CheckCircle2, GraduationCap, Users, XCircle } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { lecturerApi, type AdviseeItem } from '../../lib/lecturerApi';
+
+export function LecturerAdviseesPage() {
+  const [advisees, setAdvisees] = useState<AdviseeItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const loadAdvisees = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await lecturerApi.listAdvisees();
+      setAdvisees(res.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memuat daftar mahasiswa bimbingan PA');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadAdvisees();
+  }, [loadAdvisees]);
+
+  const handleUpdateKrs = async (enrollmentId: string, status: 'approved' | 'dropped') => {
+    setError(null);
+    setNotice(null);
+    try {
+      await lecturerApi.updateKrsStatus(enrollmentId, status);
+      setNotice(
+        status === 'approved' ? 'KRS mahasiswa berhasil disetujui.' : 'KRS mahasiswa di-drop.'
+      );
+      await loadAdvisees();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memperbarui status KRS');
+    }
+  };
+
+  return (
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+      <div>
+        <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase">
+          Perwalian Akademik (Dosen PA)
+        </h1>
+        <p className="text-sm text-zinc-600 mt-1">
+          Pantau mahasiswa bimbingan akademik dan setujui atau tinjau pengambilan KRS mereka.
+        </p>
+      </div>
+
+      {error && (
+        <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700">
+          {error}
+        </div>
+      )}
+      {notice && (
+        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700">
+          {notice}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="p-8 text-center font-mono text-xs text-zinc-500">
+          Memuat daftar mahasiswa bimbingan PA...
+        </div>
+      ) : advisees.length === 0 ? (
+        <div className="bg-white border border-zinc-200 rounded-2xl p-8 text-center space-y-2">
+          <Users className="w-8 h-8 text-zinc-400 mx-auto" />
+          <p className="text-sm text-zinc-600">
+            Belum ada mahasiswa bimbingan PA yang ditugaskan ke akun Anda.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {advisees.map((m) => {
+            const totalSks = m.enrollments
+              .filter((e) => e.status !== 'dropped')
+              .reduce((sum, e) => sum + e.kelas.mataKuliah.sks, 0);
+
+            return (
+              <div
+                key={m.id}
+                className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8]">
+                        NIM {m.nim}
+                      </span>
+                      <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#F7F5F0] text-zinc-700">
+                        {m.prodi.namaProdi} ({m.prodi.jenjang}) • Angkatan {m.angkatan}
+                      </span>
+                      <span className="font-mono text-[11px] uppercase px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                        {m.statusAkademik}
+                      </span>
+                    </div>
+                    <h2 className="font-display font-bold text-lg text-[#18181B]">
+                      {m.user.namaLengkap}
+                    </h2>
+                    <div className="text-xs text-zinc-500">{m.user.email}</div>
+                  </div>
+                  <div className="px-4 py-2 rounded-xl bg-[#F7F5F0] font-mono text-xs">
+                    <GraduationCap className="w-3.5 h-3.5 inline mr-1.5 text-[#1D4ED8]" />
+                    Total SKS Diambil: <strong>{totalSks} SKS</strong>
+                  </div>
+                </div>
+
+                {m.enrollments.length === 0 ? (
+                  <p className="text-xs text-zinc-500">Mahasiswa ini belum mengambil KRS.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-zinc-200 font-mono text-[11px] uppercase text-zinc-500">
+                          <th className="py-2 pr-4">Mata Kuliah</th>
+                          <th className="py-2 pr-4">Semester</th>
+                          <th className="py-2 pr-4">Status KRS</th>
+                          <th className="py-2">Aksi PA</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-100">
+                        {m.enrollments.map((enr) => (
+                          <tr key={enr.id}>
+                            <td className="py-2.5 pr-4">
+                              <span className="font-mono font-bold text-[#1D4ED8]">
+                                {enr.kelas.mataKuliah.kodeMk}
+                              </span>{' '}
+                              — {enr.kelas.mataKuliah.namaMk} ({enr.kelas.mataKuliah.sks} SKS, Kelas{' '}
+                              {enr.kelas.namaKelas})
+                            </td>
+                            <td className="py-2.5 pr-4 font-mono text-[11px] text-zinc-500">
+                              {enr.kelas.tahunAkademik.nama}
+                            </td>
+                            <td className="py-2.5 pr-4">
+                              <span
+                                className={`font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                                  enr.status === 'approved'
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : enr.status === 'draft'
+                                      ? 'bg-amber-100 text-amber-800'
+                                      : 'bg-red-100 text-red-700'
+                                }`}
+                              >
+                                {enr.status}
+                              </span>
+                            </td>
+                            <td className="py-2.5">
+                              <div className="flex flex-wrap gap-1.5">
+                                {enr.status === 'draft' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleUpdateKrs(enr.id, 'approved')}
+                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase hover:bg-emerald-700 cursor-pointer"
+                                  >
+                                    <CheckCircle2 className="w-3 h-3" /> Setujui
+                                  </button>
+                                )}
+                                {enr.status !== 'dropped' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleUpdateKrs(enr.id, 'dropped')}
+                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 font-mono text-[10px] font-bold uppercase hover:bg-red-100 cursor-pointer"
+                                  >
+                                    <XCircle className="w-3 h-3" /> Drop
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

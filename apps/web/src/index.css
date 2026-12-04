@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Roboto", sans-serif;
+  --font-sans: "Roboto", sans-serif;
+  --font-mono: "Roboto Mono", monospace;
+}
+
+@layer base {
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #18181b;
+  }
+}
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* =========================================================
+   LIFESTYLE LOOKBOOK (SATURDAYS THEME)
+   Ensures /ecosystem, /lsp, /academics, Navbar, Footer, Modal
+   match the Saturdays design tokens seamlessly.
+   ========================================================= */
+html[data-theme="saturdays"],
+html[data-theme="saturdays"] body,
+html[data-theme="saturdays"] .bg-\[\#F3F1EC\] {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+}
+
+html[data-theme="saturdays"] header {
+  border-bottom-width: 1px !important;
+  border-color: #e4e4e7 !important;
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(8px);
+}
+
+html[data-theme="saturdays"] .bg-\[\#CCFF00\] {
+  background-color: #f4f1ea !important;
+  color: #18181b !important;
+}
+
+html[data-theme="saturdays"] .bg-\[\#FF4D00\] {
+  background-color: #18181b !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="saturdays"] .bg-\[\#0A0A0A\] {
+  background-color: #18181b !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="saturdays"] .text-\[\#CCFF00\] {
+  color: #eab308 !important;
+}
+
+html[data-theme="saturdays"] .text-\[\#FF4D00\] {
+  color: #52525b !important;
+}
+
+html[data-theme="saturdays"] .brutal-shadow,
+html[data-theme="saturdays"] .brutal-shadow-lg,
+html[data-theme="saturdays"] .brutal-shadow-sm {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06) !important;
+}
+
+html[data-theme="saturdays"] main article,
+html[data-theme="saturdays"] main figure,
+html[data-theme="saturdays"] main div.border-3 {
+  border-width: 1px !important;
+  border-color: #e4e4e7 !important;
+  border-radius: 12px !important;
+}
+
+/* Section tidak memiliki outline/border */
+html[data-theme="saturdays"] main section {
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+html[data-theme="saturdays"] button:not([aria-label="Toggle Menu"]):not([aria-label="Buka Tanya STIEPI Bot"]),
+html[data-theme="saturdays"] a.border-2 {
+  border-radius: 9999px !important;
+  border-width: 1px !important;
+  border-color: #d4d4d8 !important;
+}
+
+html[data-theme="saturdays"] #root aside button {
+  border-radius: 0.75rem !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+}
+
+html[data-theme="saturdays"] .brutal-grid-bg {
+  background-image: none !important;
+}

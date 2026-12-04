@@ -1,0 +1,62 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import {
+  CreateDiscussionSchema,
+  SendChatMessageSchema,
+  SendPrivateChatSchema,
+  UuidParamSchema,
+} from '@mystiepi/shared';
+import { requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
+import { requireKelasAccess } from '../../shared/middlewares/ownership.middleware.js';
+import { validateRequest } from '../../shared/middlewares/validate.middleware.js';
+import {
+  createDiscussionController,
+  listChatMessagesController,
+  listDiscussionsByKelasController,
+  listPrivateMessagesController,
+  postChatMessageController,
+  sendPrivateMessageController,
+} from './communication.controller.js';
+
+const router = Router();
+const KelasIdParamSchema = z.object({ kelasId: z.string().uuid() });
+
+router.use(requireAuth);
+
+router.get(
+  '/kelas/:kelasId/discussions',
+  validateRequest({ params: KelasIdParamSchema }),
+  requireKelasAccess('kelasId'),
+  listDiscussionsByKelasController
+);
+router.post(
+  '/kelas/:kelasId/discussions',
+  requireRole(['admin_akademik', 'dosen']),
+  validateRequest({ params: KelasIdParamSchema, body: CreateDiscussionSchema }),
+  requireKelasAccess('kelasId'),
+  createDiscussionController
+);
+
+router.get(
+  '/discussions/:id/messages',
+  validateRequest({ params: UuidParamSchema }),
+  listChatMessagesController
+);
+router.post(
+  '/discussions/:id/messages',
+  validateRequest({ params: UuidParamSchema, body: SendChatMessageSchema }),
+  postChatMessageController
+);
+
+router.get(
+  '/private/:id',
+  validateRequest({ params: UuidParamSchema }),
+  listPrivateMessagesController
+);
+router.post(
+  '/private',
+  validateRequest({ body: SendPrivateChatSchema }),
+  sendPrivateMessageController
+);
+
+export default router;

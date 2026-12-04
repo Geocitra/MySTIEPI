@@ -1,0 +1,1328 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin_akademik
+  admin_academy
+  dosen
+  instruktur_asesor
+  mahasiswa
+  peserta_umum
+}
+
+enum AcademicStatus {
+  aktif
+  cuti
+  lulus
+  do
+}
+
+enum AttendanceEnforcement {
+  warn
+  block_uas
+}
+
+enum LateSubmissionMode {
+  reject
+  allow_penalty
+  require_approval
+}
+
+enum EnrollmentStatus {
+  draft
+  approved
+  dropped
+}
+
+enum DeliveryMode {
+  ONLINE_ASYNC
+  ONLINE_SYNC
+  OFFLINE_CAMPUS
+}
+
+enum BahanAjarType {
+  pdf
+  video
+  slide
+  link
+}
+
+enum PresensiStatus {
+  hadir
+  terlambat
+  izin
+  sakit
+  alpha
+}
+
+enum PresensiSource {
+  live_session
+  akses_materi
+  manual_dosen
+  dispensasi
+}
+
+enum SubmissionStatus {
+  submitted
+  graded
+  revision_needed
+}
+
+enum DispensationTargetType {
+  sesi
+  tugas
+  exam
+}
+
+enum DispensationKind {
+  sakit
+  izin
+  dinas_kerja
+}
+
+enum DispensationStatus {
+  pending
+  approved
+  rejected
+}
+
+enum DiscussionType {
+  grup_kelas
+  forum_sesi
+}
+
+enum LiveSessionStatus {
+  scheduled
+  live
+  ended
+  cancelled
+}
+
+enum AcademyCategory {
+  LANGUAGE_COMM
+  DIGITAL_TECH
+  CREATIVE_MEDIA
+  BUSINESS_MGMT
+  FINANCE_ACCOUNTING
+  PROF_SERVICES
+}
+
+enum CertificateType {
+  COURSE_COMPLETION
+  BNSP_COMPETENCY
+  INDUSTRY_VENDOR
+}
+
+enum ProgramKind {
+  PELATIHAN
+  SERTIFIKASI_LSP
+}
+
+enum TrainingDeliveryMode {
+  ONLINE
+  OFFLINE
+  BLENDED
+}
+
+enum ProgramAudience {
+  MAHASISWA_ONLY
+  UMUM_EXTERNAL
+  ALL
+}
+
+enum TrainingAttendanceStatus {
+  registered
+  attending
+  completed
+  failed
+}
+
+enum SkemaAssignmentRole {
+  INSTRUKTUR
+  ASESOR
+}
+
+enum PraAsesmenStatus {
+  NOT_SUBMITTED
+  SUBMITTED
+  APPROVED
+  REVISION_NEEDED
+}
+
+enum ExamType {
+  quiz
+  uts
+  uas
+  sertifikasi
+  tryout
+  pmb_seleksi
+}
+
+enum SoalType {
+  pg
+  esai
+  studi_kasus
+}
+
+enum AttemptStatus {
+  in_progress
+  submitted
+  auto_submitted
+  pending_assessor_review
+  graded
+  excused
+}
+
+enum CertificateStatus {
+  active
+  revoked
+}
+
+enum SertifikasiEnrollmentStatus {
+  pending_payment
+  active
+  completed
+  expired
+}
+
+enum TransactionItemType {
+  CERTIFICATION
+  ACADEMY_COURSE
+  TUITION
+  EVENT_TICKET
+}
+
+enum TransactionStatus {
+  pending
+  settlement
+  expire
+  cancel
+  deny
+  refund
+}
+
+enum CommissionStatus {
+  NONE
+  PENDING_SETTLEMENT
+  ELIGIBLE
+  CANCELLED_REFUND
+  PAID
+}
+
+enum PmbJalur {
+  reguler
+  karyawan
+  beasiswa
+  pindahan
+}
+
+enum PmbStatus {
+  draft
+  pending_payment
+  verified
+  revision_needed
+  selection_test
+  passed
+  re_registration_pending
+  re_registered
+  rejected
+  converted
+}
+
+enum TicketCategory {
+  PPID_INFORMASI
+  PPID_KEBERATAN
+  PENGADUAN_LAYANAN
+  HELPDESK_LMS
+}
+
+enum TicketStatus {
+  open
+  in_review
+  responded
+  closed
+}
+
+enum DataChangeStatus {
+  pending
+  approved
+  rejected
+}
+
+enum PublicDocCategory {
+  AKREDITASI
+  PANDUAN
+  LAPORAN_AMI
+  LAPORAN_KEUANGAN
+  KALENDER_AKADEMIK
+}
+
+enum CmsPostType {
+  BERITA
+  AGENDA
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique @db.VarChar(120)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  namaLengkap  String    @map("nama_lengkap") @db.VarChar(120)
+  noHp         String?   @map("no_hp") @db.VarChar(20)
+  avatarUrl    String?   @map("avatar_url") @db.Text
+  primaryRole  UserRole  @map("primary_role")
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  mahasiswaProfile         MahasiswaProfile?
+  dosenProfile             DosenProfile?
+  publicParticipantProfile PublicParticipantProfile?
+  refreshTokens            RefreshToken[]
+  activityLogs             ActivityLog[]
+  chatMessages             ChatMessage[]
+  sentPrivateMessages      PrivateChatMessage[]      @relation("PrivateChatSender")
+  receivedPrivateMessages  PrivateChatMessage[]      @relation("PrivateChatRecipient")
+  sertifikasiEnrollments   SertifikasiEnrollment[]
+  examAttempts             ExamAttempt[]
+  certificates             Certificate[]
+  createdAnnouncements     Announcement[]            @relation("AnnouncementCreator")
+  uploadedBahanAjars       BahanAjar[]               @relation("BahanAjarUploader")
+  gradedSubmissions        TugasSubmission[]         @relation("SubmissionGrader")
+  reviewedDispensations    IzinDispensasi[]          @relation("DispensasiReviewer")
+  createdLiveSessions      LiveSession[]             @relation("LiveSessionCreator")
+  finalizedNilais          NilaiAkhir[]              @relation("NilaiFinalizer")
+  createdBankSoals         BankSoal[]                @relation("BankSoalCreator")
+  createdExams             Exam[]                    @relation("ExamCreator")
+  reviewedExamAttempts     ExamAttempt[]             @relation("AttemptReviewer")
+  transactions             Transaction[]             @relation("TransactionBuyer")
+  referralTransactions     Transaction[]             @relation("GrowthPartnerReferrer")
+  convertedFromPmb         PmbApplicant?             @relation("PmbConvertedUser")
+  pmbApplications          PmbApplicant[]            @relation("PmbApplicantUser")
+  submittedTickets         PublicTicket[]            @relation("TicketCreator")
+  handledTickets           PublicTicket[]            @relation("TicketHandler")
+  reviewedDataChanges      DataChangeRequest[]       @relation("DataChangeReviewer")
+  uploadedPublicDocs       PublicDocument[]          @relation("PublicDocCreator")
+  createdCmsPosts          CmsPost[]                 @relation("CmsPostCreator")
+  trainingAttendances      TrainingAttendance[]      @relation("TrainingParticipant")
+  verifiedTrainings        TrainingAttendance[]      @relation("TrainingVerifier")
+  skemaAssignments         SkemaAssessor[]           @relation("SkemaAssessorUser")
+  assignedSkemas           SkemaAssessor[]           @relation("SkemaAssessorAssigner")
+  verifiedPraAsesmens      SertifikasiEnrollment[]   @relation("PraAsesmenVerifier")
+  verifiedMahasiswaDocs    MahasiswaDocument[]       @relation("MahasiswaDocVerifier")
+  createdCalendarEvents    AcademicCalendarEvent[]   @relation("CalendarEventCreator")
+
+  @@index([primaryRole, isActive])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(255)
+  userAgent String?   @map("user_agent") @db.VarChar(255)
+  ipAddress String?   @map("ip_address") @db.VarChar(64)
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model ProgramStudi {
+  id        String   @id @default(uuid()) @db.Uuid
+  kodeProdi String   @unique @map("kode_prodi") @db.VarChar(20)
+  namaProdi String   @map("nama_prodi") @db.VarChar(100)
+  jenjang   String   @db.VarChar(10)
+  fakultas  String?  @db.VarChar(120)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  mahasiswas    MahasiswaProfile[]
+  dosens        DosenProfile[]
+  mataKuliahs   MataKuliah[]
+  announcements Announcement[]
+  pmbPilihan1   PmbApplicant[]     @relation("PmbProdi1")
+  pmbPilihan2   PmbApplicant[]     @relation("PmbProdi2")
+
+  @@map("program_studis")
+}
+
+model DosenProfile {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @unique @map("user_id") @db.Uuid
+  nidn            String   @unique @db.VarChar(30)
+  prodiId         String   @map("prodi_id") @db.Uuid
+  jabatanAkademik String?  @map("jabatan_akademik") @db.VarChar(80)
+  spesialisasi    String?  @db.VarChar(120)
+  isAsesor        Boolean  @default(false) @map("is_asesor")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prodi           ProgramStudi       @relation(fields: [prodiId], references: [id], onDelete: Restrict)
+  bimbinganKrs    MahasiswaProfile[] @relation("DosenPA")
+  kelasDiampu     KelasKuliah[]
+
+  @@index([prodiId])
+  @@map("dosen_profiles")
+}
+
+model MahasiswaProfile {
+  id                 String         @id @default(uuid()) @db.Uuid
+  userId             String         @unique @map("user_id") @db.Uuid
+  nim                String         @unique @db.VarChar(30)
+  prodiId            String         @map("prodi_id") @db.Uuid
+  angkatan           Int
+  statusAkademik     AcademicStatus @default(aktif) @map("status_akademik")
+  dosenPaId          String?        @map("dosen_pa_id") @db.Uuid
+  layananStudi       String?        @default("Reguler") @map("layanan_studi") @db.VarChar(60)
+  unitKampus         String?        @default("Kampus Pusat - STIEPI") @map("unit_kampus") @db.VarChar(120)
+  pokjar             String?        @db.VarChar(120)
+  masaRegistrasiAwal String?        @map("masa_registrasi_awal") @db.VarChar(40)
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prodi       ProgramStudi  @relation(fields: [prodiId], references: [id], onDelete: Restrict)
+  dosenPa     DosenProfile? @relation("DosenPA", fields: [dosenPaId], references: [id], onDelete: SetNull)
+  enrollments Enrollment[]
+  presensis          Presensi[]
+  submissions        TugasSubmission[]
+  dispensasis        IzinDispensasi[]
+  dataChangeRequests DataChangeRequest[]
+  biodata            MahasiswaBiodata?
+  documents          MahasiswaDocument[]
+
+  @@index([prodiId, angkatan])
+  @@map("mahasiswa_profiles")
+}
+
+model PublicParticipantProfile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  nik       String?  @db.VarChar(30)
+  instansi  String?  @db.VarChar(120)
+  jabatan   String?  @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("public_participant_profiles")
+}
+
+model AcademicPolicy {
+  id                    String                @id @default(uuid()) @db.Uuid
+  kode                  String                @unique @db.VarChar(40)
+  nama                  String                @db.VarChar(120)
+  minAttendancePercent    Int                   @default(75) @map("min_attendance_percent")
+  attendanceEnforcement   AttendanceEnforcement @default(warn) @map("attendance_enforcement")
+  attendanceOpenBeforeMin Int                   @default(15) @map("attendance_open_before_min")
+  attendanceToleranceMin  Int                   @default(15) @map("attendance_tolerance_min")
+  lateSubmissionMode    LateSubmissionMode    @default(require_approval) @map("late_submission_mode")
+  latePenaltyPerDay     Int                   @default(10) @map("late_penalty_per_day")
+  examGracePeriodSec    Int                   @default(60) @map("exam_grace_period_sec")
+  gradingScaleJson      Json                  @map("grading_scale_json")
+  isDefault             Boolean               @default(false) @map("is_default")
+  createdAt             DateTime              @default(now()) @map("created_at")
+  updatedAt             DateTime              @updatedAt @map("updated_at")
+
+  @@map("academic_policies")
+}
+
+model ActivityLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String?  @map("user_id") @db.Uuid
+  action       String   @db.VarChar(80)
+  entityType   String   @map("entity_type") @db.VarChar(60)
+  entityId     String?  @map("entity_id") @db.VarChar(64)
+  metadataJson Json?    @map("metadata_json")
+  ipAddress    String?  @map("ip_address") @db.VarChar(64)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+  @@map("activity_logs")
+}
+
+model TahunAkademik {
+  id         String   @id @default(uuid()) @db.Uuid
+  kode       String   @unique @db.VarChar(10)
+  nama       String   @db.VarChar(80)
+  isActive   Boolean  @default(false) @map("is_active")
+  krsStartAt DateTime @map("krs_start_at")
+  krsEndAt   DateTime @map("krs_end_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  kelasKuliahs   KelasKuliah[]
+  pmbPeriods     PmbPeriod[]
+  transactions   Transaction[]
+  calendarEvents AcademicCalendarEvent[]
+
+  @@index([isActive])
+  @@map("tahun_akademiks")
+}
+
+model MataKuliah {
+  id            String   @id @default(uuid()) @db.Uuid
+  prodiId       String   @map("prodi_id") @db.Uuid
+  kodeMk        String   @unique @map("kode_mk") @db.VarChar(25)
+  namaMk        String   @map("nama_mk") @db.VarChar(120)
+  sks           Int
+  semesterPaket Int      @map("semester_paket")
+  deskripsi     String?  @db.Text
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  prodi        ProgramStudi  @relation(fields: [prodiId], references: [id], onDelete: Restrict)
+  kelasKuliahs KelasKuliah[]
+  bahanAjars   BahanAjar[]
+  bankSoals    BankSoal[]
+
+  @@index([prodiId, semesterPaket])
+  @@map("mata_kuliahs")
+}
+
+model KelasKuliah {
+  id              String   @id @default(uuid()) @db.Uuid
+  mataKuliahId    String   @map("mata_kuliah_id") @db.Uuid
+  tahunAkademikId String   @map("tahun_akademik_id") @db.Uuid
+  dosenId         String   @map("dosen_id") @db.Uuid
+  namaKelas       String   @map("nama_kelas") @db.VarChar(30)
+  kuota           Int
+  bobotPresensi   Int      @default(15) @map("bobot_presensi")
+  bobotTugas      Int      @default(25) @map("bobot_tugas")
+  bobotUts        Int      @default(30) @map("bobot_uts")
+  bobotUas           Int       @default(30) @map("bobot_uas")
+  metodePembelajaran String?   @default("Tuweb / Tuton") @map("metode_pembelajaran") @db.VarChar(60)
+  hari               String?   @db.VarChar(20)
+  jamMulai           String?   @map("jam_mulai") @db.VarChar(10)
+  jamSelesai         String?   @map("jam_selesai") @db.VarChar(10)
+  lokasi             String?   @default("LMS MySTIEPI (Online)") @db.VarChar(120)
+  tanggalMulai       DateTime? @map("tanggal_mulai") @db.Date
+  isActive           Boolean   @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  mataKuliah    MataKuliah       @relation(fields: [mataKuliahId], references: [id], onDelete: Restrict)
+  tahunAkademik TahunAkademik    @relation(fields: [tahunAkademikId], references: [id], onDelete: Restrict)
+  dosen         DosenProfile     @relation(fields: [dosenId], references: [id], onDelete: Restrict)
+  enrollments   Enrollment[]
+  sesiKuliahs   SesiKuliah[]
+  tugasList     Tugas[]
+  dispensasis   IzinDispensasi[]
+  discussions   Discussion[]
+  liveSessions  LiveSession[]
+  exams         Exam[]
+  announcements Announcement[]
+
+  @@unique([mataKuliahId, tahunAkademikId, namaKelas])
+  @@index([tahunAkademikId, dosenId])
+  @@map("kelas_kuliahs")
+}
+
+model Enrollment {
+  id           String           @id @default(uuid()) @db.Uuid
+  mahasiswaId  String           @map("mahasiswa_id") @db.Uuid
+  kelasId      String           @map("kelas_id") @db.Uuid
+  status           EnrollmentStatus @default(draft)
+  enrolledAt       DateTime         @default(now()) @map("enrolled_at")
+  approvedAt       DateTime?        @map("approved_at")
+  tutonActivatedAt DateTime?        @map("tuton_activated_at")
+  droppedAt        DateTime?        @map("dropped_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  mahasiswa  MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
+  kelas      KelasKuliah      @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  nilaiAkhir NilaiAkhir?
+
+  @@unique([mahasiswaId, kelasId])
+  @@index([kelasId, status])
+  @@map("enrollments")
+}
+
+model Announcement {
+  id          String   @id @default(uuid()) @db.Uuid
+  judul       String   @db.VarChar(160)
+  konten      String   @db.Text
+  targetRole  String   @default("all") @map("target_role") @db.VarChar(30)
+  prodiId     String?  @map("prodi_id") @db.Uuid
+  kelasId     String?  @map("kelas_id") @db.Uuid
+  createdById String   @map("created_by_id") @db.Uuid
+  publishedAt DateTime @default(now()) @map("published_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  prodi     ProgramStudi? @relation(fields: [prodiId], references: [id], onDelete: SetNull)
+  kelas     KelasKuliah?  @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  createdBy User          @relation("AnnouncementCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([targetRole, publishedAt])
+  @@index([kelasId, publishedAt])
+  @@map("announcements")
+}
+
+model SesiKuliah {
+  id           String       @id @default(uuid()) @db.Uuid
+  kelasId      String       @map("kelas_id") @db.Uuid
+  pertemuanKe  Int          @map("pertemuan_ke")
+  judul        String       @db.VarChar(160)
+  deskripsi    String?      @db.Text
+  deliveryMode DeliveryMode @default(ONLINE_ASYNC) @map("delivery_mode")
+  unlockAt      DateTime?    @map("unlock_at")
+  lockAt        DateTime?    @map("lock_at")
+  attendancePin String?      @map("attendance_pin") @db.VarChar(10)
+  bapSummary    String?      @map("bap_summary") @db.Text
+  bapRecordedAt DateTime?    @map("bap_recorded_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  kelas        KelasKuliah   @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  bahanAjars   BahanAjar[]
+  presensis    Presensi[]
+  tugasList    Tugas[]
+  discussions  Discussion[]
+  liveSessions LiveSession[]
+
+  @@unique([kelasId, pertemuanKe])
+  @@map("sesi_kuliahs")
+}
+
+model BahanAjar {
+  id              String        @id @default(uuid()) @db.Uuid
+  mataKuliahId    String        @map("mata_kuliah_id") @db.Uuid
+  sesiId          String?       @map("sesi_id") @db.Uuid
+  judul           String        @db.VarChar(160)
+  tipe            BahanAjarType
+  fileUrl         String        @map("file_url") @db.VarChar(500)
+  isLibraryMaster Boolean       @default(false) @map("is_library_master")
+  uploadedById    String        @map("uploaded_by_id") @db.Uuid
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  mataKuliah MataKuliah  @relation(fields: [mataKuliahId], references: [id], onDelete: Restrict)
+  sesi       SesiKuliah? @relation(fields: [sesiId], references: [id], onDelete: SetNull)
+  uploadedBy User        @relation("BahanAjarUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  @@index([mataKuliahId, isLibraryMaster])
+  @@index([sesiId])
+  @@map("bahan_ajars")
+}
+
+model Presensi {
+  id          String         @id @default(uuid()) @db.Uuid
+  sesiId      String         @map("sesi_id") @db.Uuid
+  mahasiswaId String         @map("mahasiswa_id") @db.Uuid
+  status      PresensiStatus
+  sumber      PresensiSource
+  lateMinutes Int            @default(0) @map("late_minutes")
+  recordedAt  DateTime       @default(now()) @map("recorded_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  sesi      SesiKuliah       @relation(fields: [sesiId], references: [id], onDelete: Restrict)
+  mahasiswa MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
+
+  @@unique([sesiId, mahasiswaId])
+  @@index([mahasiswaId])
+  @@map("presensis")
+}
+
+model Tugas {
+  id           String    @id @default(uuid()) @db.Uuid
+  kelasId      String    @map("kelas_id") @db.Uuid
+  sesiId       String?   @map("sesi_id") @db.Uuid
+  judul        String    @db.VarChar(160)
+  instruksi    String    @db.Text
+  lampiranUrl  String?   @map("lampiran_url") @db.VarChar(500)
+  deadlineAt   DateTime  @map("deadline_at")
+  hardCutoffAt DateTime? @map("hard_cutoff_at")
+  allowLate    Boolean   @default(false) @map("allow_late")
+  maxFileMb    Int       @default(10) @map("max_file_mb")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  kelas       KelasKuliah       @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  sesi        SesiKuliah?       @relation(fields: [sesiId], references: [id], onDelete: SetNull)
+  submissions TugasSubmission[]
+
+  @@index([kelasId, deadlineAt])
+  @@map("tugas")
+}
+
+model TugasSubmission {
+  id               String           @id @default(uuid()) @db.Uuid
+  tugasId          String           @map("tugas_id") @db.Uuid
+  mahasiswaId      String           @map("mahasiswa_id") @db.Uuid
+  fileUrl          String           @map("file_url") @db.VarChar(500)
+  fileHash         String           @map("file_hash") @db.VarChar(64)
+  catatanMahasiswa String?          @map("catatan_mahasiswa") @db.Text
+  submittedAt      DateTime         @default(now()) @map("submitted_at")
+  isLate           Boolean          @default(false) @map("is_late")
+  lateMinutes      Int              @default(0) @map("late_minutes")
+  penaltyPercent   Int              @default(0) @map("penalty_percent")
+  status           SubmissionStatus @default(submitted)
+  nilai            Decimal?         @db.Decimal(5, 2)
+  feedbackDosen    String?          @map("feedback_dosen") @db.Text
+  gradedById       String?          @map("graded_by_id") @db.Uuid
+  gradedAt         DateTime?        @map("graded_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  tugas     Tugas            @relation(fields: [tugasId], references: [id], onDelete: Restrict)
+  mahasiswa MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
+  gradedBy  User?            @relation("SubmissionGrader", fields: [gradedById], references: [id], onDelete: Restrict)
+
+  @@unique([tugasId, mahasiswaId])
+  @@index([mahasiswaId, status])
+  @@map("tugas_submissions")
+}
+
+model IzinDispensasi {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  mahasiswaId        String                 @map("mahasiswa_id") @db.Uuid
+  kelasId            String                 @map("kelas_id") @db.Uuid
+  targetType         DispensationTargetType @map("target_type")
+  targetId           String                 @map("target_id") @db.Uuid
+  jenis              DispensationKind
+  alasan             String                 @db.Text
+  buktiUrl           String                 @map("bukti_url") @db.VarChar(500)
+  status             DispensationStatus     @default(pending)
+  extendedDeadlineAt DateTime?              @map("extended_deadline_at")
+  catatanReviewer    String?                @map("catatan_reviewer") @db.Text
+  reviewedById       String?                @map("reviewed_by_id") @db.Uuid
+  reviewedAt         DateTime?              @map("reviewed_at")
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+
+  mahasiswa  MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
+  kelas      KelasKuliah      @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  reviewedBy User?            @relation("DispensasiReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([kelasId, status])
+  @@index([mahasiswaId, targetType, targetId])
+  @@map("izin_dispensasis")
+}
+
+model Discussion {
+  id        String         @id @default(uuid()) @db.Uuid
+  kelasId   String         @map("kelas_id") @db.Uuid
+  sesiId    String?        @map("sesi_id") @db.Uuid
+  nama      String         @db.VarChar(120)
+  tipe      DiscussionType @default(grup_kelas)
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  kelas    KelasKuliah   @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  sesi     SesiKuliah?   @relation(fields: [sesiId], references: [id], onDelete: SetNull)
+  messages ChatMessage[]
+
+  @@index([kelasId, tipe])
+  @@map("discussions")
+}
+
+model ChatMessage {
+  id            String   @id @default(uuid()) @db.Uuid
+  discussionId  String   @map("discussion_id") @db.Uuid
+  senderId      String   @map("sender_id") @db.Uuid
+  message       String?  @db.Text
+  attachmentUrl String?  @map("attachment_url") @db.VarChar(500)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  discussion Discussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  sender     User       @relation(fields: [senderId], references: [id], onDelete: Restrict)
+
+  @@index([discussionId, createdAt])
+  @@map("chat_messages")
+}
+
+model PrivateChatMessage {
+  id          String   @id @default(uuid()) @db.Uuid
+  senderId    String   @map("sender_id") @db.Uuid
+  recipientId String   @map("recipient_id") @db.Uuid
+  roomKey     String   @map("room_key") @db.VarChar(100)
+  message     String   @db.Text
+  isRead      Boolean  @default(false) @map("is_read")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  sender    User @relation("PrivateChatSender", fields: [senderId], references: [id], onDelete: Restrict)
+  recipient User @relation("PrivateChatRecipient", fields: [recipientId], references: [id], onDelete: Restrict)
+
+  @@index([roomKey, createdAt])
+  @@index([recipientId, isRead])
+  @@map("private_chat_messages")
+}
+
+model LiveSession {
+  id           String            @id @default(uuid()) @db.Uuid
+  kelasId      String            @map("kelas_id") @db.Uuid
+  sesiId       String?           @map("sesi_id") @db.Uuid
+  judul        String            @db.VarChar(160)
+  roomName     String            @unique @map("room_name") @db.VarChar(120)
+  scheduledAt  DateTime          @map("scheduled_at")
+  startedAt    DateTime?         @map("started_at")
+  endedAt      DateTime?         @map("ended_at")
+  recordingUrl String?           @map("recording_url") @db.VarChar(500)
+  status       LiveSessionStatus @default(scheduled)
+  createdById  String            @map("created_by_id") @db.Uuid
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  kelas     KelasKuliah @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  sesi      SesiKuliah? @relation(fields: [sesiId], references: [id], onDelete: SetNull)
+  createdBy User        @relation("LiveSessionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([kelasId, scheduledAt])
+  @@map("live_sessions")
+}
+
+model NilaiAkhir {
+  id             String    @id @default(uuid()) @db.Uuid
+  enrollmentId   String    @unique @map("enrollment_id") @db.Uuid
+  skorPresensi   Decimal   @default(0) @map("skor_presensi") @db.Decimal(5, 2)
+  skorTugas      Decimal   @default(0) @map("skor_tugas") @db.Decimal(5, 2)
+  skorUts        Decimal   @default(0) @map("skor_uts") @db.Decimal(5, 2)
+  skorUas        Decimal   @default(0) @map("skor_uas") @db.Decimal(5, 2)
+  skorTotal      Decimal   @default(0) @map("skor_total") @db.Decimal(5, 2)
+  nilaiHuruf     String    @map("nilai_huruf") @db.VarChar(4)
+  bobotMutu      Decimal   @map("bobot_mutu") @db.Decimal(3, 2)
+  isLulus        Boolean   @map("is_lulus")
+  isFinalized    Boolean   @default(false) @map("is_finalized")
+  finalizedById  String?   @map("finalized_by_id") @db.Uuid
+  finalizedAt    DateTime? @map("finalized_at")
+  snapshotKodeMk String?   @map("snapshot_kode_mk") @db.VarChar(25)
+  snapshotNamaMk String?   @map("snapshot_nama_mk") @db.VarChar(120)
+  snapshotSks    Int?      @map("snapshot_sks")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  enrollment  Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  finalizedBy User?      @relation("NilaiFinalizer", fields: [finalizedById], references: [id], onDelete: Restrict)
+
+  @@map("nilai_akhirs")
+}
+
+model SkemaSertifikasi {
+  id                     String               @id @default(uuid()) @db.Uuid
+  kodeSkema              String               @unique @map("kode_skema") @db.VarChar(30)
+  namaSkema              String               @map("nama_skema") @db.VarChar(160)
+  deskripsi              String?              @db.Text
+  academyCategory        AcademyCategory      @map("academy_category")
+  certificateType        CertificateType      @map("certificate_type")
+  programKind            ProgramKind          @default(PELATIHAN) @map("program_kind")
+  deliveryMode           TrainingDeliveryMode @default(ONLINE) @map("delivery_mode")
+  targetAudience         ProgramAudience      @default(MAHASISWA_ONLY) @map("target_audience")
+  lokasiOffline          String?              @map("lokasi_offline") @db.VarChar(200)
+  jadwalMulai            DateTime?            @map("jadwal_mulai")
+  jadwalSelesai          DateTime?            @map("jadwal_selesai")
+  prerequisiteSkemaId    String?              @map("prerequisite_skema_id") @db.Uuid
+  externalPortalUrl      String?              @map("external_portal_url") @db.VarChar(500)
+  issuerName             String               @map("issuer_name") @db.VarChar(160)
+  lspSchemeCode          String?              @map("lsp_scheme_code") @db.VarChar(60)
+  isCountedForGraduation Boolean              @default(true) @map("is_counted_for_graduation")
+  biaya                  Decimal              @default(0) @db.Decimal(12, 2)
+  durasiMenit            Int                  @map("durasi_menit")
+  passingGrade           Decimal              @default(75) @map("passing_grade") @db.Decimal(5, 2)
+  maxAttempts            Int                  @default(2) @map("max_attempts")
+  masaBerlakuBulan       Int?                 @map("masa_berlaku_bulan")
+  isPublished            Boolean              @default(false) @map("is_published")
+  createdAt              DateTime             @default(now()) @map("created_at")
+  updatedAt              DateTime             @updatedAt @map("updated_at")
+
+  prerequisiteSkema   SkemaSertifikasi?       @relation("SkemaPrerequisite", fields: [prerequisiteSkemaId], references: [id], onDelete: SetNull)
+  dependentSkemas     SkemaSertifikasi[]      @relation("SkemaPrerequisite")
+  enrollments         SertifikasiEnrollment[]
+  trainingAttendances TrainingAttendance[]
+  bankSoals           BankSoal[]
+  exams               Exam[]
+  certificates        Certificate[]
+  assessors           SkemaAssessor[]
+
+  @@index([academyCategory, certificateType, isPublished])
+  @@index([programKind, deliveryMode, targetAudience, isPublished])
+  @@map("skema_sertifikasis")
+}
+
+model SertifikasiEnrollment {
+  id            String                      @id @default(uuid()) @db.Uuid
+  userId        String                      @map("user_id") @db.Uuid
+  skemaId       String                      @map("skema_id") @db.Uuid
+  referralCode  String?                     @map("referral_code") @db.VarChar(30)
+  transactionId String?                     @map("transaction_id") @db.Uuid
+  status                 SertifikasiEnrollmentStatus @default(pending_payment)
+  activatedAt            DateTime?                   @map("activated_at")
+  praAsesmenStatus       PraAsesmenStatus            @default(NOT_SUBMITTED) @map("pra_asesmen_status")
+  portfolioUrl           String?                     @map("portfolio_url") @db.VarChar(500)
+  selfAssessmentNotes    String?                     @map("self_assessment_notes") @db.Text
+  praAsesmenNote         String?                     @map("pra_asesmen_note") @db.Text
+  praAsesmenVerifiedById String?                     @map("pra_asesmen_verified_by_id") @db.Uuid
+  praAsesmenVerifiedAt   DateTime?                   @map("pra_asesmen_verified_at")
+  createdAt              DateTime                    @default(now()) @map("created_at")
+  updatedAt              DateTime                    @updatedAt @map("updated_at")
+
+  user                 User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  skema                SkemaSertifikasi    @relation(fields: [skemaId], references: [id], onDelete: Restrict)
+  transaction          Transaction?        @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  praAsesmenVerifiedBy User?               @relation("PraAsesmenVerifier", fields: [praAsesmenVerifiedById], references: [id], onDelete: SetNull)
+  trainingAttendance   TrainingAttendance?
+
+  @@unique([userId, skemaId])
+  @@index([status])
+  @@map("sertifikasi_enrollments")
+}
+
+model SkemaAssessor {
+  id             String              @id @default(uuid()) @db.Uuid
+  skemaId        String              @map("skema_id") @db.Uuid
+  userId         String              @map("user_id") @db.Uuid
+  assignmentRole SkemaAssignmentRole @default(ASESOR) @map("assignment_role")
+  assignedById   String?             @map("assigned_by_id") @db.Uuid
+  createdAt      DateTime            @default(now()) @map("created_at")
+
+  skema      SkemaSertifikasi @relation(fields: [skemaId], references: [id], onDelete: Cascade)
+  user       User             @relation("SkemaAssessorUser", fields: [userId], references: [id], onDelete: Cascade)
+  assignedBy User?            @relation("SkemaAssessorAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@unique([skemaId, userId])
+  @@index([userId])
+  @@map("skema_assessors")
+}
+
+model TrainingAttendance {
+  id           String                   @id @default(uuid()) @db.Uuid
+  enrollmentId String                   @unique @map("enrollment_id") @db.Uuid
+  userId       String                   @map("user_id") @db.Uuid
+  skemaId      String                   @map("skema_id") @db.Uuid
+  status       TrainingAttendanceStatus @default(registered)
+  notes        String?                  @db.Text
+  verifiedById String?                  @map("verified_by_id") @db.Uuid
+  verifiedAt   DateTime?                @map("verified_at")
+  createdAt    DateTime                 @default(now()) @map("created_at")
+  updatedAt    DateTime                 @updatedAt @map("updated_at")
+
+  enrollment SertifikasiEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  user       User                  @relation("TrainingParticipant", fields: [userId], references: [id], onDelete: Restrict)
+  skema      SkemaSertifikasi      @relation(fields: [skemaId], references: [id], onDelete: Restrict)
+  verifiedBy User?                 @relation("TrainingVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([skemaId, status])
+  @@map("training_attendances")
+}
+
+model BankSoal {
+  id           String   @id @default(uuid()) @db.Uuid
+  skemaId      String?  @map("skema_id") @db.Uuid
+  mataKuliahId String?  @map("mata_kuliah_id") @db.Uuid
+  pmbPeriodId  String?  @map("pmb_period_id") @db.Uuid
+  tipe         SoalType
+  pertanyaan   String   @db.Text
+  opsiJson     Json?    @map("opsi_json")
+  kunciJawaban String   @map("kunci_jawaban") @db.Text
+  bobotPoin    Int      @default(1) @map("bobot_poin")
+  createdById  String   @map("created_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  skema      SkemaSertifikasi? @relation(fields: [skemaId], references: [id], onDelete: Restrict)
+  mataKuliah MataKuliah?       @relation(fields: [mataKuliahId], references: [id], onDelete: Restrict)
+  pmbPeriod  PmbPeriod?        @relation(fields: [pmbPeriodId], references: [id], onDelete: Restrict)
+  createdBy  User              @relation("BankSoalCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([skemaId])
+  @@index([mataKuliahId])
+  @@index([pmbPeriodId])
+  @@map("bank_soals")
+}
+
+model Exam {
+  id           String   @id @default(uuid()) @db.Uuid
+  kelasId      String?  @map("kelas_id") @db.Uuid
+  skemaId      String?  @map("skema_id") @db.Uuid
+  pmbPeriodId  String?  @map("pmb_period_id") @db.Uuid
+  jenis        ExamType
+  judul        String   @db.VarChar(160)
+  windowStart  DateTime @map("window_start")
+  windowEnd    DateTime @map("window_end")
+  durasiMenit  Int      @map("durasi_menit")
+  jumlahSoal   Int      @map("jumlah_soal")
+  isRandomized Boolean  @default(true) @map("is_randomized")
+  passingGrade Decimal  @default(70) @map("passing_grade") @db.Decimal(5, 2)
+  maxAttempts  Int      @default(1) @map("max_attempts")
+  createdById  String   @map("created_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  kelas     KelasKuliah?      @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  skema     SkemaSertifikasi? @relation(fields: [skemaId], references: [id], onDelete: Restrict)
+  pmbPeriod PmbPeriod?        @relation(fields: [pmbPeriodId], references: [id], onDelete: Restrict)
+  createdBy User              @relation("ExamCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  attempts  ExamAttempt[]
+
+  @@index([kelasId, jenis])
+  @@index([skemaId, jenis])
+  @@index([pmbPeriodId, jenis])
+  @@map("exams")
+}
+
+model ExamAttempt {
+  id              String        @id @default(uuid()) @db.Uuid
+  examId          String        @map("exam_id") @db.Uuid
+  userId          String        @map("user_id") @db.Uuid
+  attemptNo       Int           @map("attempt_no")
+  startedAt       DateTime      @default(now()) @map("started_at")
+  expiresAt       DateTime      @map("expires_at")
+  submittedAt     DateTime?     @map("submitted_at")
+  status          AttemptStatus @default(in_progress)
+  soalOrderJson   Json          @map("soal_order_json")
+  jawabanJson     Json          @default("{}") @map("jawaban_json")
+  skorAkhir       Decimal?      @map("skor_akhir") @db.Decimal(5, 2)
+  isPassed        Boolean?      @map("is_passed")
+  tabSwitchCount  Int           @default(0) @map("tab_switch_count")
+  catatanAsesor   String?       @map("catatan_asesor") @db.Text
+  reviewedById    String?       @map("reviewed_by_id") @db.Uuid
+  reviewedAt      DateTime?     @map("reviewed_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  exam        Exam         @relation(fields: [examId], references: [id], onDelete: Restrict)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  reviewedBy  User?        @relation("AttemptReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+  certificate Certificate?
+
+  @@unique([examId, userId, attemptNo])
+  @@index([status, expiresAt])
+  @@map("exam_attempts")
+}
+
+model Certificate {
+  id                String            @id @default(uuid()) @db.Uuid
+  userId            String            @map("user_id") @db.Uuid
+  skemaId           String            @map("skema_id") @db.Uuid
+  examAttemptId     String?           @unique @map("exam_attempt_id") @db.Uuid
+  nomorSertifikat   String            @unique @map("nomor_sertifikat") @db.VarChar(80)
+  verificationToken String            @unique @default(uuid()) @map("verification_token") @db.Uuid
+  certificateType   CertificateType   @map("certificate_type")
+  issuerName        String            @map("issuer_name") @db.VarChar(160)
+  status            CertificateStatus @default(active)
+  revokeReason      String?           @map("revoke_reason") @db.Text
+  issuedAt          DateTime          @default(now()) @map("issued_at")
+  expiredAt         DateTime?         @map("expired_at")
+  pdfUrl            String?           @map("pdf_url") @db.VarChar(500)
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  skema       SkemaSertifikasi @relation(fields: [skemaId], references: [id], onDelete: Restrict)
+  examAttempt ExamAttempt?     @relation(fields: [examAttemptId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status])
+  @@map("certificates")
+}
+
+model Transaction {
+  id                    String              @id @default(uuid()) @db.Uuid
+  orderId               String              @unique @map("order_id") @db.VarChar(100)
+  userId                String?             @map("user_id") @db.Uuid
+  itemType              TransactionItemType @map("item_type")
+  itemId                String              @map("item_id") @db.Uuid
+  billingTitle          String?             @map("billing_title") @db.VarChar(160)
+  tahunAkademikId       String?             @map("tahun_akademik_id") @db.Uuid
+  dueDate               DateTime?           @map("due_date")
+  amount                Decimal             @db.Decimal(12, 2)
+  status                TransactionStatus   @default(pending)
+  paymentType           String?             @map("payment_type") @db.VarChar(40)
+  referralCode          String?             @map("referral_code") @db.VarChar(30)
+  growthPartnerUserId   String?             @map("growth_partner_user_id") @db.Uuid
+  commissionRatePercent Int                 @default(5) @map("commission_rate_percent")
+  commissionAmount      Decimal             @default(0) @map("commission_amount") @db.Decimal(12, 2)
+  commissionStatus      CommissionStatus    @default(NONE) @map("commission_status")
+  midtransPayloadJson   Json?               @map("midtrans_payload_json")
+  paidAt                DateTime?           @map("paid_at")
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+
+  user                   User?                   @relation("TransactionBuyer", fields: [userId], references: [id], onDelete: Restrict)
+  growthPartnerUser      User?                   @relation("GrowthPartnerReferrer", fields: [growthPartnerUserId], references: [id], onDelete: SetNull)
+  tahunAkademik          TahunAkademik?          @relation(fields: [tahunAkademikId], references: [id], onDelete: SetNull)
+  sertifikasiEnrollments SertifikasiEnrollment[]
+  pmbApplicants          PmbApplicant[]
+  pmbReRegistrations     PmbApplicant[]          @relation("PmbReRegistrationTx")
+
+  @@index([userId, status])
+  @@index([growthPartnerUserId, commissionStatus])
+  @@map("transactions")
+}
+
+model PmbPeriod {
+  id               String   @id @default(uuid()) @db.Uuid
+  tahunAkademikId  String   @map("tahun_akademik_id") @db.Uuid
+  namaGelombang    String   @map("nama_gelombang") @db.VarChar(120)
+  jalur            PmbJalur
+  biayaPendaftaran Decimal  @default(250000) @map("biaya_pendaftaran") @db.Decimal(12, 2)
+  biayaDaftarUlang Decimal  @default(0) @map("biaya_daftar_ulang") @db.Decimal(12, 2)
+  requiresCbt      Boolean  @default(false) @map("requires_cbt")
+  openAt           DateTime @map("open_at")
+  closeAt          DateTime @map("close_at")
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  tahunAkademik TahunAkademik  @relation(fields: [tahunAkademikId], references: [id], onDelete: Restrict)
+  applicants    PmbApplicant[]
+  bankSoals     BankSoal[]
+  exams         Exam[]
+
+  @@index([isActive, openAt, closeAt])
+  @@map("pmb_periods")
+}
+
+model PmbApplicant {
+  id                  String    @id @default(uuid()) @db.Uuid
+  noPendaftaran       String    @unique @map("no_pendaftaran") @db.VarChar(40)
+  userId              String?   @map("user_id") @db.Uuid
+  periodId            String    @map("period_id") @db.Uuid
+  prodiPilihan1Id     String    @map("prodi_pilihan_1_id") @db.Uuid
+  prodiPilihan2Id     String?   @map("prodi_pilihan_2_id") @db.Uuid
+  namaLengkap         String    @map("nama_lengkap") @db.VarChar(120)
+  email               String    @db.VarChar(120)
+  noHp                String    @map("no_hp") @db.VarChar(20)
+  nik                 String    @db.VarChar(20)
+  asalSekolah         String    @map("asal_sekolah") @db.VarChar(150)
+  isRpl               Boolean   @default(false) @map("is_rpl")
+  asalPerguruanTinggi String?   @map("asal_perguruan_tinggi") @db.VarChar(150)
+  ktpUrl              String?   @map("ktp_url") @db.VarChar(500)
+  ijazahUrl           String?   @map("ijazah_url") @db.VarChar(500)
+  pasFotoUrl          String?   @map("pas_foto_url") @db.VarChar(500)
+  transkripRplUrl     String?   @map("transkrip_rpl_url") @db.VarChar(500)
+  cbtScore            Decimal?  @map("cbt_score") @db.Decimal(5, 2)
+  interviewScore      Decimal?  @map("interview_score") @db.Decimal(5, 2)
+  referralCode        String?   @map("referral_code") @db.VarChar(30)
+  transactionId       String?   @map("transaction_id") @db.Uuid
+  reRegistrationTxId  String?   @map("re_registration_tx_id") @db.Uuid
+  status              PmbStatus @default(pending_payment)
+  catatanSeleksi      String?   @map("catatan_seleksi") @db.Text
+  convertedUserId     String?   @unique @map("converted_user_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  user             User?         @relation("PmbApplicantUser", fields: [userId], references: [id], onDelete: SetNull)
+  period           PmbPeriod     @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  prodiPilihan1    ProgramStudi  @relation("PmbProdi1", fields: [prodiPilihan1Id], references: [id], onDelete: Restrict)
+  prodiPilihan2    ProgramStudi? @relation("PmbProdi2", fields: [prodiPilihan2Id], references: [id], onDelete: Restrict)
+  transaction      Transaction?  @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  reRegistrationTx Transaction?  @relation("PmbReRegistrationTx", fields: [reRegistrationTxId], references: [id], onDelete: SetNull)
+  convertedUser    User?         @relation("PmbConvertedUser", fields: [convertedUserId], references: [id], onDelete: Restrict)
+
+  @@unique([periodId, email])
+  @@unique([periodId, nik])
+  @@index([status])
+  @@map("pmb_applicants")
+}
+
+model PublicTicket {
+  id           String         @id @default(uuid()) @db.Uuid
+  ticketNumber String         @unique @map("ticket_number") @db.VarChar(40)
+  kategori     TicketCategory
+  userId       String?        @map("user_id") @db.Uuid
+  isAnonymous  Boolean        @default(false) @map("is_anonymous")
+  pemohonNama  String?        @map("pemohon_nama") @db.VarChar(120)
+  pemohonEmail String?        @map("pemohon_email") @db.VarChar(120)
+  subjek       String         @db.VarChar(160)
+  deskripsi    String         @db.Text
+  lampiranUrl  String?        @map("lampiran_url") @db.VarChar(500)
+  status       TicketStatus   @default(open)
+  responseText String?        @map("response_text") @db.Text
+  handledById  String?        @map("handled_by_id") @db.Uuid
+  respondedAt  DateTime?      @map("responded_at")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  user      User? @relation("TicketCreator", fields: [userId], references: [id], onDelete: SetNull)
+  handledBy User? @relation("TicketHandler", fields: [handledById], references: [id], onDelete: Restrict)
+
+  @@index([kategori, status])
+  @@map("public_tickets")
+}
+
+model DataChangeRequest {
+  id               String           @id @default(uuid()) @db.Uuid
+  mahasiswaId      String           @map("mahasiswa_id") @db.Uuid
+  fieldChangesJson Json             @map("field_changes_json")
+  reason           String           @db.Text
+  buktiUrl         String           @map("bukti_url") @db.VarChar(500)
+  status           DataChangeStatus @default(pending)
+  catatanReviewer  String?          @map("catatan_reviewer") @db.Text
+  reviewedById     String?          @map("reviewed_by_id") @db.Uuid
+  reviewedAt       DateTime?        @map("reviewed_at")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  mahasiswa  MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
+  reviewedBy User?            @relation("DataChangeReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@map("data_change_requests")
+}
+
+model PublicDocument {
+  id          String            @id @default(uuid()) @db.Uuid
+  kategori    PublicDocCategory
+  judul       String            @db.VarChar(160)
+  deskripsi   String?           @db.Text
+  fileUrl     String            @map("file_url") @db.VarChar(500)
+  isPublished Boolean           @default(true) @map("is_published")
+  createdById String            @map("created_by_id") @db.Uuid
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  createdBy User @relation("PublicDocCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([kategori, isPublished])
+  @@map("public_documents")
+}
+
+model CmsPost {
+  id           String      @id @default(uuid()) @db.Uuid
+  tipe         CmsPostType
+  slug         String      @unique @db.VarChar(160)
+  judul        String      @db.VarChar(160)
+  ringkasan    String?     @db.VarChar(500)
+  konten       String      @db.Text
+  thumbnailUrl String?     @map("thumbnail_url") @db.VarChar(500)
+  eventDate    DateTime?   @map("event_date")
+  isPublished  Boolean     @default(true) @map("is_published")
+  createdById  String      @map("created_by_id") @db.Uuid
+  publishedAt  DateTime    @default(now()) @map("published_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  createdBy User @relation("CmsPostCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([tipe, isPublished, publishedAt])
+  @@map("cms_posts")
+}
+
+enum MahasiswaDocType {
+  PAS_FOTO
+  SURAT_KEABSAHAN
+  KTP
+  IJAZAH
+  TRANSKRIP_RPL
+}
+
+enum MahasiswaDocStatus {
+  pending
+  verified
+  revision_needed
+}
+
+model MahasiswaBiodata {
+  id                         String    @id @default(uuid()) @db.Uuid
+  mahasiswaId                String    @unique @map("mahasiswa_id") @db.Uuid
+  nik                        String?   @db.VarChar(20)
+  tempatLahir                String?   @map("tempat_lahir") @db.VarChar(80)
+  tanggalLahir               DateTime? @map("tanggal_lahir") @db.Date
+  agama                      String?   @db.VarChar(30)
+  jenisKelamin               String?   @map("jenis_kelamin") @db.VarChar(20)
+  kewarganegaraan            String?   @default("WNI") @db.VarChar(10)
+  namaIbu                    String?   @map("nama_ibu") @db.VarChar(120)
+  alamatLengkap              String?   @map("alamat_lengkap") @db.Text
+  noTelpRumah                String?   @map("no_telp_rumah") @db.VarChar(25)
+  noTelpKantor               String?   @map("no_telp_kantor") @db.VarChar(25)
+  noHp2                      String?   @map("no_hp_2") @db.VarChar(25)
+  noKontakKerabat            String?   @map("no_kontak_kerabat") @db.VarChar(25)
+  emailAlternatif            String?   @map("email_alternatif") @db.VarChar(120)
+  akunFb                     String?   @map("akun_fb") @db.VarChar(120)
+  akunIg                     String?   @map("akun_ig") @db.VarChar(120)
+  akunTw                     String?   @map("akun_tw") @db.VarChar(120)
+  jenjangPendidikanTerakhir  String?   @map("jenjang_pendidikan_terakhir") @db.VarChar(60)
+  pernahKuliah               Boolean   @default(false) @map("pernah_kuliah")
+  nomorIjazah                String?   @map("nomor_ijazah") @db.VarChar(80)
+  tahunIjazahSma             String?   @map("tahun_ijazah_sma") @db.VarChar(10)
+  jurusanSma                 String?   @map("jurusan_sma") @db.VarChar(80)
+  tahunIjazahAkhir           String?   @map("tahun_ijazah_akhir") @db.VarChar(10)
+  nilaiNemIpk                String?   @map("nilai_nem_ipk") @db.VarChar(20)
+  ajukanAlihKredit           Boolean   @default(false) @map("ajukan_alih_kredit")
+  namaPtAsal                 String?   @map("nama_pt_asal") @db.VarChar(150)
+  statusPekerjaan            String?   @map("status_pekerjaan") @db.VarChar(80)
+  sumberInformasi            String?   @map("sumber_informasi") @db.VarChar(120)
+  tujuanMasuk                String?   @map("tujuan_masuk") @db.VarChar(150)
+  rencanaLamaStudi           String?   @map("rencana_lama_studi") @db.VarChar(40)
+  namaBank                   String?   @map("nama_bank") @db.VarChar(80)
+  nomorRekening              String?   @map("nomor_rekening") @db.VarChar(50)
+  namaPemilikRekening        String?   @map("nama_pemilik_rekening") @db.VarChar(120)
+  alamatBahanAjar            String?   @map("alamat_bahan_ajar") @db.Text
+  isDifabel                  Boolean   @default(false) @map("is_difabel")
+  kategoriDifabel            String?   @map("kategori_difabel") @db.VarChar(120)
+  pakaiAlatBantu             Boolean   @default(false) @map("pakai_alat_bantu")
+  isGuru                     Boolean   @default(false) @map("is_guru")
+  noNuptk                    String?   @map("no_nuptk") @db.VarChar(40)
+  tingkatMengajar            String?   @map("tingkat_mengajar") @db.VarChar(80)
+  bidangStudiGuru            String?   @map("bidang_studi_guru") @db.VarChar(120)
+  tempatMengajar             String?   @map("tempat_mengajar") @db.VarChar(150)
+  lamaMengajarTahun          Int?      @default(0) @map("lama_mengajar_tahun")
+  statusGuru                 String?   @map("status_guru") @db.VarChar(80)
+  createdAt                  DateTime  @default(now()) @map("created_at")
+  updatedAt                  DateTime  @updatedAt @map("updated_at")
+
+  mahasiswa MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Cascade)
+
+  @@index([nik])
+  @@map("mahasiswa_biodatas")
+}
+
+model MahasiswaDocument {
+  id           String             @id @default(uuid()) @db.Uuid
+  mahasiswaId  String             @map("mahasiswa_id") @db.Uuid
+  jenisDokumen MahasiswaDocType   @map("jenis_dokumen")
+  fileUrl      String             @map("file_url") @db.VarChar(500)
+  status       MahasiswaDocStatus @default(pending)
+  catatan      String?            @db.Text
+  verifiedById String?            @map("verified_by_id") @db.Uuid
+  verifiedAt   DateTime?          @map("verified_at")
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
+
+  mahasiswa  MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Cascade)
+  verifiedBy User?            @relation("MahasiswaDocVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@unique([mahasiswaId, jenisDokumen])
+  @@map("mahasiswa_documents")
+}
+
+enum CalendarEventCategory {
+  REGISTRASI
+  PEMBAYARAN
+  PERKULIAHAN
+  UJIAN
+  YUDISIUM
+  UMUM
+}
+
+model AcademicCalendarEvent {
+  id              String                @id @default(uuid()) @db.Uuid
+  tahunAkademikId String                @map("tahun_akademik_id") @db.Uuid
+  judul           String                @db.VarChar(160)
+  kategori        CalendarEventCategory @default(UMUM)
+  tanggalMulai    DateTime              @map("tanggal_mulai") @db.Date
+  tanggalSelesai  DateTime              @map("tanggal_selesai") @db.Date
+  deskripsi       String?               @db.Text
+  isPublished     Boolean               @default(true) @map("is_published")
+  createdById     String                @map("created_by_id") @db.Uuid
+  createdAt       DateTime              @default(now()) @map("created_at")
+  updatedAt       DateTime              @updatedAt @map("updated_at")
+
+  tahunAkademik TahunAkademik @relation(fields: [tahunAkademikId], references: [id], onDelete: Cascade)
+  createdBy     User          @relation("CalendarEventCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([tahunAkademikId, tanggalMulai, tanggalSelesai])
+  @@map("academic_calendar_events")
+}

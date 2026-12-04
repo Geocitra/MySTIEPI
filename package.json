@@ -1,0 +1,19 @@
+{
+  "name": "mystiepi-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:shared": "npm --workspace=@mystiepi/shared run build",
+    "typecheck": "npm --workspace=@mystiepi/shared run typecheck && npm --workspace=@mystiepi/api run typecheck && npm --workspace=@mystiepi/worker run typecheck && npm --workspace=@mystiepi/web run typecheck",
+    "dev:api": "npm --workspace=@mystiepi/api run dev",
+    "dev:worker": "npm --workspace=@mystiepi/worker run dev",
+    "db:generate": "npm --workspace=@mystiepi/api run db:generate",
+    "db:migrate": "npm --workspace=@mystiepi/api run db:migrate",
+    "test:api": "npm --workspace=@mystiepi/api run test",
+    "test:web": "npm --workspace=@mystiepi/web run test"
+  }
+}

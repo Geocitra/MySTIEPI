@@ -1,0 +1,139 @@
+import { z } from 'zod';
+
+export const DELIVERY_MODES = ['ONLINE_ASYNC', 'ONLINE_SYNC', 'OFFLINE_CAMPUS'] as const;
+export type DeliveryMode = (typeof DELIVERY_MODES)[number];
+
+export const BAHAN_AJAR_TYPES = ['pdf', 'video', 'slide', 'link'] as const;
+export type BahanAjarType = (typeof BAHAN_AJAR_TYPES)[number];
+
+export const PRESENSI_STATUSES = ['hadir', 'terlambat', 'izin', 'sakit', 'alpha'] as const;
+export type PresensiStatus = (typeof PRESENSI_STATUSES)[number];
+
+export const PRESENSI_SOURCES = [
+  'live_session',
+  'akses_materi',
+  'manual_dosen',
+  'dispensasi',
+] as const;
+export type PresensiSource = (typeof PRESENSI_SOURCES)[number];
+
+export const SUBMISSION_STATUSES = ['submitted', 'graded', 'revision_needed'] as const;
+export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
+
+export const DISPENSATION_TARGET_TYPES = ['sesi', 'tugas', 'exam'] as const;
+export type DispensationTargetType = (typeof DISPENSATION_TARGET_TYPES)[number];
+
+export const DISPENSATION_KINDS = ['sakit', 'izin', 'dinas_kerja'] as const;
+export type DispensationKind = (typeof DISPENSATION_KINDS)[number];
+
+export const DISPENSATION_STATUSES = ['pending', 'approved', 'rejected'] as const;
+export type DispensationStatus = (typeof DISPENSATION_STATUSES)[number];
+
+export const CreateSesiKuliahSchema = z.object({
+  pertemuan_ke: z.coerce.number().int().min(1).max(32),
+  judul: z.string().trim().min(3).max(160),
+  deskripsi: z.string().trim().max(2000).optional(),
+  delivery_mode: z.enum(DELIVERY_MODES).default('ONLINE_ASYNC'),
+  unlock_at: z.coerce.date().optional(),
+  lock_at: z.coerce.date().optional(),
+});
+
+export const CreateBahanAjarSchema = z.object({
+  mata_kuliah_id: z.string().uuid(),
+  sesi_id: z.string().uuid().optional(),
+  judul: z.string().trim().min(3).max(160),
+  tipe: z.enum(BAHAN_AJAR_TYPES),
+  file_url: z.string().trim().min(1).max(500),
+  is_library_master: z.boolean().default(false),
+});
+
+export const RecordPresensiSchema = z.object({
+  sesi_id: z.string().uuid(),
+  mahasiswa_id: z.string().uuid().optional(),
+  status: z.enum(PRESENSI_STATUSES).default('hadir'),
+  sumber: z.enum(PRESENSI_SOURCES).default('akses_materi'),
+  pin: z.string().trim().min(4).max(10).optional(),
+});
+
+export const ControlSesiAttendanceSchema = z.object({
+  action: z.enum(['open_now', 'close_now']),
+  pin: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9]{4,10}$/, 'PIN harus 4-10 karakter alfanumerik')
+    .optional(),
+  mark_alpha: z.boolean().default(false),
+});
+
+export const SaveBapSchema = z.object({
+  bap_summary: z.string().trim().min(10, 'Ringkasan BAP minimal 10 karakter').max(5000),
+});
+
+export type ControlSesiAttendanceInput = z.infer<typeof ControlSesiAttendanceSchema>;
+export type SaveBapInput = z.infer<typeof SaveBapSchema>;
+
+export const CreateTugasSchema = z
+  .object({
+    sesi_id: z.string().uuid().optional(),
+    judul: z.string().trim().min(3).max(160),
+    instruksi: z.string().trim().min(5).max(5000),
+    lampiran_url: z.string().trim().max(500).optional(),
+    deadline_at: z.coerce.date(),
+    hard_cutoff_at: z.coerce.date().optional(),
+    allow_late: z.boolean().default(false),
+    max_file_mb: z.coerce.number().int().min(1).max(50).default(10),
+  })
+  .refine(
+    (d) => !d.hard_cutoff_at || d.hard_cutoff_at >= d.deadline_at,
+    {
+      message: 'hard_cutoff_at tidak boleh lebih awal dari deadline_at',
+      path: ['hard_cutoff_at'],
+    }
+  );
+
+export const SubmitTugasSchema = z.object({
+  file_url: z.string().trim().min(1).max(500),
+  file_hash: z.string().trim().regex(/^[a-f0-9]{64}$/i, 'SHA-256 hash harus 64 karakter hex'),
+  catatan_mahasiswa: z.string().trim().max(1000).optional(),
+});
+
+export const GradeTugasSchema = z.object({
+  status: z.enum(['graded', 'revision_needed']),
+  nilai: z.coerce.number().min(0).max(100).optional(),
+  feedback_dosen: z.string().trim().max(2000).optional(),
+}).refine((d) => d.status !== 'graded' || d.nilai !== undefined, {
+  message: 'Nilai wajib diisi ketika status adalah graded',
+  path: ['nilai'],
+});
+
+export const CreateDispensasiSchema = z.object({
+  kelas_id: z.string().uuid(),
+  target_type: z.enum(DISPENSATION_TARGET_TYPES),
+  target_id: z.string().uuid(),
+  jenis: z.enum(DISPENSATION_KINDS),
+  alasan: z.string().trim().min(10).max(2000),
+  bukti_url: z.string().trim().min(1).max(500),
+});
+
+export const ReviewDispensasiSchema = z
+  .object({
+    status: z.enum(['approved', 'rejected']),
+    extended_deadline_at: z.coerce.date().optional(),
+    catatan_reviewer: z.string().trim().max(1000).optional(),
+  })
+  .refine(
+    (d) => d.status !== 'rejected' || (d.catatan_reviewer && d.catatan_reviewer.length >= 3),
+    {
+      message: 'Alasan penolakan wajib diisi minimal 3 karakter',
+      path: ['catatan_reviewer'],
+    }
+  );
+
+export type CreateSesiKuliahInput = z.infer<typeof CreateSesiKuliahSchema>;
+export type CreateBahanAjarInput = z.infer<typeof CreateBahanAjarSchema>;
+export type RecordPresensiInput = z.infer<typeof RecordPresensiSchema>;
+export type CreateTugasInput = z.infer<typeof CreateTugasSchema>;
+export type SubmitTugasInput = z.infer<typeof SubmitTugasSchema>;
+export type GradeTugasInput = z.infer<typeof GradeTugasSchema>;
+export type CreateDispensasiInput = z.infer<typeof CreateDispensasiSchema>;
+export type ReviewDispensasiInput = z.infer<typeof ReviewDispensasiSchema>;

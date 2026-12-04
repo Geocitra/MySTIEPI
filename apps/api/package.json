@@ -1,0 +1,57 @@
+{
+  "name": "@mystiepi/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./exam-service": {
+      "types": "./src/modules/exam/exam.service.ts",
+      "import": "./src/modules/exam/exam.service.ts"
+    },
+    "./learning-service": {
+      "types": "./src/modules/learning/learning.service.ts",
+      "import": "./src/modules/learning/learning.service.ts"
+    },
+    "./prisma": {
+      "types": "./src/config/prisma.ts",
+      "import": "./src/config/prisma.ts"
+    }
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:validate": "prisma validate",
+    "db:seed": "tsx prisma/seed.ts",
+    "test": "tsx --test tests/**/*.test.ts"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@mystiepi/shared": "*",
+    "@prisma/client": "^6.19.0",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "livekit-server-sdk": "^2.15.0",
+    "socket.io": "^4.8.3",
+    "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^22.19.1",
+    "prisma": "^6.19.0",
+    "socket.io-client": "^4.8.4",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
