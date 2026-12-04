@@ -11,4 +11,6 @@ coverage
 !.env.example
 storage
 **/storage
+!apps/api/src/modules/storage/
+!apps/api/src/modules/storage/**
 *.log
