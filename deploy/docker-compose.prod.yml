@@ -34,13 +34,14 @@ services:
       - ../.env.production
     environment:
       NODE_ENV: production
+    working_dir: /app/apps/api
     command:
       - npx
       - prisma
       - migrate
       - deploy
       - --schema
-      - apps/api/prisma/schema.prisma
+      - prisma/schema.prisma
     depends_on:
       db:
         condition: service_healthy
