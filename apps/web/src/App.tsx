@@ -58,6 +58,9 @@ const PpidPage = lazy(() => import('./pages/PpidPage').then((m) => ({ default: m
 const DownloadCenterPage = lazy(() =>
   import('./pages/DownloadCenterPage').then((m) => ({ default: m.DownloadCenterPage }))
 );
+const PerpustakaanPage = lazy(() =>
+  import('./pages/PerpustakaanPage').then((m) => ({ default: m.PerpustakaanPage }))
+);
 const BeritaAgendaPage = lazy(() =>
   import('./pages/BeritaAgendaPage').then((m) => ({ default: m.BeritaAgendaPage }))
 );
@@ -275,6 +278,7 @@ export function App() {
               <Route path="/pmb" element={<PmbPage />} />
               <Route path="/ppid" element={<PpidPage />} />
               <Route path="/unduh" element={<DownloadCenterPage />} />
+              <Route path="/perpustakaan" element={<PerpustakaanPage />} />
               <Route path="/berita" element={<BeritaAgendaPage />} />
               <Route path="/berita/:slug" element={<BeritaDetailPage />} />
               <Route path="/layanan" element={<Navigate to="/ppid" replace />} />

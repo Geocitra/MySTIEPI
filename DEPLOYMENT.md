@@ -110,7 +110,7 @@ docker compose --env-file .env.production -f deploy/docker-compose.prod.yml up -
 docker compose --env-file .env.production -f deploy/docker-compose.prod.yml ps
 ```
 
-The Compose stack starts PostgreSQL privately, applies Prisma migrations, then starts the API, worker, and web container. User uploads are kept in a named volume. The frontend image copies Vite's complete `apps/web/dist` output, including files from `apps/web/public` such as images, video, and the favicon. The web Nginx serves SPA routes and forwards `/api/v1` and `/socket.io` to the API.
+The Compose stack starts PostgreSQL privately, applies Prisma migrations, then starts the API, worker, and web container. User uploads are kept in a named volume. The frontend image copies Vite's complete `apps/web/dist` output, including files from `apps/web/public` such as images, video, and the favicon. The 36 digital-library PDFs in `apps/web/public/library` are included in the web image and add about 143 MiB; add future PDFs there and update `apps/web/src/data/digitalLibrary.ts`. The web Nginx serves SPA routes and forwards `/api/v1` and `/socket.io` to the API.
 
 Check logs and internal health:
 

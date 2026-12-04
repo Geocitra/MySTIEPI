@@ -11,6 +11,7 @@ import { DashboardPage } from '../pages/DashboardPage';
 import { LoginPage } from '../pages/LoginPage';
 import { LiteraPage } from '../pages/LiteraPage';
 import { LspPage } from '../pages/LspPage';
+import { PerpustakaanPage } from '../pages/PerpustakaanPage';
 import { StudentOnlineClassSection } from '../pages/student/sections/StudentOnlineClassSection';
 import { StudentAcademyPage } from '../pages/student/StudentAcademyPage';
 
@@ -206,6 +207,42 @@ describe('MySTIEPI Headless UI Smoke Tests (jsdom)', () => {
       'href',
       '/litera'
     );
+  });
+
+  it('links the navbar to the digital library', () => {
+    render(
+      <AuthProvider>
+        <MemoryRouter>
+          <Navbar onOpenModal={vi.fn()} />
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    expect(screen.getByRole('link', { name: 'Perpustakaan Digital' })).toHaveAttribute(
+      'href',
+      '/perpustakaan'
+    );
+  });
+
+  it('searches the digital library and links to the selected PDF', () => {
+    render(<PerpustakaanPage />);
+
+    expect(
+      screen.getByRole('heading', { name: 'Bacaan untuk membuka sudut pandang.' })
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole('searchbox', { name: /Cari bacaan/i }), {
+      target: { value: 'geopolitik' },
+    });
+
+    expect(screen.getByText('Geopolitik Maritim')).toBeInTheDocument();
+    expect(screen.getByText('Geopolitik Global')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Baca Geopolitik Maritim dalam PDF' })
+    ).toHaveAttribute('href', '/library/geopolitik-maritim.pdf');
+    expect(
+      screen.queryByRole('link', { name: 'Baca Smart Governance DKI Jakarta dalam PDF' })
+    ).not.toBeInTheDocument();
   });
 
   it('renders LITERA as a standalone public training and certification storefront', () => {

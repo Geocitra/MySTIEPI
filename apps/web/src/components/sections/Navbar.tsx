@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, LogOut, Menu, User, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronDown, LogOut, Menu, User, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -54,6 +54,9 @@ export function Navbar({ onOpenModal }: NavbarProps) {
           <div className="flex items-center gap-4">
             <Link to="/unduh" className="hover:text-white transition-colors">
               Akreditasi &amp; Unduh
+            </Link>
+            <Link to="/perpustakaan" className="hover:text-white transition-colors">
+              Perpustakaan Digital
             </Link>
             <Link to="/berita" className="hover:text-white transition-colors">
               Berita &amp; Agenda
@@ -267,6 +270,14 @@ export function Navbar({ onOpenModal }: NavbarProps) {
           >
             <span>{isAuthenticated && user ? 'DASHBOARD PORTAL' : 'MASUK PORTAL (NIM/NIDN)'}</span>
             <User className="w-4 h-4" />
+          </Link>
+          <Link
+            to="/perpustakaan"
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-zinc-200 bg-white text-[#18181B] font-mono text-xs font-bold uppercase"
+          >
+            <span>PERPUSTAKAAN DIGITAL</span>
+            <BookOpen className="w-4 h-4" />
           </Link>
           <Link
             to="/litera"
