@@ -202,6 +202,13 @@ export function StudentClassLayout() {
             </div>
           </div>
         )}
+        <Link
+          to={`/dashboard/kelas/${kelasId}/online`}
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#1D4ED8] px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-blue-700"
+        >
+          <Video className="h-4 w-4" />
+          Kelas Online
+        </Link>
       </div>
 
       {announcements.length > 0 && (

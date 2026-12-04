@@ -6,6 +6,7 @@ import {
   ShieldCheck,
   Timer,
   type LucideIcon,
+  Video,
 } from 'lucide-react';
 
 export interface StudentClassNavItem {
@@ -45,6 +46,12 @@ export const STUDENT_CLASS_NAV_ITEMS: readonly StudentClassNavItem[] = [
     label: 'Forum Diskusi',
     helper: 'Berdiskusi secara langsung bersama dosen pengampu dan teman sekelas.',
     icon: MessageSquare,
+  },
+  {
+    slug: 'online',
+    label: 'Kelas Online',
+    helper: 'Buka ruang video simulasi untuk bertemu dosen dan teman sekelas.',
+    icon: Video,
   },
   {
     slug: 'ujian',

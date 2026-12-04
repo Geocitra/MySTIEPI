@@ -50,6 +50,9 @@ const LspPage = lazy(() => import('./pages/LspPage').then((m) => ({ default: m.L
 const LspDetailPage = lazy(() =>
   import('./pages/LspDetailPage').then((m) => ({ default: m.LspDetailPage }))
 );
+const LiteraPage = lazy(() =>
+  import('./pages/LiteraPage').then((m) => ({ default: m.LiteraPage }))
+);
 const PmbPage = lazy(() => import('./pages/PmbPage').then((m) => ({ default: m.PmbPage })));
 const PpidPage = lazy(() => import('./pages/PpidPage').then((m) => ({ default: m.PpidPage })));
 const DownloadCenterPage = lazy(() =>
@@ -107,6 +110,11 @@ const StudentMateriAiSection = lazy(() =>
 const StudentDiskusiSection = lazy(() =>
   import('./pages/student/sections/StudentDiskusiSection').then((m) => ({
     default: m.StudentDiskusiSection,
+  }))
+);
+const StudentOnlineClassSection = lazy(() =>
+  import('./pages/student/sections/StudentOnlineClassSection').then((m) => ({
+    default: m.StudentOnlineClassSection,
   }))
 );
 const StudentUjianSection = lazy(() =>
@@ -239,6 +247,7 @@ export function App() {
         <ScrollToTop />
         <Suspense fallback={<PageLoader />}>
           <Routes>
+            <Route path="/litera" element={<LiteraPage />} />
             <Route
               element={
                 <PublicLayout
@@ -309,6 +318,7 @@ export function App() {
                 <Route path="izin" element={<StudentDispensasiSection />} />
                 <Route path="materi" element={<StudentMateriAiSection />} />
                 <Route path="diskusi" element={<StudentDiskusiSection />} />
+                <Route path="online" element={<StudentOnlineClassSection />} />
                 <Route path="ujian" element={<StudentUjianSection />} />
               </Route>
               <Route

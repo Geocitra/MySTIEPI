@@ -1,14 +1,17 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BenchmarkShowcaseSection } from '../components/sections/BenchmarkShowcaseSection';
+import { Navbar } from '../components/sections/Navbar';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { AuthProvider } from '../context/AuthContext';
 import { clearAuthTokens, setAuthTokens } from '../lib/api';
 import { AdminAkademikPage } from '../pages/admin/AdminAkademikPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { LoginPage } from '../pages/LoginPage';
+import { LiteraPage } from '../pages/LiteraPage';
 import { LspPage } from '../pages/LspPage';
+import { StudentOnlineClassSection } from '../pages/student/sections/StudentOnlineClassSection';
 import { StudentAcademyPage } from '../pages/student/StudentAcademyPage';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -113,6 +116,149 @@ describe('MySTIEPI Headless UI Smoke Tests (jsdom)', () => {
 
     expect(await screen.findByText(/Selamat Datang, Budi Mahasiswa/i)).toBeInTheDocument();
     expect(screen.getByText(/NIM: 202601001/i)).toBeInTheDocument();
+  });
+
+  it('offers student-only demo sign-in buttons that authenticate through the API', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/auth/login')) {
+        return jsonResponse({
+          success: true,
+          message: 'Login berhasil',
+          data: {
+            access_token: 'jwt-demo-access',
+            refresh_token: 'jwt-demo-refresh',
+            user: {
+              id: '11111111-1111-4111-8111-111111111111',
+              email: 'mhs1@stiepi.ac.id',
+              nama_lengkap: 'Aulia Putri Rahma',
+              no_hp: null,
+              avatar_url: null,
+              primary_role: 'mahasiswa',
+              is_active: true,
+            },
+          },
+        });
+      }
+      if (url.endsWith('/auth/me')) {
+        return jsonResponse({
+          success: true,
+          message: 'OK',
+          data: {
+            id: '11111111-1111-4111-8111-111111111111',
+            email: 'mhs1@stiepi.ac.id',
+            namaLengkap: 'Aulia Putri Rahma',
+            noHp: null,
+            avatarUrl: null,
+            primaryRole: 'mahasiswa',
+            isActive: true,
+            mahasiswaProfile: {
+              id: '22222222-2222-4222-8222-222222222222',
+              nim: '202601001',
+              angkatan: 2026,
+              statusAkademik: 'aktif',
+              prodi: { id: 'p1', kodeProdi: 'MNJ', namaProdi: 'Manajemen', jenjang: 'S1' },
+            },
+          },
+        });
+      }
+      return jsonResponse({ success: true, message: 'OK', data: [] });
+    });
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/login']}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/dashboard" element={<div>STUDENT DEMO DASHBOARD</div>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    expect(screen.getByRole('button', { name: /Aulia Putri Rahma/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Raka Pratama Putra/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Siti Nurhaliza/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Bagas Adriansyah/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Admin Akademik/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Aulia Putri Rahma/i }));
+
+    expect(await screen.findByText('STUDENT DEMO DASHBOARD')).toBeInTheDocument();
+    const loginCall = fetchMock.mock.calls.find(([input]) => String(input).endsWith('/auth/login'));
+    expect(loginCall).toBeDefined();
+    expect(JSON.parse(String(loginCall?.[1]?.body))).toEqual({
+      identifier: 'mhs1@stiepi.ac.id',
+      password: 'password123',
+    });
+  });
+
+  it('links the navbar to the standalone LITERA app', () => {
+    render(
+      <AuthProvider>
+        <MemoryRouter>
+          <Navbar onOpenModal={vi.fn()} />
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    expect(screen.getByRole('link', { name: /^LITERA$/ })).toHaveAttribute(
+      'href',
+      '/litera'
+    );
+  });
+
+  it('renders LITERA as a standalone public training and certification storefront', () => {
+    render(<LiteraPage />);
+
+    expect(
+      screen.getByRole('heading', { name: /Belajar keterampilan\. Siapkan sertifikasi\./i })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Pelatihan umum')).toBeInTheDocument();
+    expect(screen.getByText('Sertifikasi umum')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Navigasi LITERA' })).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo').textContent).toContain('LITERA');
+    expect(document.title).toBe('LITERA | Pelatihan & Sertifikasi Umum');
+    expect(screen.getByRole('link', { name: /Tanya tentang pelatihan/i })).toHaveAttribute(
+      'href',
+      'mailto:info@stiepi.ac.id?subject=Informasi%20Pelatihan%20Umum%20LITERA'
+    );
+  });
+
+  it('opens a simulated student video class and toggles local meeting controls', () => {
+    const classContext = {
+      kelasId: 'demo-class',
+      kelasInfo: null,
+      sesiList: [],
+      presensi: null,
+      tugasList: [],
+      refreshClassData: async () => {},
+      setPresensi: vi.fn(),
+      setError: vi.fn(),
+      setNotice: vi.fn(),
+    };
+
+    render(
+      <MemoryRouter initialEntries={['/dashboard/kelas/demo-class/online']}>
+        <Routes>
+          <Route element={<Outlet context={classContext} />}>
+            <Route
+              path="/dashboard/kelas/:kelasId/online"
+              element={<StudentOnlineClassSection />}
+            />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/Belum terhubung ke Zoom, Google Meet/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Masuk ke kelas online/i }));
+
+    expect(screen.getAllByText('Dosen pengampu').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Nyalakan kamera/i }));
+    expect(screen.getByText('Kamera demo aktif')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Keluar dari kelas/i }));
+    expect(screen.getByRole('button', { name: /Masuk ke kelas online/i })).toBeInTheDocument();
   });
 
   it('2) ProtectedRoute redirects guests to /login and blocks unauthorized roles with 403', async () => {

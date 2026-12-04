@@ -1,9 +1,16 @@
-import { LoginSchema } from '@mystiepi/shared';
+import { LoginSchema, type LoginInput } from '@mystiepi/shared';
 import { ArrowRight, KeyRound, Lock, LogOut, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { validateWithSchema } from '../lib/validation';
+
+const DEMO_STUDENTS = [
+  { email: 'mhs1@stiepi.ac.id', name: 'Aulia Putri Rahma', nim: '202601001', program: 'S1 Manajemen' },
+  { email: 'mhs2@stiepi.ac.id', name: 'Raka Pratama Putra', nim: '202601002', program: 'S1 Manajemen' },
+  { email: 'mhs3@stiepi.ac.id', name: 'Siti Nurhaliza', nim: '202602001', program: 'S1 Akuntansi' },
+  { email: 'mhs4@stiepi.ac.id', name: 'Bagas Adriansyah', nim: '202603001', program: 'D3 Perbankan & Keuangan' },
+] as const;
 
 function sanitizeRedirect(raw: string | null): string {
   if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
@@ -61,6 +68,19 @@ export function LoginPage() {
     );
   }
 
+  const submitCredentials = async (credentials: LoginInput) => {
+    setSubmitting(true);
+    setError(null);
+    try {
+      await login(credentials, rememberMe);
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login gagal. Periksa kembali akun Anda.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const parsed = validateWithSchema(LoginSchema, { identifier, password });
@@ -69,16 +89,11 @@ export function LoginPage() {
       return;
     }
 
-    setSubmitting(true);
-    setError(null);
-    try {
-      await login(parsed.data, rememberMe);
-      navigate(redirectTo, { replace: true });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login gagal. Periksa kembali akun Anda.');
-    } finally {
-      setSubmitting(false);
-    }
+    await submitCredentials(parsed.data);
+  };
+
+  const handleDemoLogin = async (email: string) => {
+    await submitCredentials({ identifier: email, password: 'password123' });
   };
 
   return (
@@ -189,6 +204,43 @@ export function LoginPage() {
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
+
+          {import.meta.env.DEV && (
+            <div className="mt-7 border-t border-zinc-200 pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display font-extrabold text-base uppercase text-[#18181B]">
+                  Coba masuk sebagai mahasiswa
+                </h3>
+                <span className="rounded-full bg-blue-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#1D4ED8]">
+                  Demo lokal
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-600">
+                Pilih akun untuk masuk melalui API menggunakan data demo yang sudah di-seed.
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {DEMO_STUDENTS.map((student) => (
+                  <button
+                    key={student.email}
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => void handleDemoLogin(student.email)}
+                    className="rounded-2xl border border-zinc-200 bg-[#F7F5F0] p-3.5 text-left transition hover:border-[#1D4ED8] hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <span className="block text-sm font-bold text-[#18181B]">
+                      {student.name}
+                    </span>
+                    <span className="mt-1 block text-xs text-zinc-600">
+                      {student.program} · NIM {student.nim}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] text-zinc-500">
+                Hanya tersedia saat development; API dan database demo harus aktif.
+              </p>
+            </div>
+          )}
 
           <div className="mt-6 pt-5 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-600">
             <span>

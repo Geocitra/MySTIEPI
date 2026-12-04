@@ -199,6 +199,13 @@ export function Navbar({ onOpenModal }: NavbarProps) {
 
         {/* Portal Auth + Primary CTA + Mobile Toggle */}
         <div className="flex items-center gap-2 shrink-0">
+          <Link
+            to="/litera"
+            className="hidden sm:inline-flex items-center px-3.5 py-2.5 rounded-full bg-[#CCFF00] text-[#0A0A0A] font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-[#b9eb00] transition-colors"
+          >
+            LITERA
+          </Link>
+
           {isAuthenticated && user ? (
             <div className="hidden sm:inline-flex items-center gap-1.5">
               <Link
@@ -260,6 +267,14 @@ export function Navbar({ onOpenModal }: NavbarProps) {
           >
             <span>{isAuthenticated && user ? 'DASHBOARD PORTAL' : 'MASUK PORTAL (NIM/NIDN)'}</span>
             <User className="w-4 h-4" />
+          </Link>
+          <Link
+            to="/litera"
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-[#0A0A0A] bg-[#CCFF00] text-[#0A0A0A] font-mono text-xs font-bold uppercase"
+          >
+            <span>LITERA // PELATIHAN &amp; SERTIFIKASI UMUM</span>
+            <ArrowUpRight className="w-4 h-4" />
           </Link>
           {isAuthenticated && user && (
             <button
