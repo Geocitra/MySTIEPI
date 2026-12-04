@@ -55,9 +55,6 @@ export function Navbar({ onOpenModal }: NavbarProps) {
             <Link to="/unduh" className="hover:text-white transition-colors">
               Akreditasi &amp; Unduh
             </Link>
-            <Link to="/perpustakaan" className="hover:text-white transition-colors">
-              Perpustakaan Digital
-            </Link>
             <Link to="/berita" className="hover:text-white transition-colors">
               Berita &amp; Agenda
             </Link>
@@ -207,6 +204,16 @@ export function Navbar({ onOpenModal }: NavbarProps) {
             className="hidden sm:inline-flex items-center px-3.5 py-2.5 rounded-full bg-[#CCFF00] text-[#0A0A0A] font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-[#b9eb00] transition-colors"
           >
             LITERA
+          </Link>
+
+          <Link
+            to="/perpustakaan"
+            aria-label="Perpustakaan Digital"
+            title="Perpustakaan Digital"
+            className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-zinc-300 bg-[#F7F5F0] text-[#18181B] font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-zinc-200 transition-colors"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">PERPUSTAKAAN</span>
           </Link>
 
           {isAuthenticated && user ? (
