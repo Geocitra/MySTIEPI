@@ -139,9 +139,9 @@ export function SaturdaysHome({ onOpenModal }: SaturdaysHomeProps) {
             </div>
 
             {/* Eyebrow */}
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-white drop-shadow-md sm:text-sm">
+            <h1 className="font-mono font-bold uppercase tracking-[0.18em] text-white drop-shadow-md ">
               Your Future Starts Here
-            </p>
+            </h1>
 
             {/* Description */}
             <p className="max-w-2xl text-sm font-medium leading-relaxed tracking-wide text-white drop-shadow-md sm:text-base lg:text-lg">
