@@ -1,0 +1,2 @@
+ALTER TABLE "program_studis"
+ADD COLUMN IF NOT EXISTS "fakultas" VARCHAR(120);
