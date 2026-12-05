@@ -13,7 +13,9 @@ RUN npm ci --workspace=@mystiepi/web --workspace=@mystiepi/shared
 COPY . .
 
 ARG VITE_API_URL=/api/v1
+ARG VITE_SHOW_STUDENT_DEMO_LOGIN=false
 ENV VITE_API_URL=${VITE_API_URL}
+ENV VITE_SHOW_STUDENT_DEMO_LOGIN=${VITE_SHOW_STUDENT_DEMO_LOGIN}
 
 RUN npm run build:shared \
   && npm --workspace=@mystiepi/web run build

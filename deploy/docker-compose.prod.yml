@@ -120,6 +120,7 @@ services:
       dockerfile: deploy/Dockerfile.web
       args:
         VITE_API_URL: ${VITE_API_URL:-/api/v1}
+        VITE_SHOW_STUDENT_DEMO_LOGIN: ${VITE_SHOW_STUDENT_DEMO_LOGIN:-false}
     expose:
       - "80"
     networks:

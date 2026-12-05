@@ -96,6 +96,8 @@ nano .env.production
 
 Set `POSTGRES_PASSWORD` to the first generated value and use that same value in the password position of `DATABASE_URL`. Set the two JWT secrets to the other two values. Set `PUBLIC_PROXY_NETWORK` to the network printed by `docker inspect edaily-nginx`. Keep `PUBLIC_ORIGIN=https://stiepi.geocitra.com` and `VITE_API_URL=/api/v1`.
 
+For a controlled client-test environment, set `VITE_SHOW_STUDENT_DEMO_LOGIN=true` to show the student demo sign-in buttons on the login page. The matching demo accounts must exist in that environment's API database. This flag is embedded into the web build, so rebuild the web image after changing it. Keep it `false` on public production and do not seed shared-password demo accounts into production.
+
 Never paste `.env.production`, generated secrets, or `docker compose config` output into chat, Git, or a ticket.
 
 ## 4. Build and start the application

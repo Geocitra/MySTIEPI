@@ -71,7 +71,7 @@ export function Navbar({ onOpenModal }: NavbarProps) {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 xl:gap-3">
         <Link
           to="/"
           className="flex items-center gap-3 group shrink-0"
@@ -93,7 +93,7 @@ export function Navbar({ onOpenModal }: NavbarProps) {
         </Link>
 
         {/* Desktop Grouped Nav (5 clean items) */}
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden xl:flex items-center divide-x divide-slate-300">
           {NAV_GROUPS.map((group) => {
             if (!group.children && group.to) {
               return (
@@ -102,10 +102,10 @@ export function Navbar({ onOpenModal }: NavbarProps) {
                   to={group.to}
                   end
                   className={({ isActive }) =>
-                    `px-3.5 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors ${
+                    `px-2 py-2 font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors ${
                       isActive
-                        ? 'bg-[#F4F1EA] text-[#18181B]'
-                        : 'text-zinc-700 hover:bg-[#F7F5F0] hover:text-[#18181B]'
+                        ? 'text-[#DC171F]'
+                        : 'text-zinc-700 hover:text-[#DC171F]'
                     }`
                   }
                 >
@@ -128,10 +128,10 @@ export function Navbar({ onOpenModal }: NavbarProps) {
                   type="button"
                   onClick={() => setOpenMenu(isOpen ? null : group.label)}
                   aria-expanded={isOpen}
-                  className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors ${
+                  className={`inline-flex items-center gap-1 px-2 py-2 font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors ${
                     isOpen || isChildActive
-                      ? 'bg-[#F4F1EA] text-[#18181B]'
-                      : 'text-zinc-700 hover:bg-[#F7F5F0] hover:text-[#18181B]'
+                      ? 'text-[#DC171F]'
+                      : 'text-zinc-700 hover:text-[#DC171F]'
                   }`}
                 >
                   <span>{group.label}</span>
@@ -198,10 +198,10 @@ export function Navbar({ onOpenModal }: NavbarProps) {
         </nav>
 
         {/* Portal Auth + Primary CTA + Mobile Toggle */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <Link
             to="/litera"
-            className="hidden sm:inline-flex items-center px-3.5 py-2.5 rounded-full bg-[#CCFF00] text-[#0A0A0A] font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-[#b9eb00] transition-colors"
+            className="hidden sm:inline-flex items-center px-2.5 py-2.5 rounded-none bg-[#CCFF00] text-[#0A0A0A] font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-[#b9eb00] transition-colors"
           >
             LITERA
           </Link>
@@ -210,7 +210,7 @@ export function Navbar({ onOpenModal }: NavbarProps) {
             to="/perpustakaan"
             aria-label="Perpustakaan Digital"
             title="Perpustakaan Digital"
-            className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-zinc-300 bg-[#F7F5F0] text-[#18181B] font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-zinc-200 transition-colors"
+            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-2.5 rounded-none bg-[#F7F5F0] text-[#18181B] font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-zinc-200 transition-colors"
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span className="hidden xl:inline">PERPUSTAKAAN</span>
@@ -220,7 +220,7 @@ export function Navbar({ onOpenModal }: NavbarProps) {
             <div className="hidden sm:inline-flex items-center gap-1.5">
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-zinc-300 bg-[#F7F5F0] text-[#18181B] font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-zinc-200 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-none bg-[#F7F5F0] text-[#18181B] font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-zinc-200 transition-colors"
               >
                 <User className="w-3.5 h-3.5" />
                 <span>DASHBOARD</span>
@@ -233,7 +233,7 @@ export function Navbar({ onOpenModal }: NavbarProps) {
                 }}
                 title="Keluar dari akun"
                 aria-label="Keluar dari akun"
-                className="inline-flex items-center gap-1 px-3 py-2.5 rounded-full border border-zinc-300 bg-white text-zinc-700 font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2.5 rounded-none bg-white text-zinc-700 font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
@@ -241,25 +241,17 @@ export function Navbar({ onOpenModal }: NavbarProps) {
           ) : (
             <Link
               to="/login"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-zinc-300 bg-white text-[#18181B] font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-[#F7F5F0] transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-none bg-white text-[#18181B] font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-[#F7F5F0] transition-colors"
             >
               <User className="w-3.5 h-3.5" />
               <span>MASUK</span>
             </Link>
           )}
 
-          <Link
-            to="/pmb"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap hover:bg-zinc-800 transition-colors"
-          >
-            <span>DAFTAR PMB</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
-
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="lg:hidden p-2 rounded-full border border-zinc-300 bg-white hover:bg-[#F7F5F0] cursor-pointer"
+            className="xl:hidden p-2 rounded-none bg-white hover:bg-[#F7F5F0] cursor-pointer"
             aria-label="Toggle Menu"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -269,7 +261,7 @@ export function Navbar({ onOpenModal }: NavbarProps) {
 
       {/* Mobile Drawer with Grouped Accordion */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-zinc-200 bg-white px-4 py-4 space-y-2 max-h-[80vh] overflow-y-auto">
+        <div className="xl:hidden border-t border-zinc-200 bg-white px-4 py-4 space-y-2 max-h-[80vh] overflow-y-auto">
           <Link
             to={isAuthenticated && user ? '/dashboard' : '/login'}
             onClick={() => setMobileOpen(false)}
@@ -292,6 +284,14 @@ export function Navbar({ onOpenModal }: NavbarProps) {
             className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-[#0A0A0A] bg-[#CCFF00] text-[#0A0A0A] font-mono text-xs font-bold uppercase"
           >
             <span>LITERA // PELATIHAN &amp; SERTIFIKASI UMUM</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+          <Link
+            to="/pmb"
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#DC171F] text-white font-mono text-xs font-bold uppercase"
+          >
+            <span>DAFTAR PMB</span>
             <ArrowUpRight className="w-4 h-4" />
           </Link>
           {isAuthenticated && user && (

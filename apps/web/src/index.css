@@ -105,7 +105,7 @@ html[data-theme="saturdays"] main section {
   border-radius: 0 !important;
 }
 
-html[data-theme="saturdays"] button:not([aria-label="Toggle Menu"]):not([aria-label="Buka Tanya STIEPI Bot"]),
+html[data-theme="saturdays"] button:not(header button):not(.login-demo-account):not([aria-label="Buka Tanya STIEPI Bot"]),
 html[data-theme="saturdays"] a.border-2 {
   border-radius: 9999px !important;
   border-width: 1px !important;

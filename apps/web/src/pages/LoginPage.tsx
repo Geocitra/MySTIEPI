@@ -205,27 +205,27 @@ export function LoginPage() {
             </button>
           </form>
 
-          {import.meta.env.DEV && (
+          {(import.meta.env.DEV || import.meta.env.VITE_SHOW_STUDENT_DEMO_LOGIN === 'true') && (
             <div className="mt-7 border-t border-zinc-200 pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display font-extrabold text-base uppercase text-[#18181B]">
                   Coba masuk sebagai mahasiswa
                 </h3>
                 <span className="rounded-full bg-red-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#DC171F]">
-                  Demo lokal
+                  Akun demo
                 </span>
               </div>
               <p className="mt-1 text-xs leading-relaxed text-zinc-600">
                 Pilih akun untuk masuk melalui API menggunakan data demo yang sudah di-seed.
               </p>
-              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="mt-4 divide-y divide-slate-300">
                 {DEMO_STUDENTS.map((student) => (
                   <button
                     key={student.email}
                     type="button"
                     disabled={submitting}
                     onClick={() => void handleDemoLogin(student.email)}
-                    className="rounded-2xl border border-zinc-200 bg-[#F7F5F0] p-3.5 text-left transition hover:border-[#DC171F] hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="login-demo-account w-full border-0 rounded-none bg-transparent px-3.5 py-3 text-left transition hover:bg-[#F7F5F0] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span className="block text-sm font-bold text-[#18181B]">
                       {student.name}
@@ -237,7 +237,7 @@ export function LoginPage() {
                 ))}
               </div>
               <p className="mt-3 text-[11px] text-zinc-500">
-                Hanya tersedia saat development; API dan database demo harus aktif.
+                Akun mahasiswa demo harus tersedia dan aktif pada API.
               </p>
             </div>
           )}

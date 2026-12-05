@@ -209,6 +209,27 @@ describe('MySTIEPI Headless UI Smoke Tests (jsdom)', () => {
     );
   });
 
+  it('keeps PMB available in Layanan and the compact menu without a header CTA', () => {
+    render(
+      <AuthProvider>
+        <MemoryRouter>
+          <Navbar onOpenModal={vi.fn()} />
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    expect(screen.queryByRole('link', { name: 'DAFTAR PMB' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /LAYANAN/i }));
+    expect(screen.getByRole('link', { name: /Pendaftaran & Lacak PMB/i })).toHaveAttribute(
+      'href',
+      '/pmb'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle Menu' }));
+    expect(screen.getByRole('link', { name: 'DAFTAR PMB' })).toHaveAttribute('href', '/pmb');
+  });
+
   it('links the navbar to the digital library', () => {
     render(
       <AuthProvider>
