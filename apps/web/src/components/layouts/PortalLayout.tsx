@@ -23,7 +23,7 @@ import { SidebarNavGroup } from './SidebarNavGroup';
 import { SidebarQuickSearch } from './SidebarQuickSearch';
 
 const ROLE_BADGE_MAP: Record<UserRole, { label: string; badgeClass: string }> = {
-  mahasiswa: { label: 'PORTAL MAHASISWA', badgeClass: 'bg-[#1D4ED8] text-white' },
+  mahasiswa: { label: 'PORTAL MAHASISWA', badgeClass: 'bg-[#DC171F] text-white' },
   peserta_umum: { label: 'PESERTA UMUM', badgeClass: 'bg-emerald-700 text-white' },
   dosen: { label: 'PORTAL DOSEN', badgeClass: 'bg-amber-600 text-white' },
   instruktur_asesor: { label: 'ASESOR & INSTRUKTUR', badgeClass: 'bg-violet-700 text-white' },
@@ -314,7 +314,7 @@ export function PortalLayout() {
                   className={`px-3.5 pb-1 flex items-center justify-between ${sidebarCollapsed ? 'lg:hidden' : ''
                     }`}
                 >
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-blue-300">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-red-300">
                     Menu Kelas Aktif
                   </span>
                   <Link
@@ -334,7 +334,7 @@ export function PortalLayout() {
                       className={({ isActive }) =>
                         `flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors ${sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''
                         } ${isActive
-                          ? 'bg-[#1D4ED8] text-white font-bold shadow-sm'
+                          ? 'bg-[#DC171F] text-white font-bold shadow-sm'
                           : 'text-zinc-300 hover:bg-white/10 hover:text-white'
                         }`
                       }
@@ -373,7 +373,7 @@ export function PortalLayout() {
                     className={({ isActive }) =>
                       `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors ${sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''
                       } ${isActive
-                        ? 'bg-[#1D4ED8] text-white font-semibold shadow-sm'
+                        ? 'bg-[#DC171F] text-white font-semibold shadow-sm'
                         : 'text-zinc-300 hover:bg-white/10 hover:text-white'
                       }`
                     }
@@ -457,7 +457,7 @@ export function PortalLayout() {
             >
               <Bell className="w-4 h-4 text-zinc-700" />
               {announcements.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#1D4ED8]" />
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#DC171F]" />
               )}
             </button>
 

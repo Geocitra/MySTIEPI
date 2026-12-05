@@ -105,7 +105,7 @@ export function PpidPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/30" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 sm:py-24">
-          <div className="inline-block bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 mb-4">
+          <div className="inline-block bg-[#DC171F] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 mb-4">
             PPID &amp; PENGADUAN // {CAMPUS_INFO.shortName} PADANG
           </div>
           <h1 className="font-display font-extrabold text-4xl sm:text-6xl uppercase tracking-tight leading-[0.98] max-w-4xl">
@@ -146,7 +146,7 @@ export function PpidPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {PPID_CLASSIFICATIONS.map((item) => (
             <div key={item.code} className="p-6 bg-[#F7F5F0] rounded-2xl space-y-2">
-              <div className="font-mono text-[11px] font-bold text-[#1D4ED8]">{item.code}</div>
+              <div className="font-mono text-[11px] font-bold text-[#DC171F]">{item.code}</div>
               <h3 className="font-sans font-bold text-base">{item.title}</h3>
               <p className="text-xs text-zinc-600 leading-relaxed">{item.desc}</p>
             </div>
@@ -155,7 +155,7 @@ export function PpidPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
           <div className="p-5 rounded-2xl border border-zinc-200 flex items-start gap-3">
-            <FileCheck2 className="w-5 h-5 text-[#1D4ED8] shrink-0 mt-0.5" />
+            <FileCheck2 className="w-5 h-5 text-[#DC171F] shrink-0 mt-0.5" />
             <div className="text-xs">
               <strong className="block font-sans text-sm mb-0.5">1. Ajukan Permohonan</strong>
               <span className="text-zinc-600">
@@ -164,7 +164,7 @@ export function PpidPage() {
             </div>
           </div>
           <div className="p-5 rounded-2xl border border-zinc-200 flex items-start gap-3">
-            <Scale className="w-5 h-5 text-[#1D4ED8] shrink-0 mt-0.5" />
+            <Scale className="w-5 h-5 text-[#DC171F] shrink-0 mt-0.5" />
             <div className="text-xs">
               <strong className="block font-sans text-sm mb-0.5">2. Verifikasi &amp; SLA 10 Hari</strong>
               <span className="text-zinc-600">
@@ -173,7 +173,7 @@ export function PpidPage() {
             </div>
           </div>
           <div className="p-5 rounded-2xl border border-zinc-200 flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-[#1D4ED8] shrink-0 mt-0.5" />
+            <ShieldCheck className="w-5 h-5 text-[#DC171F] shrink-0 mt-0.5" />
             <div className="text-xs">
               <strong className="block font-sans text-sm mb-0.5">3. Opsi Pelapor Anonim</strong>
               <span className="text-zinc-600">
@@ -190,7 +190,7 @@ export function PpidPage() {
           onSubmit={handleSubmitTicket}
           className="lg:col-span-7 p-5 sm:p-8 bg-[#F7F5F0] rounded-2xl space-y-5"
         >
-          <div className="flex items-center gap-2 text-[#1D4ED8] font-mono text-xs font-bold uppercase">
+          <div className="flex items-center gap-2 text-[#DC171F] font-mono text-xs font-bold uppercase">
             <MessageSquarePlus className="w-4 h-4" /> Formulir Resmi PPID &amp; Pengaduan
           </div>
           <h2 className="font-display font-extrabold text-2xl uppercase">
@@ -203,8 +203,8 @@ export function PpidPage() {
             </div>
           )}
           {createdTicketNo && (
-            <div className="p-4 rounded-xl bg-white border border-[#1D4ED8] text-xs space-y-1">
-              <div className="font-bold text-[#1D4ED8]">Tiket berhasil dikirim!</div>
+            <div className="p-4 rounded-xl bg-white border border-[#DC171F] text-xs space-y-1">
+              <div className="font-bold text-[#DC171F]">Tiket berhasil dikirim!</div>
               <div>
                 Simpan Nomor Tiket Anda: <strong className="font-mono">{createdTicketNo}</strong>
               </div>
@@ -306,7 +306,7 @@ export function PpidPage() {
         </form>
 
         <div className="lg:col-span-5 p-5 sm:p-8 bg-[#F7F5F0] rounded-2xl space-y-5 h-fit">
-          <div className="flex items-center gap-2 text-[#1D4ED8] font-mono text-xs font-bold uppercase">
+          <div className="flex items-center gap-2 text-[#DC171F] font-mono text-xs font-bold uppercase">
             <Search className="w-4 h-4" /> Tracking Publik
           </div>
           <h2 className="font-display font-extrabold text-xl uppercase">
@@ -336,7 +336,7 @@ export function PpidPage() {
           {trackedTicket && (
             <div className="p-5 bg-white rounded-xl border border-zinc-200 space-y-2.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono font-bold text-[#1D4ED8]">
+                <span className="font-mono font-bold text-[#DC171F]">
                   {trackedTicket.ticketNumber}
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#F4F1EA] font-mono uppercase font-bold">

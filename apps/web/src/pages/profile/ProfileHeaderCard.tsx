@@ -41,7 +41,7 @@ export function ProfileHeaderCard({
             textClassName="text-2xl"
           />
           <label
-            className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-[#18181B] text-white flex items-center justify-center cursor-pointer hover:bg-[#1D4ED8] transition-colors shadow-sm"
+            className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-[#18181B] text-white flex items-center justify-center cursor-pointer hover:bg-[#DC171F] transition-colors shadow-sm"
             title="Ganti Foto Profil"
           >
             <Camera className="w-3.5 h-3.5" />
@@ -55,7 +55,7 @@ export function ProfileHeaderCard({
           </label>
         </div>
 
-        <div className="mt-3 font-mono text-xs font-bold text-[#1D4ED8] tracking-wider">
+        <div className="mt-3 font-mono text-xs font-bold text-[#DC171F] tracking-wider">
           {detail.nim}
         </div>
         <h2 className="font-display font-extrabold text-lg text-[#18181B] leading-snug mt-0.5">
@@ -99,7 +99,7 @@ export function ProfileHeaderCard({
         <button
           type="button"
           onClick={onEditContact}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1D4ED8] hover:bg-blue-700 text-white px-4 py-2 text-xs font-bold transition-colors cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#DC171F] hover:bg-red-700 text-white px-4 py-2 text-xs font-bold transition-colors cursor-pointer"
         >
           <Edit3 className="w-3.5 h-3.5" />
           Edit Informasi Kontak

@@ -9,7 +9,7 @@ interface AcademicCalendarWidgetProps {
 }
 
 const CATEGORY_COLORS: Record<AcademicCalendarEventItem['kategori'], string> = {
-  REGISTRASI: 'bg-[#1D4ED8] text-white',
+  REGISTRASI: 'bg-[#DC171F] text-white',
   PEMBAYARAN: 'bg-amber-500 text-[#18181B]',
   PERKULIAHAN: 'bg-emerald-600 text-white',
   UJIAN: 'bg-rose-600 text-white',
@@ -133,7 +133,7 @@ export function AcademicCalendarWidget({ events }: AcademicCalendarWidgetProps) 
         </div>
 
         <h3 className="font-display font-extrabold text-base sm:text-lg text-[#18181B] flex items-center gap-2">
-          <CalendarDays className="w-4 h-4 text-[#1D4ED8]" />
+          <CalendarDays className="w-4 h-4 text-[#DC171F]" />
           {headerTitle}
         </h3>
 
@@ -145,7 +145,7 @@ export function AcademicCalendarWidget({ events }: AcademicCalendarWidgetProps) 
               onClick={() => setMode(m)}
               className={`px-3 py-1.5 capitalize cursor-pointer ${
                 mode === m
-                  ? 'bg-[#1D4ED8] text-white'
+                  ? 'bg-[#DC171F] text-white'
                   : 'text-zinc-600 hover:bg-zinc-100'
               }`}
             >
@@ -198,12 +198,12 @@ export function AcademicCalendarWidget({ events }: AcademicCalendarWidgetProps) 
                   key={day.toISOString()}
                   className={`min-h-[86px] p-1.5 flex flex-col gap-1 ${
                     !inMonth && mode === 'month' ? 'bg-zinc-50/70 text-zinc-400' : 'bg-white'
-                  } ${isToday ? 'bg-blue-50/40' : ''}`}
+                  } ${isToday ? 'bg-red-50/40' : ''}`}
                 >
                   <div className="flex justify-end">
                     <span
                       className={`inline-flex items-center justify-center w-6 h-6 rounded-full font-mono text-[11px] font-bold ${
-                        isToday ? 'bg-[#1D4ED8] text-white' : ''
+                        isToday ? 'bg-[#DC171F] text-white' : ''
                       }`}
                     >
                       {day.getDate()}

@@ -62,7 +62,7 @@ export function QuickMenuSearch({ activeCourses }: QuickMenuSearchProps) {
 
   return (
     <div className="relative w-full sm:w-80">
-      <div className="flex items-center gap-2 bg-white border border-zinc-300 rounded-full px-3.5 py-2 focus-within:border-[#1D4ED8] focus-within:ring-2 focus-within:ring-blue-100 transition-all">
+      <div className="flex items-center gap-2 bg-white border border-zinc-300 rounded-full px-3.5 py-2 focus-within:border-[#DC171F] focus-within:ring-2 focus-within:ring-red-100 transition-all">
         <Search className="w-4 h-4 text-zinc-400 shrink-0" />
         <input
           ref={inputRef}
@@ -105,7 +105,7 @@ export function QuickMenuSearch({ activeCourses }: QuickMenuSearchProps) {
                     <span className="text-xs font-semibold text-[#18181B] truncate">
                       {item.label}
                     </span>
-                    <span className="font-mono text-[10px] uppercase text-[#1D4ED8] shrink-0">
+                    <span className="font-mono text-[10px] uppercase text-[#DC171F] shrink-0">
                       {item.category}
                     </span>
                   </button>

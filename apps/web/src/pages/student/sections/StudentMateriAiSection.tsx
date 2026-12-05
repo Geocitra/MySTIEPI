@@ -55,7 +55,7 @@ export function StudentMateriAiSection() {
               className="bg-white border border-zinc-200 rounded-2xl p-4 flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <FileText className="w-5 h-5 text-[#1D4ED8] shrink-0" />
+                <FileText className="w-5 h-5 text-[#DC171F] shrink-0" />
                 <div className="min-w-0">
                   <div className="font-bold text-sm truncate">{b.judul}</div>
                   <div className="font-mono text-[11px] text-zinc-500 uppercase">{b.tipe}</div>
@@ -79,7 +79,7 @@ export function StudentMateriAiSection() {
 
       <div className="lg:col-span-6 bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <Bot className="w-5 h-5 text-[#1D4ED8]" />
+          <Bot className="w-5 h-5 text-[#DC171F]" />
           <h2 className="font-display font-extrabold text-lg uppercase">Asisten Belajar AI</h2>
         </div>
         <form onSubmit={handleAskAi} className="space-y-3">
@@ -94,7 +94,7 @@ export function StudentMateriAiSection() {
           <button
             type="submit"
             disabled={aiLoading}
-            className="px-5 py-2.5 rounded-full bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase cursor-pointer"
           >
             {aiLoading ? 'Menganalisis...' : 'Tanya AI Kelas'}
           </button>

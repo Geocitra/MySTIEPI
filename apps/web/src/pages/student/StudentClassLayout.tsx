@@ -118,13 +118,13 @@ export function StudentClassLayout() {
           </span>
           <Link
             to="/unduh"
-            className="inline-flex items-center gap-1 text-zinc-700 hover:text-[#1D4ED8] font-medium"
+            className="inline-flex items-center gap-1 text-zinc-700 hover:text-[#DC171F] font-medium"
           >
             <BookOpen className="w-3.5 h-3.5" /> Perpustakaan Digital
           </Link>
           <Link
             to="/ppid"
-            className="inline-flex items-center gap-1 text-zinc-700 hover:text-[#1D4ED8] font-medium"
+            className="inline-flex items-center gap-1 text-zinc-700 hover:text-[#DC171F] font-medium"
           >
             <HelpCircle className="w-3.5 h-3.5" /> Panduan &amp; Bantuan
           </Link>
@@ -164,7 +164,7 @@ export function StudentClassLayout() {
             <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Daftar KRS
           </Link>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="font-mono text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8]">
+            <span className="font-mono text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-red-50 text-[#DC171F]">
               {kelasInfo
                 ? `${kelasInfo.mataKuliah.kodeMk} • ${kelasInfo.mataKuliah.sks} SKS`
                 : 'KELAS LMS'}
@@ -187,13 +187,13 @@ export function StudentClassLayout() {
           <div className="px-4 py-3 rounded-2xl bg-white border border-zinc-200 min-w-[220px] space-y-1.5 shrink-0">
             <div className="flex items-center justify-between font-mono text-xs">
               <span className="text-zinc-600">Kehadiran Sesi</span>
-              <strong className="text-[#1D4ED8]">
+              <strong className="text-[#DC171F]">
                 {presensi.hadir_count}/{presensi.total_sesi} ({presensi.attendance_percent}%)
               </strong>
             </div>
             <div className="h-2 rounded-full bg-zinc-200 overflow-hidden">
               <div
-                className="h-full bg-[#1D4ED8]"
+                className="h-full bg-[#DC171F]"
                 style={{ width: `${Math.min(100, presensi.attendance_percent)}%` }}
               />
             </div>
@@ -204,7 +204,7 @@ export function StudentClassLayout() {
         )}
         <Link
           to={`/dashboard/kelas/${kelasId}/online`}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#1D4ED8] px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-blue-700"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#DC171F] px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-red-700"
         >
           <Video className="h-4 w-4" />
           Kelas Online
@@ -224,9 +224,9 @@ export function StudentClassLayout() {
       )}
 
       {liveSessions.some((ls) => ls.status === 'live') && (
-        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-blue-900">
-            <Video className="w-4 h-4 text-[#1D4ED8]" />
+        <div className="bg-red-50 border border-red-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-red-900">
+            <Video className="w-4 h-4 text-[#DC171F]" />
             <span>
               <strong>Sesi Live Sedang Berlangsung:</strong>{' '}
               {liveSessions.find((ls) => ls.status === 'live')?.judul}
@@ -238,7 +238,7 @@ export function StudentClassLayout() {
               const live = liveSessions.find((ls) => ls.status === 'live');
               if (live) void handleJoinLive(live.id);
             }}
-            className="px-4 py-2 rounded-full bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase hover:bg-blue-700 cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
           >
             Gabung Sesi Live
           </button>

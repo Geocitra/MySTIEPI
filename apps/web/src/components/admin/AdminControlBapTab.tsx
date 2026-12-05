@@ -114,7 +114,7 @@ export function AdminControlBapTab({ onError, onNotice }: AdminControlBapTabProp
         {/* Pengumuman Kampus Global */}
         <div className="lg:col-span-5 bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <Bell className="w-4 h-4 text-[#1D4ED8]" />
+            <Bell className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-bold text-base uppercase">
               Pengumuman Kampus Global
             </h2>
@@ -242,7 +242,7 @@ export function AdminControlBapTab({ onError, onNotice }: AdminControlBapTabProp
       {/* Monitoring Mutu & Rekap BAP Dosen */}
       <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <ClipboardCheck className="w-4 h-4 text-[#1D4ED8]" />
+          <ClipboardCheck className="w-4 h-4 text-[#DC171F]" />
           <h2 className="font-display font-bold text-base uppercase">
             Monitoring Mutu Perkuliahan &amp; Rekap BAP Dosen
           </h2>
@@ -265,7 +265,7 @@ export function AdminControlBapTab({ onError, onNotice }: AdminControlBapTabProp
                 {bapRecap.map((row) => (
                   <tr key={row.kelas_id} className="align-top">
                     <td className="py-3 pr-4">
-                      <div className="font-mono font-bold text-[#1D4ED8]">
+                      <div className="font-mono font-bold text-[#DC171F]">
                         {row.kode_mk} ({row.nama_kelas})
                       </div>
                       <div className="font-bold text-[#18181B]">{row.nama_mk}</div>

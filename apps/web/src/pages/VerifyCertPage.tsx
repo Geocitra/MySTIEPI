@@ -47,7 +47,7 @@ export function VerifyCertPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/35" />
         <div className="relative z-10 max-w-4xl mx-auto px-6 py-20 text-center space-y-4">
-          <div className="inline-flex items-center gap-2 bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3.5 py-1.5">
+          <div className="inline-flex items-center gap-2 bg-[#DC171F] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3.5 py-1.5">
             <Award className="w-3.5 h-3.5" /> VERIFIKASI SERTIFIKAT RESMI
           </div>
           <h1 className="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">

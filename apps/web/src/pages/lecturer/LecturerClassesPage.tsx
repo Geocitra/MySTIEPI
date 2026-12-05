@@ -70,7 +70,7 @@ export function LecturerClassesPage() {
                   {k.mataKuliah.namaMk}
                 </h2>
                 <p className="text-xs text-zinc-500 flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                  <BookOpen className="w-3.5 h-3.5 text-[#DC171F]" />
                   <span>
                     {k.mataKuliah.kodeMk} • {k.mataKuliah.sks} SKS • {k.tahunAkademik.nama}
                   </span>

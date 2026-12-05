@@ -157,7 +157,7 @@ export function LecturerNilaiSection() {
                     <button
                       type="button"
                       onClick={() => void handleFinalizeNilai(enr.nilaiAkhir!.id)}
-                      className="px-3 py-2 rounded-full bg-[#1D4ED8] text-white font-mono font-bold uppercase cursor-pointer"
+                      className="px-3 py-2 rounded-full bg-[#DC171F] text-white font-mono font-bold uppercase cursor-pointer"
                     >
                       Finalisasi
                     </button>

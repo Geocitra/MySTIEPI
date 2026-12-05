@@ -136,13 +136,13 @@ export function KehidupanPadangPage() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/15 to-black/20" />
         <div className="mx-auto flex min-h-[32rem] max-w-7xl items-end justify-center px-6 pb-12 text-center sm:min-h-[38rem] sm:px-10 sm:pb-16">
           <div className="max-w-4xl">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-blue-200">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-red-200">
               PADANG // SUMATERA BARAT
             </span>
             <h1 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-tight sm:text-6xl">
               Kehidupan di Padang
             </h1>
-            <div className="mx-auto mt-4 h-1 w-20 bg-[#1D4ED8]" />
+            <div className="mx-auto mt-4 h-1 w-20 bg-[#DC171F]" />
             <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-white/90 sm:text-base">
               Padang memadukan kota pesisir, budaya Minangkabau, dan aktivitas masyarakat yang
               tumbuh di Sumatera Barat.
@@ -206,7 +206,7 @@ export function KehidupanPadangPage() {
                       imageLeft ? 'lg:col-start-7' : 'lg:col-start-1'
                     }`}
                   >
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#1D4ED8]">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#DC171F]">
                       {landmark.tag}
                     </span>
                     <h2 className="mt-2 font-display text-2xl font-extrabold uppercase sm:text-3xl">
@@ -235,9 +235,9 @@ export function KehidupanPadangPage() {
               return (
                 <div
                   key={item.title}
-                  className="space-y-3 border-t-2 border-[#1D4ED8] bg-white p-6"
+                  className="space-y-3 border-t-2 border-[#DC171F] bg-white p-6"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center bg-blue-50 text-[#1D4ED8]">
+                  <div className="flex h-10 w-10 items-center justify-center bg-red-50 text-[#DC171F]">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-display text-base font-bold text-[#18181B]">{item.title}</h3>

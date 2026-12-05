@@ -35,7 +35,7 @@ export function StudentPengumumanPage() {
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
       <div>
-        <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#1D4ED8]">
+        <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#DC171F]">
           DASHBOARD // PENGUMUMAN &amp; KALENDER
         </div>
         <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase mt-1">
@@ -56,7 +56,7 @@ export function StudentPengumumanPage() {
       {/* Card 1: Daftar Pengumuman */}
       <div className="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2 pb-3 border-b border-zinc-200">
-          <Megaphone className="w-4 h-4 text-[#1D4ED8]" />
+          <Megaphone className="w-4 h-4 text-[#DC171F]" />
           <h2 className="font-display font-extrabold text-base text-[#18181B]">Pengumuman</h2>
         </div>
 
@@ -93,7 +93,7 @@ export function StudentPengumumanPage() {
       <div className="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200">
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-[#1D4ED8]" />
+            <Calendar className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-extrabold text-base text-[#18181B]">
               Kalender Akademik
             </h2>

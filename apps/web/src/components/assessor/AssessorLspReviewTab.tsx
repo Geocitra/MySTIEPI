@@ -138,7 +138,7 @@ export function AssessorLspReviewTab({
               <button
                 type="button"
                 onClick={() => void handleOpenDetail(a.id)}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-[#F7F5F0] border border-zinc-300 font-mono font-bold uppercase hover:border-[#1D4ED8] cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-[#F7F5F0] border border-zinc-300 font-mono font-bold uppercase hover:border-[#DC171F] cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5" /> Periksa Jawaban
               </button>
@@ -176,7 +176,7 @@ export function AssessorLspReviewTab({
                 <button
                   type="button"
                   onClick={() => void handleIssueLspCert(a.id)}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#1D4ED8] text-white font-mono font-bold uppercase cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#DC171F] text-white font-mono font-bold uppercase cursor-pointer"
                 >
                   <Award className="w-3.5 h-3.5" /> Terbitkan Sertifikat
                 </button>
@@ -187,7 +187,7 @@ export function AssessorLspReviewTab({
       </div>
 
       {detail && (
-        <div className="bg-white border-2 border-[#1D4ED8] rounded-2xl p-6 space-y-4 text-xs">
+        <div className="bg-white border-2 border-[#DC171F] rounded-2xl p-6 space-y-4 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-3">
             <div>
               <h3 className="font-display font-bold text-base uppercase">
@@ -212,7 +212,7 @@ export function AssessorLspReviewTab({
           <div className="space-y-3">
             {detail.items.map((item, idx) => (
               <div key={item.soal_id} className="p-4 rounded-xl bg-[#F7F5F0] space-y-2">
-                <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase text-[#1D4ED8]">
+                <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase text-[#DC171F]">
                   <span>
                     Soal #{idx + 1} • {item.tipe}
                   </span>

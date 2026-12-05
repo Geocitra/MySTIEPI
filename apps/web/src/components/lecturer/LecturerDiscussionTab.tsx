@@ -146,7 +146,7 @@ export function LecturerDiscussionTab({
       <div className="lg:col-span-7 bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-[#1D4ED8]" />
+            <MessageSquare className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-extrabold text-lg uppercase">Forum Diskusi Kelas</h2>
           </div>
           <span
@@ -184,7 +184,7 @@ export function LecturerDiscussionTab({
               type="button"
               onClick={() => setActiveRoomId(r.id)}
               className={`px-3.5 py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer ${
-                activeRoomId === r.id ? 'bg-[#1D4ED8] text-white' : 'bg-[#F7F5F0] text-zinc-700'
+                activeRoomId === r.id ? 'bg-[#DC171F] text-white' : 'bg-[#F7F5F0] text-zinc-700'
               }`}
             >
               {r.nama}

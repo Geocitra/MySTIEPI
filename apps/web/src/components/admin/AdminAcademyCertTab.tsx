@@ -97,7 +97,7 @@ export function AdminAcademyCertTab({ skemas, onError, onNotice }: AdminAcademyC
 
       <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 text-xs">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-[#1D4ED8]" />
+          <ShieldCheck className="w-4 h-4 text-[#DC171F]" />
           <h2 className="font-display font-bold text-base uppercase">
             Daftar Sertifikat Terbit ({certs.length})
           </h2>

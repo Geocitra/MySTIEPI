@@ -178,7 +178,7 @@ export function LecturerMaterialsSection() {
                   </div>
                 )}
               </div>
-              <span className="font-mono text-[11px] text-[#1D4ED8]">{s.deliveryMode}</span>
+              <span className="font-mono text-[11px] text-[#DC171F]">{s.deliveryMode}</span>
             </div>
           ))}
         </div>
@@ -190,7 +190,7 @@ export function LecturerMaterialsSection() {
           className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3"
         >
           <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[#1D4ED8]" />
+            <BookOpen className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-extrabold text-lg uppercase">
               Unggah Bahan Ajar
             </h2>
@@ -230,7 +230,7 @@ export function LecturerMaterialsSection() {
           <button
             type="submit"
             disabled={uploadingBahan}
-            className="px-5 py-2.5 rounded-full bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase cursor-pointer"
           >
             Simpan Bahan Ajar
           </button>

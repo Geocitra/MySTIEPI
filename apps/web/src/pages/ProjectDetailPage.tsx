@@ -107,7 +107,7 @@ export function ProjectDetailPage({ onOpenModal }: ProjectDetailPageProps) {
             <ul className="space-y-3">
               {venture.detailedModules.map((mod) => (
                 <li key={mod} className="flex items-start gap-2.5 text-sm sm:text-base font-medium">
-                  <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[#1D4ED8]" />
+                  <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[#DC171F]" />
                   <span>{mod}</span>
                 </li>
               ))}

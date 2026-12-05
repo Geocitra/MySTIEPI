@@ -33,11 +33,11 @@ export function LspPage({ onOpenModal }: LspPageProps) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="inline-block font-mono text-xs font-bold uppercase bg-[#1D4ED8] text-white px-2.5 py-1 mb-2">
+                <span className="inline-block font-mono text-xs font-bold uppercase bg-[#DC171F] text-white px-2.5 py-1 mb-2">
                   KATALOG AKTIF // LEMBAGA PELATIHAN → SERTIFIKASI LSP
                 </span>
                 <h1 className="font-display font-extrabold text-2xl sm:text-4xl uppercase">
-                  Program Pelatihan (Online/Offline) &amp; Uji Kompetensi LSP
+                  Program Pelatihan (Online/Offline) &amp; Uji Kompetensi
                 </h1>
                 <p className="text-xs sm:text-sm text-zinc-600 mt-1 max-w-2xl">
                   Ikuti <strong>Lembaga Pelatihan</strong> (Online atau Offline di lab kampus)
@@ -107,7 +107,7 @@ export function LspPage({ onOpenModal }: LspPageProps) {
                           <span className="px-2 py-0.5 rounded bg-white border border-zinc-300">
                             {s.deliveryMode}
                           </span>
-                          <span className="px-2 py-0.5 rounded bg-blue-100 text-[#1D4ED8]">
+                          <span className="px-2 py-0.5 rounded bg-red-100 text-[#DC171F]">
                             {s.targetAudience}
                           </span>
                         </div>
@@ -119,7 +119,7 @@ export function LspPage({ onOpenModal }: LspPageProps) {
                         )}
                         {s.lokasiOffline && (
                           <p className="text-xs text-zinc-700 flex items-center gap-1">
-                            <MapPin className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
+                            <MapPin className="w-3.5 h-3.5 text-[#DC171F] shrink-0" />
                             <span>{s.lokasiOffline}</span>
                           </p>
                         )}
@@ -136,7 +136,7 @@ export function LspPage({ onOpenModal }: LspPageProps) {
                             href={s.externalPortalUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[#1D4ED8] hover:underline"
+                            className="inline-flex items-center gap-1 text-[#DC171F] hover:underline"
                           >
                             Portal Umum <ArrowUpRight className="w-3.5 h-3.5" />
                           </a>

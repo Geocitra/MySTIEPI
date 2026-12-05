@@ -20,11 +20,10 @@ describe('SaturdaysHome hero', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'Menjadi sekolah tinggi terkemuka di Sumatera',
+        name: 'Your Future Starts Here',
       })
     ).toBeInTheDocument();
-    expect(screen.getByText('Visi STIEPI 2029')).toBeInTheDocument();
-    expect(screen.getByText('Pendidikan keuangan dan perbankan')).toBeInTheDocument();
+    expect(screen.getByText(/Belajar, bertumbuh, dan membangun kompetensi/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Daftar S1/i })).toHaveAttribute('href', '/pmb');
     expect(screen.queryByRole('link', { name: /Lihat program S1/i })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Lihat program' })).toHaveAttribute(

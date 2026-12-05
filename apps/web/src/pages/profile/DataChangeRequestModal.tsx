@@ -240,7 +240,7 @@ export function DataChangeRequestModal({
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 text-xs font-semibold cursor-pointer">
-                <FileUp className="w-4 h-4 text-[#1D4ED8]" />
+                <FileUp className="w-4 h-4 text-[#DC171F]" />
                 {uploading ? 'Mengunggah...' : buktiUrl ? 'Bukti Terunggah ✓' : 'Unggah Dokumen Bukti *'}
                 <input
                   type="file"
@@ -253,7 +253,7 @@ export function DataChangeRequestModal({
               <button
                 type="submit"
                 disabled={submitting || uploading}
-                className="inline-flex items-center gap-2 rounded-full bg-[#18181B] hover:bg-[#1D4ED8] text-white px-5 py-2 text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#18181B] hover:bg-[#DC171F] text-white px-5 py-2 text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 {submitting ? 'Mengirim...' : 'Kirim Pengajuan'}

@@ -99,7 +99,7 @@ export function StudentSesiSection() {
                 onClick={() => setActiveSesiId(s.id)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[11px] font-bold uppercase cursor-pointer transition-colors ${
                   selected
-                    ? 'bg-[#1D4ED8] text-white'
+                    ? 'bg-[#DC171F] text-white'
                     : done
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                       : 'bg-[#F7F5F0] text-zinc-700 hover:bg-zinc-200'
@@ -131,7 +131,7 @@ export function StudentSesiSection() {
                     <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F7F5F0]">
                       Pertemuan {s.pertemuanKe}
                     </span>
-                    <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8]">
+                    <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-[#DC171F]">
                       {s.deliveryMode}
                     </span>
                     {!rec && win.state === 'open_late' && (
@@ -194,9 +194,9 @@ export function StudentSesiSection() {
                               )
                             )
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7F5F0] border border-zinc-200 text-[11px] font-medium text-[#18181B] hover:border-[#1D4ED8] cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7F5F0] border border-zinc-200 text-[11px] font-medium text-[#18181B] hover:border-[#DC171F] cursor-pointer"
                         >
-                          <FileText className="w-3 h-3 text-[#1D4ED8]" />
+                          <FileText className="w-3 h-3 text-[#DC171F]" />
                           <span>{b.judul}</span>
                         </button>
                       ))}

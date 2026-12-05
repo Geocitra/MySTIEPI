@@ -124,7 +124,7 @@ export function TabDataDiriKontak({
           <button
             type="button"
             onClick={() => setEditingContact(!editingContact)}
-            className="font-mono text-[11px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+            className="font-mono text-[11px] font-bold text-[#DC171F] hover:underline cursor-pointer"
           >
             {editingContact ? 'Batal Edit' : 'Ubah Kontak'}
           </button>
@@ -233,7 +233,7 @@ export function TabDataDiriKontak({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-full bg-[#1D4ED8] hover:bg-blue-700 text-white px-5 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#DC171F] hover:bg-red-700 text-white px-5 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 {saving ? 'Menyimpan...' : 'Simpan Informasi Kontak'}

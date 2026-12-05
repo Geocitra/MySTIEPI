@@ -156,7 +156,7 @@ export function ProfilePage() {
                 to="/dashboard/ktpu"
                 className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#18181B] px-4 py-1.5 text-xs font-bold hover:bg-zinc-100 transition-colors"
               >
-                <CreditCard className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                <CreditCard className="w-3.5 h-3.5 text-[#DC171F]" />
                 e-KTM &amp; KTPU
               </Link>
               <Link
@@ -224,7 +224,7 @@ export function ProfilePage() {
                       onClick={() => setActiveTab(tab.id)}
                       className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#1D4ED8] text-white shadow-xs'
+                          ? 'bg-[#DC171F] text-white shadow-xs'
                           : 'text-zinc-600 hover:bg-zinc-100 hover:text-[#18181B]'
                       }`}
                     >
@@ -332,7 +332,7 @@ export function ProfilePage() {
               <button
                 type="submit"
                 disabled={pubSaving}
-                className="rounded-full bg-[#1D4ED8] hover:bg-blue-700 text-white px-5 py-2 text-xs font-bold cursor-pointer"
+                className="rounded-full bg-[#DC171F] hover:bg-red-700 text-white px-5 py-2 text-xs font-bold cursor-pointer"
               >
                 {pubSaving ? 'Menyimpan...' : 'Simpan Profil'}
               </button>

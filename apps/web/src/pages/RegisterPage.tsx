@@ -170,7 +170,7 @@ export function RegisterPage() {
         <div className="pt-4 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-600">
           <span>
             Sudah punya akun?{' '}
-            <Link to="/login" className="font-bold text-[#1D4ED8] hover:underline">
+            <Link to="/login" className="font-bold text-[#DC171F] hover:underline">
               Masuk di sini
             </Link>
           </span>

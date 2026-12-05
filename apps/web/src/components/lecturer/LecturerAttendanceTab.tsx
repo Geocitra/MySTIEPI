@@ -15,7 +15,7 @@ interface LecturerAttendanceTabProps {
 const STATUS_BUTTONS: ReadonlyArray<{ value: PresensiStatus; label: string; activeClass: string }> = [
   { value: 'hadir', label: 'Hadir', activeClass: 'bg-emerald-600 text-white' },
   { value: 'terlambat', label: 'Telat', activeClass: 'bg-amber-600 text-white' },
-  { value: 'izin', label: 'Izin', activeClass: 'bg-blue-600 text-white' },
+  { value: 'izin', label: 'Izin', activeClass: 'bg-red-600 text-white' },
   { value: 'sakit', label: 'Sakit', activeClass: 'bg-violet-600 text-white' },
   { value: 'alpha', label: 'Alpha', activeClass: 'bg-red-600 text-white' },
 ];
@@ -256,7 +256,7 @@ export function LecturerAttendanceTab({
         {/* Live Con-Call Control */}
         <div className="lg:col-span-5 bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <Radio className="w-4 h-4 text-[#1D4ED8]" />
+            <Radio className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-extrabold text-lg uppercase">
               Live Con-Call (Auto-Absen)
             </h2>
@@ -272,7 +272,7 @@ export function LecturerAttendanceTab({
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-full bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase hover:bg-blue-700 cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
             >
               Buat Live
             </button>

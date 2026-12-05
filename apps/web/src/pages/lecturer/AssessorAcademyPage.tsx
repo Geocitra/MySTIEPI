@@ -110,7 +110,7 @@ export function AssessorAcademyPage() {
           type="button"
           onClick={() => setTab('lsp')}
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer ${
-            tab === 'lsp' ? 'bg-[#1D4ED8] text-white' : 'bg-[#F7F5F0] text-zinc-700'
+            tab === 'lsp' ? 'bg-[#DC171F] text-white' : 'bg-[#F7F5F0] text-zinc-700'
           }`}
         >
           <Award className="w-3.5 h-3.5" /> Review Asesor BNSP &amp; Sertifikat

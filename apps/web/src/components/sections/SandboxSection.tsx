@@ -84,7 +84,7 @@ export function SandboxSection({ onOpenModal, limit }: SandboxSectionProps) {
 
                   <div className="p-6 sm:p-7 pb-0">
                     <Link to={`/ecosystem/${venture.id}`} className="group/title block">
-                      <h3 className="font-display font-extrabold text-2xl sm:text-3xl uppercase leading-tight mb-2 group-hover/title:text-[#1D4ED8] transition-colors">
+                      <h3 className="font-display font-extrabold text-2xl sm:text-3xl uppercase leading-tight mb-2 group-hover/title:text-[#DC171F] transition-colors">
                         {venture.title}
                       </h3>
                     </Link>
@@ -112,7 +112,7 @@ export function SandboxSection({ onOpenModal, limit }: SandboxSectionProps) {
                     <span>{venture.metricsLabel}</span>
                     <Link
                       to={`/ecosystem/${venture.id}`}
-                      className="inline-flex items-center gap-1 underline decoration-2 hover:text-[#1D4ED8]"
+                      className="inline-flex items-center gap-1 underline decoration-2 hover:text-[#DC171F]"
                     >
                       LIHAT DETAIL PROYEK <ArrowUpRight className="w-3.5 h-3.5" />
                     </Link>

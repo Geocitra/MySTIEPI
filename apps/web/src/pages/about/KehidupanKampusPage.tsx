@@ -114,7 +114,7 @@ export function KehidupanKampusPage() {
             </figcaption>
           </figure>
           <div>
-            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#1D4ED8]">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#DC171F]">
               STIEPI // PADANG
             </span>
             <h1 className="mt-3 font-display font-extrabold text-3xl uppercase tracking-tight sm:text-5xl">
@@ -142,7 +142,7 @@ export function KehidupanKampusPage() {
             </div>
             <Link
               to="/kehidupan-kampus/padang"
-              className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#1D4ED8] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-blue-700"
+              className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#DC171F] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-red-700"
             >
               Jelajahi Kehidupan di Padang <ArrowUpRight className="h-4 w-4" />
             </Link>
@@ -153,7 +153,7 @@ export function KehidupanKampusPage() {
       <section className="bg-[#18181B] py-12 text-white sm:py-16">
         <div className="max-w-7xl mx-auto grid items-center gap-8 px-6 sm:px-10 lg:grid-cols-2 lg:gap-12">
           <div>
-            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-blue-300">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-red-300">
               FASILITAS KAMPUS
             </span>
             <h2 className="mt-3 font-display text-3xl font-extrabold uppercase sm:text-4xl">
@@ -167,7 +167,7 @@ export function KehidupanKampusPage() {
               aria-expanded={facilitiesOpen}
               aria-controls="campus-facility-details"
               onClick={() => setFacilitiesOpen((open) => !open)}
-              className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#1D4ED8] px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+              className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#DC171F] px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-red-700"
             >
               {facilitiesOpen ? 'Tutup detail' : 'Selengkapnya'}
               <ChevronDown
@@ -191,7 +191,7 @@ export function KehidupanKampusPage() {
                 key={facility.category}
                 className="flex flex-col rounded-xl bg-white p-5 text-[#18181B]"
               >
-                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#1D4ED8]">
+                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#DC171F]">
                   {facility.category}
                 </span>
                 <h3 className="mt-2 font-display text-lg font-bold">{facility.title}</h3>
@@ -215,7 +215,7 @@ export function KehidupanKampusPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 space-y-5">
             <div className="flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#1D4ED8]" />
+              <Users className="w-5 h-5 text-[#DC171F]" />
               <h2 className="font-display font-extrabold text-2xl uppercase">
                 Organisasi, Lab &amp; Pengabdian
               </h2>
@@ -239,7 +239,7 @@ export function KehidupanKampusPage() {
           <div className="lg:col-span-5 rounded-3xl bg-[#F7F5F0] border border-zinc-200 p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#1D4ED8]" />
+                <Calendar className="w-4 h-4 text-[#DC171F]" />
                 <h2 className="font-display font-extrabold text-lg uppercase">
                   Kalender &amp; Agenda Akademik
                 </h2>
@@ -269,7 +269,7 @@ export function KehidupanKampusPage() {
                   key={`${ev.date}-${ev.title}`}
                   className="p-3.5 rounded-xl bg-white border border-zinc-200"
                 >
-                  <div className="font-mono text-[11px] font-bold text-[#1D4ED8]">{ev.date}</div>
+                  <div className="font-mono text-[11px] font-bold text-[#DC171F]">{ev.date}</div>
                   <div className="text-xs font-semibold text-[#18181B] mt-0.5">{ev.title}</div>
                 </div>
               ))}
@@ -277,10 +277,10 @@ export function KehidupanKampusPage() {
 
             <div className="pt-2 border-t border-zinc-200 flex items-center justify-between text-xs">
               <span className="inline-flex items-center gap-1.5 text-zinc-600">
-                <GraduationCap className="w-4 h-4 text-[#1D4ED8]" />
+                <GraduationCap className="w-4 h-4 text-[#DC171F]" />
                 Verifikasi QR Sertifikat
               </span>
-              <Link to="/verify" className="font-semibold text-[#1D4ED8] hover:underline">
+              <Link to="/verify" className="font-semibold text-[#DC171F] hover:underline">
                 Buka Cek QR →
               </Link>
             </div>
@@ -322,7 +322,7 @@ export function KehidupanKampusPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <div className="font-mono text-[10px] font-bold uppercase text-[#93C5FD]">
+                  <div className="font-mono text-[10px] font-bold uppercase text-[#FCA5A5]">
                     {item.tag}
                   </div>
                   <div className="font-display font-bold text-sm leading-snug mt-0.5">

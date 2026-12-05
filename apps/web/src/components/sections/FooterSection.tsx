@@ -103,7 +103,7 @@ export function FooterSection({ onOpenModal }: FooterSectionProps) {
               </a>
             </p>
             <p className="flex items-center gap-2 text-[#F3F1EC]/85">
-              <Globe className="w-4 h-4 shrink-0 text-[#1D4ED8]" />
+              <Globe className="w-4 h-4 shrink-0 text-[#DC171F]" />
               <span>FB: {CAMPUS_INFO.facebook}</span>
             </p>
           </div>

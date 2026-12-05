@@ -54,7 +54,7 @@ export function LspPosterCard({
             className={
               isBrutal
                 ? `font-mono text-[10px] font-bold uppercase px-2.5 py-1 border-2 border-[#0A0A0A] ${style.badge}`
-                : 'font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-white/95 text-[#1D4ED8] shadow-sm'
+                : 'font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-white/95 text-[#DC171F] shadow-sm'
             }
           >
             {scheme.audience}
@@ -83,7 +83,7 @@ export function LspPosterCard({
         <ul className="space-y-1.5">
           {scheme.highlights.map((item) => (
             <li key={item} className="flex items-start gap-2 text-xs text-zinc-700">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#1D4ED8]" />
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#DC171F]" />
               <span>{item}</span>
             </li>
           ))}
@@ -98,7 +98,7 @@ export function LspPosterCard({
         >
           <Link
             to={`/lsp/${scheme.id}`}
-            className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-zinc-800 underline underline-offset-4 hover:text-[#1D4ED8]"
+            className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-zinc-800 underline underline-offset-4 hover:text-[#DC171F]"
           >
             <span>Detail</span>
             <ArrowUpRight className="w-3.5 h-3.5" />

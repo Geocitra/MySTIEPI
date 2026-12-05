@@ -53,7 +53,7 @@ export function DownloadCenterPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/30" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 sm:py-24">
-          <div className="inline-block bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 mb-4">
+          <div className="inline-block bg-[#DC171F] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 mb-4">
             DOWNLOAD CENTER // {CAMPUS_INFO.shortName} PADANG
           </div>
           <h1 className="font-display font-extrabold text-4xl sm:text-6xl uppercase tracking-tight leading-[0.98] max-w-4xl">
@@ -123,7 +123,7 @@ export function DownloadCenterPage() {
                 >
                   <div>
                     <div className="flex items-center justify-between font-mono text-[11px] mb-2">
-                      <span className="font-bold text-[#1D4ED8] uppercase">
+                      <span className="font-bold text-[#DC171F] uppercase">
                         {doc.kategori.replace(/_/g, ' ')}
                       </span>
                       <span className="text-zinc-500">

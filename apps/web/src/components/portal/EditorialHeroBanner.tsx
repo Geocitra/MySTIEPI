@@ -53,7 +53,7 @@ export function EditorialHeroBanner({
               {onAvatarUpload && (
                 <label
                   title="Ubah Foto Profil (PNG/JPG)"
-                  className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-xl bg-[#1D4ED8] text-white ring-2 ring-white shadow flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-colors"
+                  className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-xl bg-[#DC171F] text-white ring-2 ring-white shadow flex items-center justify-center cursor-pointer hover:bg-red-700 transition-colors"
                 >
                   <Camera className="w-3.5 h-3.5" />
                   <input
@@ -69,7 +69,7 @@ export function EditorialHeroBanner({
 
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-block bg-[#1D4ED8] text-white font-mono text-[10px] font-bold uppercase tracking-[0.18em] px-2.5 py-0.5 -rotate-1">
+                <span className="inline-block bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase tracking-[0.18em] px-2.5 py-0.5 -rotate-1">
                   {roleLabel}
                 </span>
                 {identityTag && (

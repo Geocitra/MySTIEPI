@@ -104,7 +104,7 @@ export function BeritaAgendaPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/30" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 sm:py-24">
-          <div className="inline-block bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 mb-4">
+          <div className="inline-block bg-[#DC171F] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 mb-4">
             BERITA &amp; AGENDA // {CAMPUS_INFO.shortName} PADANG
           </div>
           <h1 className="font-display font-extrabold text-4xl sm:text-6xl uppercase tracking-tight leading-[0.98]">
@@ -172,7 +172,7 @@ export function BeritaAgendaPage() {
               <div className="p-6 flex-1 flex flex-col justify-between gap-4">
                 <div>
                   <div className="flex items-center justify-between font-mono text-[11px] mb-2">
-                    <span className="font-bold text-[#1D4ED8] uppercase">{post.tipe}</span>
+                    <span className="font-bold text-[#DC171F] uppercase">{post.tipe}</span>
                     <span className="text-zinc-500">
                       {new Date(post.eventDate || post.publishedAt).toLocaleDateString('id-ID', {
                         day: 'numeric',
@@ -273,7 +273,7 @@ export function BeritaDetailPage() {
 
         <div className="space-y-3">
           <div className="flex items-center gap-3 font-mono text-xs">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#1D4ED8] text-white font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#DC171F] text-white font-bold">
               {post.tipe}
             </span>
             <span className="text-zinc-500">

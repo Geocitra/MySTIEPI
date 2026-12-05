@@ -21,10 +21,10 @@ export const ACCENT_STYLES: Record<AccentColor, AccentStyle> = {
     hoverBg: 'hover:bg-[#FF4D00] hover:text-white',
   },
   cobalt: {
-    bg: 'bg-[#1D4ED8]',
+    bg: 'bg-[#DC171F]',
     textOnBg: 'text-[#FFFFFF]',
-    badge: 'bg-[#1D4ED8] text-[#FFFFFF]',
-    hoverBg: 'hover:bg-[#1D4ED8] hover:text-white',
+    badge: 'bg-[#DC171F] text-[#FFFFFF]',
+    hoverBg: 'hover:bg-[#DC171F] hover:text-white',
   },
   pink: {
     bg: 'bg-[#FF2E93]',

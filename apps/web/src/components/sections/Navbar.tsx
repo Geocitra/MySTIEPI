@@ -49,7 +49,7 @@ export function Navbar({ onOpenModal }: NavbarProps) {
       className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200"
     >
       {/* Slim Top Utility Bar (Benchmark Tel-U & UNIKOM) */}
-      <div className="hidden md:block bg-[#18181B] text-zinc-300 border-b border-white/10">
+      <div className="hidden md:block bg-[#DC171F] text-zinc-300 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-6 h-8 flex items-center justify-between font-mono text-[11px]">
           <div className="flex items-center gap-4">
             <Link to="/unduh" className="hover:text-white transition-colors">

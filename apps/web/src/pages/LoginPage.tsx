@@ -36,7 +36,7 @@ export function LoginPage() {
     return (
       <section className="max-w-xl mx-auto px-4 sm:px-6 py-16">
         <div className="bg-white border border-zinc-200 rounded-3xl p-8 text-center space-y-5 shadow-sm">
-          <span className="inline-block font-mono text-[11px] font-bold uppercase px-3 py-1 rounded-full bg-[#1D4ED8] text-white">
+          <span className="inline-block font-mono text-[11px] font-bold uppercase px-3 py-1 rounded-full bg-[#DC171F] text-white">
             SESI AKTIF // {(user.primary_role ?? 'aktif').toUpperCase()}
           </span>
           <h1 className="font-display font-extrabold text-2xl uppercase text-[#18181B]">
@@ -101,7 +101,7 @@ export function LoginPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         <div className="lg:col-span-5 bg-[#18181B] text-white rounded-3xl p-7 sm:p-9 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
-            <span className="inline-block font-mono text-[11px] font-bold uppercase px-3 py-1 rounded-full bg-[#1D4ED8] text-white">
+            <span className="inline-block font-mono text-[11px] font-bold uppercase px-3 py-1 rounded-full bg-[#DC171F] text-white">
               PORTAL TERPADU // MYSTIEPI
             </span>
             <h1 className="font-display font-extrabold text-3xl uppercase leading-tight">
@@ -115,21 +115,21 @@ export function LoginPage() {
 
           <div className="space-y-3 border-t border-white/15 pt-5 text-xs text-zinc-300">
             <div className="flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#60A5FA] shrink-0 mt-0.5" />
+              <ShieldCheck className="w-4 h-4 text-[#F87171] shrink-0 mt-0.5" />
               <span>
                 <strong className="text-white">Mahasiswa:</strong> masuk menggunakan{' '}
                 <code className="font-mono text-white">NIM</code> atau Email kampus.
               </span>
             </div>
             <div className="flex items-start gap-2.5">
-              <KeyRound className="w-4 h-4 text-[#60A5FA] shrink-0 mt-0.5" />
+              <KeyRound className="w-4 h-4 text-[#F87171] shrink-0 mt-0.5" />
               <span>
                 <strong className="text-white">Dosen &amp; Asesor:</strong> masuk dengan{' '}
                 <code className="font-mono text-white">NIDN</code> atau Email.
               </span>
             </div>
             <div className="flex items-start gap-2.5">
-              <Lock className="w-4 h-4 text-[#60A5FA] shrink-0 mt-0.5" />
+              <Lock className="w-4 h-4 text-[#F87171] shrink-0 mt-0.5" />
               <span>
                 <strong className="text-white">Sesi Aman:</strong> token akses diperbarui otomatis
                 melalui refresh cookie terenkripsi.
@@ -211,7 +211,7 @@ export function LoginPage() {
                 <h3 className="font-display font-extrabold text-base uppercase text-[#18181B]">
                   Coba masuk sebagai mahasiswa
                 </h3>
-                <span className="rounded-full bg-blue-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#1D4ED8]">
+                <span className="rounded-full bg-red-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#DC171F]">
                   Demo lokal
                 </span>
               </div>
@@ -225,7 +225,7 @@ export function LoginPage() {
                     type="button"
                     disabled={submitting}
                     onClick={() => void handleDemoLogin(student.email)}
-                    className="rounded-2xl border border-zinc-200 bg-[#F7F5F0] p-3.5 text-left transition hover:border-[#1D4ED8] hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-2xl border border-zinc-200 bg-[#F7F5F0] p-3.5 text-left transition hover:border-[#DC171F] hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span className="block text-sm font-bold text-[#18181B]">
                       {student.name}
@@ -245,7 +245,7 @@ export function LoginPage() {
           <div className="mt-6 pt-5 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-600">
             <span>
               Belum punya akun umum?{' '}
-              <Link to="/register" className="font-bold text-[#1D4ED8] hover:underline">
+              <Link to="/register" className="font-bold text-[#DC171F] hover:underline">
                 Daftar Peserta Umum
               </Link>
             </span>

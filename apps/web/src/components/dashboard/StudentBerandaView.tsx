@@ -93,7 +93,7 @@ export function StudentBerandaView({
       <div className="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[#1D4ED8]" />
+            <FileText className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-bold text-sm uppercase">
               Perkembangan Akademik
             </h2>
@@ -120,7 +120,7 @@ export function StudentBerandaView({
                       <linearGradient id="ipkGaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                         <stop offset="0%" stopColor="#DB2777" />
                         <stop offset="50%" stopColor="#6366F1" />
-                        <stop offset="100%" stopColor="#1D4ED8" />
+                        <stop offset="100%" stopColor="#DC171F" />
                       </linearGradient>
                     </defs>
                     <path
@@ -164,7 +164,7 @@ export function StudentBerandaView({
                 </div>
                 <div className="p-4 text-center sm:text-left">
                   <div className="font-mono text-[10px] uppercase text-zinc-500">MK Aktif</div>
-                  <div className="font-display font-extrabold text-2xl text-[#1D4ED8] mt-1">
+                  <div className="font-display font-extrabold text-2xl text-[#DC171F] mt-1">
                     {lkam?.summary.total_mk_diambil ?? activeCourses.length}
                   </div>
                   <div className="text-[11px] text-zinc-500 mt-0.5">Terdaftar semester ini</div>
@@ -211,7 +211,7 @@ export function StudentBerandaView({
                     className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F7F5F0] hover:bg-zinc-200/70 transition-colors"
                   >
                     <div className="min-w-0">
-                      <div className="font-mono text-[10px] font-bold uppercase text-[#1D4ED8]">
+                      <div className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
                         {t.kode_mk} • {t.nama_mk}
                       </div>
                       <div className="font-bold text-xs text-[#18181B] truncate">{t.judul}</div>
@@ -231,14 +231,14 @@ export function StudentBerandaView({
           <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Timer className="w-4 h-4 text-[#1D4ED8]" />
+                <Timer className="w-4 h-4 text-[#DC171F]" />
                 <h2 className="font-display font-extrabold text-sm uppercase">
                   Jadwal Ujian &amp; KTPU
                 </h2>
               </div>
               <Link
                 to="/dashboard/ktpu"
-                className="font-mono text-[11px] font-bold uppercase text-[#1D4ED8] hover:underline"
+                className="font-mono text-[11px] font-bold uppercase text-[#DC171F] hover:underline"
               >
                 Buka KTPU →
               </Link>
@@ -254,7 +254,7 @@ export function StudentBerandaView({
                     className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F7F5F0] hover:bg-zinc-200/70 transition-colors"
                   >
                     <div className="min-w-0">
-                      <div className="font-mono text-[10px] font-bold uppercase text-[#1D4ED8]">
+                      <div className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
                         {ex.kode_mk} • {ex.tipe}
                       </div>
                       <div className="font-bold text-xs text-[#18181B] truncate">{ex.judul}</div>
@@ -277,7 +277,7 @@ export function StudentBerandaView({
       <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="font-mono text-[10px] font-bold uppercase text-[#1D4ED8]">
+            <div className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
               PENDUKUNG BELAJAR // AKSES CEPAT
             </div>
             <h2 className="font-display font-bold text-base uppercase text-[#18181B]">
@@ -297,7 +297,7 @@ export function StudentBerandaView({
                 className="group p-3.5 rounded-xl bg-[#F7F5F0] hover:bg-[#18181B] hover:text-white transition-colors flex flex-col justify-between gap-2"
               >
                 <div className="flex items-center justify-between">
-                  <Icon className="w-4 h-4 text-[#1D4ED8] group-hover:text-blue-300" />
+                  <Icon className="w-4 h-4 text-[#DC171F] group-hover:text-red-300" />
                   <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
                 <div>
@@ -343,7 +343,7 @@ export function StudentBerandaView({
           {activeTab === 'billing' && (
             <Link
               to="/dashboard/billing"
-              className="font-mono text-[11px] font-bold uppercase text-[#1D4ED8] hover:underline"
+              className="font-mono text-[11px] font-bold uppercase text-[#DC171F] hover:underline"
             >
               Buka Info Billing Lengkap →
             </Link>
@@ -353,7 +353,7 @@ export function StudentBerandaView({
               value={courseFilter}
               onChange={(e) => setCourseFilter(e.target.value)}
               aria-label="Pilih Daftar Mata Kuliah"
-              className="px-3 py-1.5 rounded-full border border-zinc-300 bg-[#F7F5F0] text-xs font-medium outline-none focus:border-[#1D4ED8]"
+              className="px-3 py-1.5 rounded-full border border-zinc-300 bg-[#F7F5F0] text-xs font-medium outline-none focus:border-[#DC171F]"
             >
               <option value="ALL">Semua Mata Kuliah Aktif</option>
               {activeCourses.map((c) => (
@@ -369,7 +369,7 @@ export function StudentBerandaView({
           visibleCourses.length === 0 ? (
             <div className="p-6 text-center text-xs text-zinc-500">
               Belum ada mata kuliah aktif pada KRS semester ini.{' '}
-              <Link to="/dashboard/krs" className="text-[#1D4ED8] font-bold underline">
+              <Link to="/dashboard/krs" className="text-[#DC171F] font-bold underline">
                 Buka Registrasi KRS
               </Link>
             </div>
@@ -379,25 +379,25 @@ export function StudentBerandaView({
                 <Link
                   key={item.id}
                   to={`/dashboard/kelas/${item.kelas.id}`}
-                  className="group bg-[#F7F5F0] border border-zinc-200/80 rounded-2xl p-4 hover:border-[#1D4ED8] transition-colors flex flex-col justify-between gap-3"
+                  className="group bg-[#F7F5F0] border border-zinc-200/80 rounded-2xl p-4 hover:border-[#DC171F] transition-colors flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white text-[#1D4ED8] border border-zinc-200">
+                      <span className="font-mono text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white text-[#DC171F] border border-zinc-200">
                         {item.kelas.mataKuliah.kodeMk}
                       </span>
                       <span className="font-mono text-[11px] text-zinc-500">
                         {item.kelas.mataKuliah.sks} SKS • {item.kelas.namaKelas}
                       </span>
                     </div>
-                    <h3 className="font-display font-bold text-sm text-[#18181B] group-hover:text-[#1D4ED8]">
+                    <h3 className="font-display font-bold text-sm text-[#18181B] group-hover:text-[#DC171F]">
                       {item.kelas.mataKuliah.namaMk}
                     </h3>
                     <p className="text-xs text-zinc-500">
                       Pengampu: {item.kelas.dosen?.user?.namaLengkap ?? 'Dosen STIEPI'}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-2.5 border-t border-zinc-200/80 font-mono text-[11px] font-bold uppercase text-[#18181B] group-hover:text-[#1D4ED8]">
+                  <div className="flex items-center justify-between pt-2.5 border-t border-zinc-200/80 font-mono text-[11px] font-bold uppercase text-[#18181B] group-hover:text-[#DC171F]">
                     <span>Masuk Sesi &amp; Materi</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </div>
@@ -454,7 +454,7 @@ export function StudentBerandaView({
                               itemName: `${tx.itemType} — ${tx.orderId}`,
                             })
                           }
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#1D4ED8] text-white font-mono text-[10px] font-bold uppercase cursor-pointer hover:bg-blue-700"
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase cursor-pointer hover:bg-red-700"
                         >
                           <CreditCard className="w-3 h-3" /> Bayar
                         </button>

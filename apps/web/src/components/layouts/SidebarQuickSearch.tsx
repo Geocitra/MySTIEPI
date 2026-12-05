@@ -67,7 +67,7 @@ export function SidebarQuickSearch({
 
   return (
     <div className="relative px-3 pt-3 pb-1">
-      <div className="flex items-center gap-2 rounded-xl bg-white/10 border border-white/10 px-3 py-2 focus-within:border-[#60A5FA] focus-within:bg-white/15 transition-colors">
+      <div className="flex items-center gap-2 rounded-xl bg-white/10 border border-white/10 px-3 py-2 focus-within:border-[#F87171] focus-within:bg-white/15 transition-colors">
         <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
         <input
           ref={inputRef}

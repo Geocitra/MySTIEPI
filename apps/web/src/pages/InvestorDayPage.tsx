@@ -69,7 +69,7 @@ export function InvestorDayPage({ onOpenModal }: InvestorDayPageProps) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/25" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-20 sm:py-28">
-          <div className="inline-flex items-center gap-2 bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3.5 py-1.5 mb-4">
+          <div className="inline-flex items-center gap-2 bg-[#DC171F] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3.5 py-1.5 mb-4">
             <Sparkles className="w-3.5 h-3.5" /> PILAR IV STIEPI 2.0 // VENTURE NETWORK
           </div>
           <h1 className="font-display font-extrabold text-4xl sm:text-6xl uppercase tracking-tight leading-[0.98] max-w-4xl">
@@ -106,7 +106,7 @@ export function InvestorDayPage({ onOpenModal }: InvestorDayPageProps) {
       {/* Four Future Assets */}
       <section className="max-w-7xl mx-auto px-6 py-16 border-b border-zinc-200">
         <div className="max-w-2xl mb-10">
-          <div className="font-mono text-xs font-bold text-[#1D4ED8] uppercase mb-2">
+          <div className="font-mono text-xs font-bold text-[#DC171F] uppercase mb-2">
             KOMITMEN LULUSAN STIEPI 2.0
           </div>
           <h2 className="font-display font-extrabold text-3xl sm:text-4xl uppercase tracking-tight">
@@ -124,7 +124,7 @@ export function InvestorDayPage({ onOpenModal }: InvestorDayPageProps) {
             return (
               <div key={asset.num} className="p-6 bg-[#F7F5F0] rounded-2xl space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-bold text-[#1D4ED8]">{asset.num}</span>
+                  <span className="font-mono text-[11px] font-bold text-[#DC171F]">{asset.num}</span>
                   <Icon className="w-5 h-5 text-[#18181B]" />
                 </div>
                 <h3 className="font-sans font-bold text-lg">{asset.title}</h3>
@@ -202,7 +202,7 @@ export function InvestorDayPage({ onOpenModal }: InvestorDayPageProps) {
               </div>
               <div className="p-6 space-y-2">
                 <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
-                  <span className="text-[#1D4ED8] font-bold">{v.code}</span>
+                  <span className="text-[#DC171F] font-bold">{v.code}</span>
                   <span>{v.status}</span>
                 </div>
                 <h3 className="font-sans font-bold text-lg group-hover:underline">{v.title}</h3>

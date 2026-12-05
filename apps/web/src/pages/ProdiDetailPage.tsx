@@ -134,7 +134,7 @@ export function ProdiDetailPage() {
           </Link>
 
           <div className="block">
-            <span className="inline-block bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 mb-4">
+            <span className="inline-block bg-[#DC171F] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 mb-4">
               {program.accreditation} // {CAMPUS_INFO.shortName} PADANG
             </span>
           </div>
@@ -179,7 +179,7 @@ export function ProdiDetailPage() {
           </div>
           <div>
             <div className="font-mono text-zinc-500 uppercase">Sertifikasi Wajib</div>
-            <div className="font-bold text-sm mt-0.5 text-[#1D4ED8]">Min. 2 Sertifikat LSP</div>
+            <div className="font-bold text-sm mt-0.5 text-[#DC171F]">Min. 2 Sertifikat LSP</div>
           </div>
         </div>
       </section>
@@ -188,20 +188,20 @@ export function ProdiDetailPage() {
       <section className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 border-b border-zinc-200">
         <div className="lg:col-span-7 space-y-6">
           <div className="p-6 sm:p-8 bg-[#F7F5F0] rounded-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#1D4ED8] uppercase">
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#DC171F] uppercase">
               <GraduationCap className="w-4 h-4" /> Visi Program Studi
             </div>
             <p className="text-sm sm:text-base font-medium leading-relaxed">{spec.visi}</p>
           </div>
 
           <div className="p-6 sm:p-8 rounded-2xl border border-zinc-200 space-y-4">
-            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#1D4ED8] uppercase">
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#DC171F] uppercase">
               <BookOpen className="w-4 h-4" /> Misi Program Studi
             </div>
             <ul className="space-y-3 text-sm text-zinc-700">
               {spec.misi.map((m) => (
                 <li key={m} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#DC171F] shrink-0 mt-0.5" />
                   <span>{m}</span>
                 </li>
               ))}
@@ -211,7 +211,7 @@ export function ProdiDetailPage() {
 
         <div className="lg:col-span-5 space-y-6">
           <div className="p-6 sm:p-8 bg-[#F7F5F0] rounded-2xl space-y-4">
-            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#1D4ED8] uppercase">
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#DC171F] uppercase">
               <Award className="w-4 h-4" /> Peminatan &amp; Fokus Keahlian
             </div>
             <ul className="space-y-2.5 text-sm font-medium">
@@ -262,7 +262,7 @@ export function ProdiDetailPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {spec.kurikulumHighlights.map((sem) => (
             <div key={sem.semester} className="p-6 bg-[#F7F5F0] rounded-2xl space-y-3">
-              <div className="font-mono text-[11px] font-bold text-[#1D4ED8] uppercase">
+              <div className="font-mono text-[11px] font-bold text-[#DC171F] uppercase">
                 {sem.semester}
               </div>
               <h3 className="font-sans font-bold text-base">{sem.fokus}</h3>

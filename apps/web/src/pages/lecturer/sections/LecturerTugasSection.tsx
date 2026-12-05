@@ -254,7 +254,7 @@ export function LecturerTugasSection() {
                     `lampiran-${selectedTugas.judul}`
                   )
                 }
-                className="font-mono font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                className="font-mono font-bold text-[#DC171F] hover:underline cursor-pointer"
               >
                 Unduh Lampiran Soal
               </button>
@@ -279,7 +279,7 @@ export function LecturerTugasSection() {
                   onClick={() =>
                     void downloadAuthenticatedFile(sub.fileUrl, `tugas-${sub.mahasiswa.nim}`)
                   }
-                  className="font-mono font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                  className="font-mono font-bold text-[#DC171F] hover:underline cursor-pointer"
                 >
                   Unduh Berkas
                 </button>

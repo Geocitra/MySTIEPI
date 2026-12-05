@@ -15,7 +15,7 @@ export function ProgramsSection({ onOpenModal }: ProgramsSectionProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase bg-[#1D4ED8] text-white px-2.5 py-1 mb-3 border-2 border-[#0A0A0A]">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase bg-[#DC171F] text-white px-2.5 py-1 mb-3 border-2 border-[#0A0A0A]">
               <GraduationCap className="w-3.5 h-3.5" />
               05 // LEGIT S1 TRACKS
             </span>
@@ -67,7 +67,7 @@ export function ProgramsSection({ onOpenModal }: ProgramsSectionProps) {
                   <h3 className="font-display font-extrabold text-3xl sm:text-4xl uppercase mb-2">
                     S1 {program.name}
                   </h3>
-                  <p className="font-mono text-xs sm:text-sm font-bold text-[#1D4ED8] mb-3">
+                  <p className="font-mono text-xs sm:text-sm font-bold text-[#DC171F] mb-3">
                     {program.headline}
                   </p>
                   <p className="text-sm sm:text-base leading-relaxed text-[#0A0A0A]/85 mb-6">
@@ -87,7 +87,7 @@ export function ProgramsSection({ onOpenModal }: ProgramsSectionProps) {
                     </div>
 
                     <div className="bg-[#F3F1EC] border-2 border-[#0A0A0A] p-4">
-                      <div className="font-mono text-[11px] font-bold uppercase mb-2 text-[#1D4ED8]">
+                      <div className="font-mono text-[11px] font-bold uppercase mb-2 text-[#DC171F]">
                         CAREER OUTPUTS
                       </div>
                       <ul className="space-y-1.5 text-sm font-semibold">

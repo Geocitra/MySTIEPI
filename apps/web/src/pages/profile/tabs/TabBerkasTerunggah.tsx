@@ -115,7 +115,7 @@ export function TabBerkasTerunggah({ detail, onRefresh }: TabBerkasTerunggahProp
                         href={doc.fileUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#1D4ED8] hover:underline"
+                        className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#DC171F] hover:underline"
                       >
                         Lihat Berkas <ExternalLink className="w-3 h-3" />
                       </a>
@@ -127,7 +127,7 @@ export function TabBerkasTerunggah({ detail, onRefresh }: TabBerkasTerunggahProp
               </div>
 
               <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 text-[11px] font-bold text-[#18181B] cursor-pointer shrink-0 self-start sm:self-center">
-                <FileUp className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                <FileUp className="w-3.5 h-3.5 text-[#DC171F]" />
                 {isUploading ? 'Mengunggah...' : doc ? 'Perbarui' : 'Unggah'}
                 <input
                   type="file"

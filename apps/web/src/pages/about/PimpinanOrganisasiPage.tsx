@@ -56,7 +56,7 @@ export function PimpinanOrganisasiPage() {
     <div className="bg-white text-[#18181B]">
       <section className="bg-[#18181B] text-white py-14 sm:py-18">
         <div className="max-w-7xl mx-auto px-6 space-y-3">
-          <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-blue-300">
+          <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-red-300">
             STRUKTUR ORGANISASI // PIMPINAN &amp; SENAT
           </span>
           <h1 className="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">
@@ -72,7 +72,7 @@ export function PimpinanOrganisasiPage() {
       {/* Pimpinan Utama */}
       <section className="max-w-7xl mx-auto px-6 py-16 space-y-8">
         <div className="flex items-center gap-2.5">
-          <Users className="w-5 h-5 text-[#1D4ED8]" />
+          <Users className="w-5 h-5 text-[#DC171F]" />
           <h2 className="font-display font-extrabold text-2xl uppercase">Jajaran Pimpinan</h2>
         </div>
 
@@ -86,7 +86,7 @@ export function PimpinanOrganisasiPage() {
                 <div className="w-12 h-12 rounded-2xl bg-[#18181B] text-white flex items-center justify-center font-display font-extrabold text-lg">
                   0{idx + 1}
                 </div>
-                <div className="font-mono text-[11px] font-bold uppercase text-[#1D4ED8]">
+                <div className="font-mono text-[11px] font-bold uppercase text-[#DC171F]">
                   {exec.role}
                 </div>
                 <h3 className="font-display font-extrabold text-lg text-[#18181B] leading-snug">
@@ -106,7 +106,7 @@ export function PimpinanOrganisasiPage() {
       <section className="bg-[#F7F5F0] border-y border-zinc-200 py-16">
         <div className="max-w-7xl mx-auto px-6 space-y-8">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-[#1D4ED8]" />
+            <ShieldCheck className="w-5 h-5 text-[#DC171F]" />
             <h2 className="font-display font-extrabold text-2xl uppercase">
               Senat Akademik, Kaprodi &amp; LSP
             </h2>
@@ -118,7 +118,7 @@ export function PimpinanOrganisasiPage() {
                 key={item.jabatan}
                 className="p-6 rounded-2xl bg-white border border-zinc-200 space-y-1.5"
               >
-                <div className="font-mono text-[11px] font-bold uppercase text-[#1D4ED8]">
+                <div className="font-mono text-[11px] font-bold uppercase text-[#DC171F]">
                   {item.jabatan}
                 </div>
                 <div className="font-display font-bold text-base text-[#18181B]">
@@ -134,7 +134,7 @@ export function PimpinanOrganisasiPage() {
       {/* Unit Pelaksana & Biro */}
       <section className="max-w-7xl mx-auto px-6 py-16 space-y-8">
         <div className="flex items-center gap-2.5">
-          <Building2 className="w-5 h-5 text-[#1D4ED8]" />
+          <Building2 className="w-5 h-5 text-[#DC171F]" />
           <h2 className="font-display font-extrabold text-2xl uppercase">
             Unit Kerja &amp; Biro Layanan
           </h2>

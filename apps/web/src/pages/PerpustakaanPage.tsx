@@ -120,7 +120,7 @@ export function PerpustakaanPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#1D4ED8] sm:text-xs">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#DC171F] sm:text-xs">
                 RAK BACA DIGITAL
               </span>
               <h2 className="mt-2 font-display text-3xl font-extrabold uppercase leading-tight sm:text-4xl">
@@ -183,7 +183,7 @@ export function PerpustakaanPage() {
                   handleSearchChange('');
                   handleCategoryChange('Semua koleksi');
                 }}
-                className="mt-4 font-mono text-xs font-bold uppercase tracking-wider text-[#1D4ED8] underline underline-offset-4"
+                className="mt-4 font-mono text-xs font-bold uppercase tracking-wider text-[#DC171F] underline underline-offset-4"
               >
                 Hapus filter
               </button>

@@ -177,7 +177,7 @@ export function CampusChatbot({ hideFloating = false }: { hideFloating?: boolean
                     <span className="font-display font-bold text-sm leading-tight">
                       Tanya STIEPI
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1D4ED8] text-[9px] font-mono font-bold uppercase">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DC171F] text-[9px] font-mono font-bold uppercase">
                       <Sparkles className="w-2.5 h-2.5" /> AI Kampus
                     </span>
                   </div>
@@ -231,7 +231,7 @@ export function CampusChatbot({ hideFloating = false }: { hideFloating?: boolean
                           key={lnk.to + lnk.label}
                           to={lnk.to}
                           onClick={() => setOpen(false)}
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-zinc-300 text-[11px] font-semibold text-[#1D4ED8] hover:bg-[#F4F1EA] transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-zinc-300 text-[11px] font-semibold text-[#DC171F] hover:bg-[#F4F1EA] transition-colors"
                         >
                           {lnk.label}
                           <ArrowUpRight className="w-3 h-3" />

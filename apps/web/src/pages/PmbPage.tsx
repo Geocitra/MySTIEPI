@@ -146,7 +146,7 @@ export function PmbPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/30" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 sm:py-24">
-          <div className="inline-block bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 mb-4">
+          <div className="inline-block bg-[#DC171F] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 mb-4">
             PMB ONLINE // {CAMPUS_INFO.shortName} PADANG
           </div>
           <h1 className="font-display font-extrabold text-4xl sm:text-6xl uppercase tracking-tight leading-[0.98] max-w-4xl">
@@ -190,7 +190,7 @@ export function PmbPage() {
           {tab === 'daftar' ? (
             submitResult ? (
               <div className="p-8 bg-[#F7F5F0] rounded-2xl border border-zinc-200 space-y-4">
-                <CheckCircle2 className="w-10 h-10 text-[#1D4ED8]" />
+                <CheckCircle2 className="w-10 h-10 text-[#DC171F]" />
                 <h2 className="font-display font-extrabold text-2xl uppercase">
                   PENDAFTARAN BERHASIL TERCATAT
                 </h2>
@@ -424,7 +424,7 @@ export function PmbPage() {
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-zinc-300 text-sm"
                     />
                     <label className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-dashed border-zinc-300 cursor-pointer text-xs">
-                      <FileUp className="w-4 h-4 text-[#1D4ED8]" />
+                      <FileUp className="w-4 h-4 text-[#DC171F]" />
                       <span>{transkripRplUrl ? 'Transkrip RPL terunggah' : 'Upload Transkrip RPL (PDF)'}</span>
                       <input
                         type="file"
@@ -438,7 +438,7 @@ export function PmbPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white border border-dashed border-zinc-300 cursor-pointer hover:bg-zinc-50 text-xs">
-                    <FileUp className="w-4 h-4 text-[#1D4ED8]" />
+                    <FileUp className="w-4 h-4 text-[#DC171F]" />
                     <span>{ijazahUrl ? 'Ijazah/SKL terunggah' : 'Upload Ijazah / SKL (PDF/JPG)'}</span>
                     <input
                       type="file"
@@ -448,7 +448,7 @@ export function PmbPage() {
                     />
                   </label>
                   <label className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white border border-dashed border-zinc-300 cursor-pointer hover:bg-zinc-50 text-xs">
-                    <FileUp className="w-4 h-4 text-[#1D4ED8]" />
+                    <FileUp className="w-4 h-4 text-[#DC171F]" />
                     <span>{pasFotoUrl ? 'Pas Foto terunggah' : 'Upload Pas Foto (JPG/PNG)'}</span>
                     <input
                       type="file"
@@ -464,7 +464,7 @@ export function PmbPage() {
                     Upload Scan KTP / Identitas (PDF/JPG/PNG, Opsional)
                   </label>
                   <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-dashed border-zinc-300 cursor-pointer hover:bg-zinc-50 text-xs">
-                    <FileUp className="w-4 h-4 text-[#1D4ED8]" />
+                    <FileUp className="w-4 h-4 text-[#DC171F]" />
                     <span>
                       {uploading
                         ? 'Mengunggah & memvalidasi berkas...'
@@ -523,7 +523,7 @@ export function PmbPage() {
               {trackResult && (
                 <div className="p-6 bg-white rounded-xl border border-zinc-200 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-[#1D4ED8]">
+                    <span className="font-mono text-xs font-bold text-[#DC171F]">
                       {trackResult.noPendaftaran}
                     </span>
                     <span className="px-3 py-1 rounded-full bg-[#F4F1EA] text-xs font-mono font-bold uppercase">

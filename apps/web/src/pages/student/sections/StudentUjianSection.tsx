@@ -88,7 +88,7 @@ export function StudentUjianSection() {
                     <span
                       className={`font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
                         isTryout
-                          ? 'bg-blue-50 text-[#1D4ED8] border border-blue-200'
+                          ? 'bg-red-50 text-[#DC171F] border border-red-200'
                           : 'bg-[#F7F5F0] text-[#18181B]'
                       }`}
                     >
@@ -108,7 +108,7 @@ export function StudentUjianSection() {
                     to={`/dashboard/exam/${ex.id}`}
                     className={`px-4 py-2.5 rounded-full font-mono text-xs font-bold uppercase shrink-0 ${
                       isTryout
-                        ? 'bg-[#1D4ED8] text-white hover:bg-blue-700'
+                        ? 'bg-[#DC171F] text-white hover:bg-red-700'
                         : 'bg-[#18181B] text-white hover:bg-zinc-800'
                     }`}
                   >

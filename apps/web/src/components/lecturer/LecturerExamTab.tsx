@@ -170,7 +170,7 @@ export function LecturerExamTab({
           className="lg:col-span-6 bg-white border border-zinc-200 rounded-2xl p-5 space-y-3"
         >
           <div className="flex items-center gap-2">
-            <FileQuestion className="w-4 h-4 text-[#1D4ED8]" />
+            <FileQuestion className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-extrabold text-lg uppercase">
               Tambah Soal ke Bank Soal MK
             </h2>
@@ -283,7 +283,7 @@ export function LecturerExamTab({
           className="lg:col-span-6 bg-white border border-zinc-200 rounded-2xl p-5 space-y-3"
         >
           <div className="flex items-center gap-2">
-            <Timer className="w-4 h-4 text-[#1D4ED8]" />
+            <Timer className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-extrabold text-lg uppercase">
               Jadwalkan Ujian Kelas (Quiz / UTS / UAS)
             </h2>
@@ -374,7 +374,7 @@ export function LecturerExamTab({
 
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-full bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase hover:bg-blue-700 cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
           >
             Publikasikan Ujian
           </button>

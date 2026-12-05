@@ -44,7 +44,7 @@ export function StudentBillingPage() {
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6">
       <div>
-        <div className="font-mono text-[11px] font-bold uppercase text-[#1D4ED8]">
+        <div className="font-mono text-[11px] font-bold uppercase text-[#DC171F]">
           REGISTRASI // INFO BILLING &amp; PEMBAYARAN
         </div>
         <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase">
@@ -172,7 +172,7 @@ export function StudentBillingPage() {
                       </td>
                       <td className="p-4 font-mono font-bold">{tx.orderId}</td>
                       <td className="p-4">
-                        <div className="font-mono text-[10px] font-bold uppercase text-[#1D4ED8]">
+                        <div className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
                           {tx.itemType}
                         </div>
                         <div className="font-medium text-[#18181B]">
@@ -214,7 +214,7 @@ export function StudentBillingPage() {
                                 itemName: tx.billingTitle ?? `${tx.itemType} — ${tx.orderId}`,
                               })
                             }
-                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#1D4ED8] text-white font-mono text-[10px] font-bold uppercase cursor-pointer hover:bg-blue-700"
+                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase cursor-pointer hover:bg-red-700"
                           >
                             <CreditCard className="w-3 h-3" /> Bayar
                           </button>

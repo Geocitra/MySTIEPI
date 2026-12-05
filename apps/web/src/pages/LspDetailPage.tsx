@@ -59,7 +59,7 @@ export function LspDetailPage({ onOpenModal }: LspDetailPageProps) {
                 <span className="bg-white border-2 border-[#0A0A0A] px-3 py-2">
                   DURASI: {scheme.duration}
                 </span>
-                <span className="bg-white border-2 border-[#0A0A0A] px-3 py-2 text-[#1D4ED8]">
+                <span className="bg-white border-2 border-[#0A0A0A] px-3 py-2 text-[#DC171F]">
                   JADWAL: {scheme.nextBatch}
                 </span>
               </div>
@@ -102,7 +102,7 @@ export function LspDetailPage({ onOpenModal }: LspDetailPageProps) {
             <ul className="space-y-3 text-sm font-medium">
               {scheme.competencyUnits.map((unit) => (
                 <li key={unit} className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#1D4ED8]" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#DC171F]" />
                   <span>{unit}</span>
                 </li>
               ))}
@@ -157,7 +157,7 @@ export function LspDetailPage({ onOpenModal }: LspDetailPageProps) {
                 <div className="font-display font-extrabold text-lg uppercase mb-2">
                   {item.title}
                 </div>
-                <div className="font-mono text-xs text-[#1D4ED8] font-bold">{item.nextBatch}</div>
+                <div className="font-mono text-xs text-[#DC171F] font-bold">{item.nextBatch}</div>
               </Link>
             ))}
           </div>

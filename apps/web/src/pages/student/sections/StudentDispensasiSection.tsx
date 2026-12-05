@@ -167,7 +167,7 @@ export function StudentDispensasiSection() {
             {dispensations.map((d) => (
               <div key={d.id} className="py-3 text-xs space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-bold uppercase text-[#1D4ED8]">
+                  <span className="font-mono font-bold uppercase text-[#DC171F]">
                     {d.targetType} • {d.jenis}
                   </span>
                   <span

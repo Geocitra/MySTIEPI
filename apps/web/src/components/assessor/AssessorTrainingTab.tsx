@@ -57,7 +57,7 @@ export function AssessorTrainingTab({
     <div className="space-y-4">
       <div className="bg-[#F7F5F0] border border-zinc-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="space-y-1">
-          <div className="font-mono text-[10px] font-bold uppercase text-[#1D4ED8]">
+          <div className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
             {skema.kodeSkema} • {skema.deliveryMode}
           </div>
           <div className="font-display font-bold text-sm">{skema.namaSkema}</div>
@@ -94,7 +94,7 @@ export function AssessorTrainingTab({
                 {enr.user.mahasiswaProfile?.nim ?? enr.user.email})
                 <div className="font-mono text-[11px] text-zinc-500 mt-1">
                   Status Daftar: {enr.status} • Kehadiran:{' '}
-                  <strong className="uppercase text-[#1D4ED8]">
+                  <strong className="uppercase text-[#DC171F]">
                     {enr.trainingAttendance?.status ?? 'BELUM DICATAT'}
                   </strong>
                 </div>

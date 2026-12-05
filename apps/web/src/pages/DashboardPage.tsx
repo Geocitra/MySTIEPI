@@ -48,7 +48,7 @@ const ROLE_META: Record<
 > = {
   mahasiswa: {
     label: 'MAHASISWA TERDAFTAR',
-    badgeClass: 'bg-[#1D4ED8] text-white',
+    badgeClass: 'bg-[#DC171F] text-white',
     summary:
       'Akses LMS Perkuliahan, KRS, Tugas & Dispensasi, Ujian Online, serta jalur Pelatihan (Online/Offline) menuju Sertifikasi LSP.',
     workspaceItems: [
@@ -337,7 +337,7 @@ export function DashboardPage() {
               <>
                 <Link
                   to="/dashboard/krs"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase tracking-wider hover:bg-blue-700"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase tracking-wider hover:bg-red-700"
                 >
                   <BookOpen className="w-3.5 h-3.5" /> Ruang Kelas &amp; KRS
                 </Link>
@@ -365,7 +365,7 @@ export function DashboardPage() {
           <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-200">
             <div className="px-6 py-5 space-y-1">
               <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase text-zinc-500">
-                <ShieldCheck className="w-4 h-4 text-[#1D4ED8]" /> Status Akun
+                <ShieldCheck className="w-4 h-4 text-[#DC171F]" /> Status Akun
               </div>
               <div className="font-display font-bold text-lg text-[#18181B]">
                 {user.is_active ? 'Aktif Terverifikasi' : 'Non-Aktif'}
@@ -375,7 +375,7 @@ export function DashboardPage() {
 
             <div className="px-6 py-5 space-y-1">
               <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase text-zinc-500">
-                <GraduationCap className="w-4 h-4 text-[#1D4ED8]" /> Unit / Program Studi
+                <GraduationCap className="w-4 h-4 text-[#DC171F]" /> Unit / Program Studi
               </div>
               <div className="font-display font-bold text-lg text-[#18181B]">
                 {user.dosenProfile?.prodi?.namaProdi ??
@@ -389,7 +389,7 @@ export function DashboardPage() {
 
             <div className="px-6 py-5 space-y-1">
               <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase text-zinc-500">
-                <Award className="w-4 h-4 text-[#1D4ED8]" /> Status Layanan Portal
+                <Award className="w-4 h-4 text-[#DC171F]" /> Status Layanan Portal
               </div>
               <div className="font-display font-bold text-lg text-[#18181B]">
                 {user.primary_role === 'dosen'
@@ -443,9 +443,9 @@ export function DashboardPage() {
             {user.primary_role === 'mahasiswa' &&
               overview &&
               overview.upcoming_tasks.length > 0 && (
-                <div className="border-l-4 border-[#1D4ED8] bg-blue-50/80 px-4 py-3 flex items-center justify-between gap-3 text-xs text-blue-950">
+                <div className="border-l-4 border-[#DC171F] bg-red-50/80 px-4 py-3 flex items-center justify-between gap-3 text-xs text-red-950">
                   <div>
-                    <div className="font-mono text-[10px] font-bold uppercase text-[#1D4ED8]">
+                    <div className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
                       Deadline Terdekat
                     </div>
                     <div className="font-semibold mt-0.5">
@@ -454,7 +454,7 @@ export function DashboardPage() {
                   </div>
                   <Link
                     to="/dashboard/krs"
-                    className="px-3.5 py-1.5 rounded-full bg-[#1D4ED8] text-white font-mono text-[10px] font-bold uppercase shrink-0"
+                    className="px-3.5 py-1.5 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase shrink-0"
                   >
                     Buka Kelas
                   </Link>
@@ -473,7 +473,7 @@ export function DashboardPage() {
                 </div>
                 <Link
                   to="/pmb"
-                  className="font-mono text-[11px] font-bold uppercase text-[#1D4ED8] hover:underline"
+                  className="font-mono text-[11px] font-bold uppercase text-[#DC171F] hover:underline"
                 >
                   Portal PMB →
                 </Link>
@@ -523,7 +523,7 @@ export function DashboardPage() {
                             .then((r) => setMyPmbApps(r.data))
                             .catch(() => {});
                         }}
-                        className="mt-1 px-3 py-1.5 rounded-full bg-[#1D4ED8] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
+                        className="mt-1 px-3 py-1.5 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
                       >
                         Bayar Daftar Ulang (Rp{' '}
                         {Number(pmb.period.biayaDaftarUlang).toLocaleString('id-ID')})
@@ -543,7 +543,7 @@ export function DashboardPage() {
                 </div>
                 <Link
                   to="/ppid"
-                  className="font-mono text-[10px] font-bold uppercase text-[#1D4ED8] hover:underline"
+                  className="font-mono text-[10px] font-bold uppercase text-[#DC171F] hover:underline"
                 >
                   Buat Tiket →
                 </Link>
@@ -554,7 +554,7 @@ export function DashboardPage() {
                 <div className="space-y-1.5">
                   {myTickets.slice(0, 3).map((t) => (
                     <div key={t.id} className="p-2.5 rounded-xl bg-[#F7F5F0] text-xs">
-                      <div className="font-mono text-[10px] font-bold text-[#1D4ED8]">
+                      <div className="font-mono text-[10px] font-bold text-[#DC171F]">
                         {t.ticketNumber} • {t.status.toUpperCase()}
                       </div>
                       <div className="font-medium truncate">{t.subjek}</div>
@@ -649,7 +649,7 @@ export function DashboardPage() {
             <div className="font-mono text-[11px] font-bold uppercase text-zinc-500">
               Program Pelatihan
             </div>
-            <div className="font-display font-extrabold text-3xl text-[#1D4ED8] mt-1">
+            <div className="font-display font-extrabold text-3xl text-[#DC171F] mt-1">
               {assessorOverview.training_skemas}
             </div>
           </div>
@@ -680,7 +680,7 @@ export function DashboardPage() {
             </h2>
             <Link
               to="/dashboard/asesor"
-              className="font-mono text-xs font-bold uppercase text-[#1D4ED8] hover:underline"
+              className="font-mono text-xs font-bold uppercase text-[#DC171F] hover:underline"
             >
               Buka Workspace Asesor →
             </Link>
@@ -692,7 +692,7 @@ export function DashboardPage() {
                 to="/dashboard/asesor"
                 className="p-3 rounded-xl bg-[#F7F5F0] hover:bg-zinc-200/70 text-xs space-y-1"
               >
-                <div className="font-mono text-[10px] font-bold uppercase text-[#1D4ED8]">
+                <div className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
                   {s.programKind} • {s.deliveryMode}
                 </div>
                 <div className="font-bold text-[#18181B] truncate">{s.namaSkema}</div>
@@ -717,17 +717,17 @@ export function DashboardPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <Link
               to="/dashboard/admin/akademik?tab=pmb"
-              className="bg-white border border-zinc-200 rounded-2xl p-4 hover:border-[#1D4ED8] transition-colors"
+              className="bg-white border border-zinc-200 rounded-2xl p-4 hover:border-[#DC171F] transition-colors"
             >
               <div className="font-mono text-[11px] uppercase text-zinc-500">PMB Menunggu</div>
-              <div className="font-display font-extrabold text-2xl text-[#1D4ED8] mt-1">
+              <div className="font-display font-extrabold text-2xl text-[#DC171F] mt-1">
                 {adminOverview.pmb_pending_count}
               </div>
               <div className="text-[11px] text-zinc-500 mt-1">Seleksi &amp; Konversi NIM →</div>
             </Link>
             <Link
               to="/dashboard/admin/akademik?tab=layanan"
-              className="bg-white border border-zinc-200 rounded-2xl p-4 hover:border-[#1D4ED8] transition-colors"
+              className="bg-white border border-zinc-200 rounded-2xl p-4 hover:border-[#DC171F] transition-colors"
             >
               <div className="font-mono text-[11px] uppercase text-zinc-500">Tiket PPID Open</div>
               <div className="font-display font-extrabold text-2xl text-amber-600 mt-1">
@@ -737,7 +737,7 @@ export function DashboardPage() {
             </Link>
             <Link
               to="/dashboard/admin/akademik?tab=layanan"
-              className="bg-white border border-zinc-200 rounded-2xl p-4 hover:border-[#1D4ED8] transition-colors"
+              className="bg-white border border-zinc-200 rounded-2xl p-4 hover:border-[#DC171F] transition-colors"
             >
               <div className="font-mono text-[11px] uppercase text-zinc-500">Ubah Data Pending</div>
               <div className="font-display font-extrabold text-2xl text-rose-700 mt-1">
@@ -747,7 +747,7 @@ export function DashboardPage() {
             </Link>
             <Link
               to="/dashboard/admin/akademik?tab=kontrol"
-              className="bg-white border border-zinc-200 rounded-2xl p-4 hover:border-[#1D4ED8] transition-colors"
+              className="bg-white border border-zinc-200 rounded-2xl p-4 hover:border-[#DC171F] transition-colors"
             >
               <div className="font-mono text-[11px] uppercase text-zinc-500">Kelas Aktif</div>
               <div className="font-display font-extrabold text-2xl text-[#18181B] mt-1">
@@ -770,7 +770,7 @@ export function DashboardPage() {
             </div>
             <Link
               to="/dashboard/dosen/kelas"
-              className="font-mono text-xs font-bold uppercase text-[#1D4ED8] hover:underline"
+              className="font-mono text-xs font-bold uppercase text-[#DC171F] hover:underline"
             >
               Kelola Semua Kelas →
             </Link>
@@ -824,7 +824,7 @@ export function DashboardPage() {
             <div className="font-mono text-[11px] font-bold uppercase text-zinc-500">
               Peserta Aktif
             </div>
-            <div className="font-display font-extrabold text-3xl text-[#1D4ED8] mt-1">
+            <div className="font-display font-extrabold text-3xl text-[#DC171F] mt-1">
               {academyOverview.active_enrollments}
             </div>
           </div>

@@ -80,7 +80,7 @@ export function BenchmarkShowcaseSection() {
               key={fact.label}
               className="bg-[#18181B] text-white rounded-2xl p-6 space-y-1.5"
             >
-              <div className="font-display font-extrabold text-2xl sm:text-3xl text-[#60A5FA]">
+              <div className="font-display font-extrabold text-2xl sm:text-3xl text-[#F87171]">
                 {fact.value}
               </div>
               <div className="font-mono text-xs font-bold uppercase tracking-wider">
@@ -97,7 +97,7 @@ export function BenchmarkShowcaseSection() {
               key={badge.title}
               className="bg-[#F7F5F0] border border-zinc-200 rounded-2xl p-5 space-y-2"
             >
-              <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#1D4ED8]">
+              <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#DC171F]">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>{badge.code}</span>
               </div>
@@ -109,7 +109,7 @@ export function BenchmarkShowcaseSection() {
       </section>
 
       {/* 2. Highlight Jalur Beasiswa & PMB (Benchmark UNIKOM & Tel-U) */}
-      <section className="bg-[#1D4ED8] text-white py-14 px-6">
+      <section className="bg-[#DC171F] text-white py-14 px-6">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="space-y-3 max-w-2xl">
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase px-3 py-1 rounded-full bg-white/15">
@@ -118,7 +118,7 @@ export function BenchmarkShowcaseSection() {
             <h2 className="font-display font-extrabold text-2xl sm:text-4xl uppercase leading-tight">
               Tersedia Jalur Reguler, Kelas Karyawan &amp; Beasiswa Prestasi
             </h2>
-            <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
+            <p className="text-xs sm:text-sm text-red-100 leading-relaxed">
               Pendaftaran online terintegrasi, unggah berkas langsung, pembayaran transparan, dan
               pelacakan status kelulusan hingga penerbitan NIM resmi.
             </p>
@@ -144,7 +144,7 @@ export function BenchmarkShowcaseSection() {
       <section className="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-7 space-y-5">
           <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-[#1D4ED8]" />
+            <Users className="w-5 h-5 text-[#DC171F]" />
             <h2 className="font-display font-extrabold text-2xl uppercase tracking-tight">
               Kehidupan Kampus &amp; STIEPI Berdampak
             </h2>
@@ -168,7 +168,7 @@ export function BenchmarkShowcaseSection() {
         <div className="lg:col-span-5 bg-[#F7F5F0] border border-zinc-200 rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-[#1D4ED8]" />
+              <Calendar className="w-5 h-5 text-[#DC171F]" />
               <h2 className="font-display font-extrabold text-lg uppercase">
                 Kalender &amp; Agenda Akademik
               </h2>
@@ -186,7 +186,7 @@ export function BenchmarkShowcaseSection() {
                     to={`/berita/${ag.slug}`}
                     className="block bg-white border border-zinc-200 rounded-xl p-3.5 hover:border-[#18181B]"
                   >
-                    <div className="font-mono text-[10px] font-bold text-[#1D4ED8] uppercase">
+                    <div className="font-mono text-[10px] font-bold text-[#DC171F] uppercase">
                       {ag.eventDate
                         ? new Date(ag.eventDate).toLocaleDateString('id-ID')
                         : 'AGENDA KAMPUS'}
@@ -199,7 +199,7 @@ export function BenchmarkShowcaseSection() {
                     key={ev.title}
                     className="bg-white border border-zinc-200 rounded-xl p-3.5"
                   >
-                    <div className="font-mono text-[10px] font-bold text-[#1D4ED8] uppercase">
+                    <div className="font-mono text-[10px] font-bold text-[#DC171F] uppercase">
                       {ev.period}
                     </div>
                     <div className="font-bold text-xs mt-0.5">{ev.title}</div>
@@ -209,9 +209,9 @@ export function BenchmarkShowcaseSection() {
 
           <div className="pt-2 flex items-center justify-between text-xs">
             <span className="inline-flex items-center gap-1.5 text-zinc-600">
-              <Award className="w-4 h-4 text-[#1D4ED8]" /> Verifikasi QR Sertifikat
+              <Award className="w-4 h-4 text-[#DC171F]" /> Verifikasi QR Sertifikat
             </span>
-            <Link to="/verify" className="font-mono font-bold text-[#1D4ED8] hover:underline">
+            <Link to="/verify" className="font-mono font-bold text-[#DC171F] hover:underline">
               Buka Cek QR →
             </Link>
           </div>
@@ -251,7 +251,7 @@ export function BenchmarkShowcaseSection() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
               <div className="absolute bottom-4 left-4 right-4 text-white space-y-1">
-                <span className="inline-block font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#1D4ED8] text-white">
+                <span className="inline-block font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#DC171F] text-white">
                   {item.tag}
                 </span>
                 <h3 className="font-display font-bold text-base leading-snug">{item.title}</h3>

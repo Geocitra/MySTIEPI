@@ -32,7 +32,7 @@ export function SekilasTentangPage() {
       <section className="bg-[#18181B] text-white py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8 space-y-4">
-            <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-blue-300">
+            <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-red-300">
               TENTANG KAMI // SEKILAS STIEPI PADANG
             </span>
             <h1 className="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">
@@ -55,7 +55,7 @@ export function SekilasTentangPage() {
       {/* Sejarah */}
       <section className="max-w-7xl mx-auto px-6 py-16 space-y-8">
         <div className="flex items-center gap-2.5">
-          <History className="w-5 h-5 text-[#1D4ED8]" />
+          <History className="w-5 h-5 text-[#DC171F]" />
           <h2 className="font-display font-extrabold text-2xl sm:text-3xl uppercase">
             Sejarah &amp; Rekam Jejak
           </h2>
@@ -67,7 +67,7 @@ export function SekilasTentangPage() {
               key={item.year}
               className="p-6 rounded-2xl bg-[#F7F5F0] border border-zinc-200 space-y-2"
             >
-              <div className="font-mono text-sm font-extrabold text-[#1D4ED8]">{item.year}</div>
+              <div className="font-mono text-sm font-extrabold text-[#DC171F]">{item.year}</div>
               <h3 className="font-display font-bold text-base text-[#18181B]">{item.title}</h3>
               <p className="text-xs text-zinc-600 leading-relaxed">{item.desc}</p>
             </div>
@@ -80,7 +80,7 @@ export function SekilasTentangPage() {
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-5 bg-[#18181B] text-white rounded-3xl p-8 flex flex-col justify-between space-y-6">
             <div>
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase text-blue-300 mb-3">
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase text-red-300 mb-3">
                 <Target className="w-4 h-4" /> VISI INSTITUSI
               </div>
               <p className="font-display font-bold text-xl sm:text-2xl leading-snug">
@@ -104,7 +104,7 @@ export function SekilasTentangPage() {
                 'Membekali setiap lulusan dengan sertifikasi kompetensi profesi BNSP melalui Lembaga Sertifikasi Profesi (LSP) dan jejaring industri.',
               ].map((misi) => (
                 <li key={misi} className="flex items-start gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-1" />
+                  <CheckCircle2 className="w-4 h-4 text-[#DC171F] shrink-0 mt-1" />
                   <span>{misi}</span>
                 </li>
               ))}
@@ -136,7 +136,7 @@ export function SekilasTentangPage() {
                 key={item.symbol}
                 className="p-5 rounded-2xl border border-zinc-200 bg-white space-y-1.5"
               >
-                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-[#1D4ED8]">
+                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-[#DC171F]">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   {item.symbol}
                 </div>
@@ -146,9 +146,9 @@ export function SekilasTentangPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 p-6 rounded-2xl bg-blue-50 border border-blue-200">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-6 rounded-2xl bg-red-50 border border-red-200">
           <div className="flex items-center gap-3">
-            <Award className="w-6 h-6 text-[#1D4ED8] shrink-0" />
+            <Award className="w-6 h-6 text-[#DC171F] shrink-0" />
             <div>
               <div className="font-display font-bold text-sm text-[#18181B]">
                 Ingin melihat struktur pimpinan, fakta angka, atau tur kampus 360°?
@@ -167,7 +167,7 @@ export function SekilasTentangPage() {
             </Link>
             <Link
               to="/tentang/tur-kampus"
-              className="px-4 py-2 rounded-full bg-[#1D4ED8] text-white text-xs font-bold hover:bg-blue-700"
+              className="px-4 py-2 rounded-full bg-[#DC171F] text-white text-xs font-bold hover:bg-red-700"
             >
               Virtual Tour 360°
             </Link>

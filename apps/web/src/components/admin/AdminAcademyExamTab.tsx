@@ -209,7 +209,7 @@ export function AdminAcademyExamTab({ skemas, onError, onNotice }: AdminAcademyE
           className="lg:col-span-6 bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 text-xs"
         >
           <div className="flex items-center gap-2">
-            <FileQuestion className="w-4 h-4 text-[#1D4ED8]" />
+            <FileQuestion className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-bold text-base uppercase">Bank Soal Skema LSP</h2>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -313,7 +313,7 @@ export function AdminAcademyExamTab({ skemas, onError, onNotice }: AdminAcademyE
           className="lg:col-span-6 bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 text-xs"
         >
           <div className="flex items-center gap-2">
-            <Timer className="w-4 h-4 text-[#1D4ED8]" />
+            <Timer className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-bold text-base uppercase">
               Jadwalkan Ujian Sertifikasi / Tryout
             </h2>
@@ -383,7 +383,7 @@ export function AdminAcademyExamTab({ skemas, onError, onNotice }: AdminAcademyE
           </div>
           <button
             type="submit"
-            className="px-4 py-2 rounded-full bg-[#1D4ED8] text-white font-mono font-bold uppercase cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono font-bold uppercase cursor-pointer"
           >
             Publikasikan Ujian Skema
           </button>
@@ -400,7 +400,7 @@ export function AdminAcademyExamTab({ skemas, onError, onNotice }: AdminAcademyE
                   <button
                     type="button"
                     onClick={() => void handleLoadAttempts(ex.id)}
-                    className="px-2.5 py-1 rounded-full bg-white border border-zinc-300 font-mono text-[10px] font-bold uppercase cursor-pointer hover:border-[#1D4ED8]"
+                    className="px-2.5 py-1 rounded-full bg-white border border-zinc-300 font-mono text-[10px] font-bold uppercase cursor-pointer hover:border-[#DC171F]"
                   >
                     Lihat Attempt
                   </button>
@@ -415,7 +415,7 @@ export function AdminAcademyExamTab({ skemas, onError, onNotice }: AdminAcademyE
       <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 text-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <FileQuestion className="w-4 h-4 text-[#1D4ED8]" />
+            <FileQuestion className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-bold text-base uppercase">
               Bank Soal Terdaftar ({bankSoals.length} soal)
             </h2>
@@ -436,7 +436,7 @@ export function AdminAcademyExamTab({ skemas, onError, onNotice }: AdminAcademyE
                 className="p-3 rounded-xl bg-[#F7F5F0] flex items-start justify-between gap-3"
               >
                 <div className="space-y-0.5">
-                  <div className="font-mono text-[10px] font-bold uppercase text-[#1D4ED8]">
+                  <div className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
                     #{idx + 1} • {soal.tipe} • Bobot {soal.bobotPoin}
                   </div>
                   <div className="text-zinc-800 font-medium">{soal.pertanyaan}</div>
@@ -462,7 +462,7 @@ export function AdminAcademyExamTab({ skemas, onError, onNotice }: AdminAcademyE
       {selectedExamId && (
         <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 text-xs">
           <div className="flex items-center gap-2">
-            <Award className="w-4 h-4 text-[#1D4ED8]" />
+            <Award className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-bold text-base uppercase">
               Attempt Peserta Ujian ({examAttempts.length})
             </h2>

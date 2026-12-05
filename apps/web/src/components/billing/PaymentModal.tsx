@@ -49,7 +49,7 @@ export function PaymentModal({ payment, onClose, onSettled }: PaymentModalProps)
       <div className="bg-white border border-zinc-200 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-red-50 text-[#DC171F] flex items-center justify-center shrink-0">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
@@ -111,7 +111,7 @@ export function PaymentModal({ payment, onClose, onSettled }: PaymentModalProps)
                 href={payment.redirectUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase hover:bg-blue-700"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700"
               >
                 <span>Bayar via Midtrans Snap</span>
                 <ExternalLink className="w-3.5 h-3.5" />

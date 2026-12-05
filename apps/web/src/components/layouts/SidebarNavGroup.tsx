@@ -43,7 +43,7 @@ export function SidebarNavGroup({
             collapsed ? 'lg:justify-center lg:px-2' : ''
           } ${
             isActive
-              ? 'bg-[#1D4ED8] text-white font-semibold shadow-sm'
+              ? 'bg-[#DC171F] text-white font-semibold shadow-sm'
               : 'text-zinc-300 hover:bg-white/10 hover:text-white'
           }`
         }
@@ -92,7 +92,7 @@ export function SidebarNavGroup({
               className={({ isActive }) =>
                 `block px-3 py-2 rounded-lg text-[11px] font-medium transition-colors ${
                   isActive
-                    ? 'bg-[#1D4ED8] text-white font-semibold shadow-sm'
+                    ? 'bg-[#DC171F] text-white font-semibold shadow-sm'
                     : 'text-zinc-300 hover:bg-white/10 hover:text-white'
                 }`
               }

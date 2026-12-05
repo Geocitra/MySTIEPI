@@ -224,7 +224,7 @@ export function TabDifabelGuru({ detail, onUpdated }: TabDifabelGuruProps) {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-full bg-[#1D4ED8] hover:bg-blue-700 text-white px-5 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full bg-[#DC171F] hover:bg-red-700 text-white px-5 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
         >
           <Save className="w-3.5 h-3.5" />
           {saving ? 'Menyimpan...' : 'Simpan Pendataan'}

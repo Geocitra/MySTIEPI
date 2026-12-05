@@ -279,7 +279,7 @@ export function AdminAcademyPage() {
           type="button"
           onClick={() => setTab('ujian')}
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer ${
-            tab === 'ujian' ? 'bg-[#1D4ED8] text-white' : 'bg-[#F7F5F0] text-zinc-700'
+            tab === 'ujian' ? 'bg-[#DC171F] text-white' : 'bg-[#F7F5F0] text-zinc-700'
           }`}
         >
           <Timer className="w-3.5 h-3.5" /> Bank Soal, Ujian &amp; Peserta
@@ -333,7 +333,7 @@ export function AdminAcademyPage() {
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <PlusCircle className="w-4 h-4 text-[#1D4ED8]" />
+                <PlusCircle className="w-4 h-4 text-[#DC171F]" />
                 <h2 className="font-display font-bold text-lg uppercase">
                   {editingSkemaId ? 'Edit Skema' : 'Buat Program Pelatihan / LSP'}
                 </h2>
@@ -583,7 +583,7 @@ export function AdminAcademyPage() {
 
           <div className="lg:col-span-7 space-y-4">
             <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#1D4ED8]" />
+              <Award className="w-4 h-4 text-[#DC171F]" />
               <h2 className="font-display font-bold text-lg uppercase">
                 Daftar Skema Pelatihan &amp; LSP
               </h2>
@@ -599,7 +599,7 @@ export function AdminAcademyPage() {
                     <div className="space-y-1">
                       <div className="flex flex-wrap gap-1.5 font-mono text-[10px] font-bold uppercase">
                         <span className="px-2 py-0.5 rounded-full bg-[#F7F5F0]">{s.kodeSkema}</span>
-                        <span className="px-2 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8]">
+                        <span className="px-2 py-0.5 rounded-full bg-red-50 text-[#DC171F]">
                           {s.programKind}
                         </span>
                         <span className="px-2 py-0.5 rounded-full bg-zinc-100">{s.deliveryMode}</span>
@@ -632,7 +632,7 @@ export function AdminAcademyPage() {
                         onClick={() =>
                           setAssigningSkemaId(assigningSkemaId === s.id ? null : s.id)
                         }
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-blue-50 text-[#1D4ED8] font-mono text-[10px] font-bold uppercase cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-red-50 text-[#DC171F] font-mono text-[10px] font-bold uppercase cursor-pointer"
                       >
                         <UserPlus className="w-3 h-3" /> Asesor ({s.assessors?.length ?? 0})
                       </button>
@@ -699,7 +699,7 @@ export function AdminAcademyPage() {
                       </select>
                       <button
                         type="submit"
-                        className="px-4 py-1.5 rounded-full bg-[#1D4ED8] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
+                        className="px-4 py-1.5 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
                       >
                         Tugaskan
                       </button>

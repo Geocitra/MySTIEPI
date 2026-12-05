@@ -44,18 +44,18 @@ export function StudentKtpuPage() {
       </div>
 
       {/* Info Banner ala MyUT */}
-      <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900 font-medium print:hidden">
+      <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-900 font-medium print:hidden">
         Jika informasi mengenai KTPU belum tersedia atau belum lengkap karena masih dalam proses
         penjadwalan program studi, mohon diperiksa secara berkala.
       </div>
 
       {/* e-KTM Digital Card */}
-      <div className="bg-gradient-to-br from-[#18181B] via-[#1E293B] to-[#1D4ED8] text-white rounded-3xl p-6 sm:p-8 shadow-md">
+      <div className="bg-gradient-to-br from-[#18181B] via-[#1E293B] to-[#DC171F] text-white rounded-3xl p-6 sm:p-8 shadow-md">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <IdCard className="w-5 h-5 text-blue-300" />
-              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-blue-200">
+              <IdCard className="w-5 h-5 text-red-300" />
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-red-200">
                 KARTU TANDA MAHASISWA DIGITAL (e-KTM) // STIEPI PADANG
               </span>
             </div>
@@ -77,7 +77,7 @@ export function StudentKtpuPage() {
           </div>
 
           <div className="bg-white/10 border border-white/20 rounded-2xl p-4 min-w-[200px] space-y-1.5 text-xs">
-            <div className="font-mono text-[10px] uppercase text-blue-200">Status Akademik</div>
+            <div className="font-mono text-[10px] uppercase text-red-200">Status Akademik</div>
             <div className="flex items-center gap-1.5 font-display font-bold text-base uppercase text-emerald-300">
               <CheckCircle2 className="w-4 h-4" />
               {user.mahasiswaProfile?.statusAkademik ?? 'AKTIF'}
@@ -123,7 +123,7 @@ export function StudentKtpuPage() {
       <div className="bg-white border border-zinc-200 rounded-3xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CreditCard className="w-4 h-4 text-[#1D4ED8]" />
+            <CreditCard className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-extrabold text-lg uppercase">
               Daftar Jadwal &amp; Kelayakan Ujian (KTPU)
             </h2>
@@ -166,7 +166,7 @@ export function StudentKtpuPage() {
                   return (
                     <tr key={ex.id} className="align-top">
                       <td className="py-3.5 pr-4">
-                        <div className="font-mono font-bold text-[#1D4ED8]">{ex.kode_mk}</div>
+                        <div className="font-mono font-bold text-[#DC171F]">{ex.kode_mk}</div>
                         <div className="font-bold text-sm text-[#18181B]">{ex.nama_mk}</div>
                         <div className="text-zinc-500">
                           {ex.sks} SKS • Kelas {ex.nama_kelas}
@@ -212,7 +212,7 @@ export function StudentKtpuPage() {
                         ) : isOpen ? (
                           <Link
                             to={`/dashboard/exam/${ex.id}`}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1D4ED8] text-white font-mono text-[11px] font-bold uppercase hover:bg-blue-700"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#DC171F] text-white font-mono text-[11px] font-bold uppercase hover:bg-red-700"
                           >
                             <Timer className="w-3.5 h-3.5" /> Mulai Ujian
                           </Link>

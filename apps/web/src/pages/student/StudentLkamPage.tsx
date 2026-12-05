@@ -41,7 +41,7 @@ export function StudentLkamPage() {
     <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="font-mono text-[11px] font-bold uppercase text-[#1D4ED8]">
+          <div className="font-mono text-[11px] font-bold uppercase text-[#DC171F]">
             LEMBAR KEMAJUAN AKADEMIK MAHASISWA (LKAM)
           </div>
           <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase">
@@ -115,7 +115,7 @@ export function StudentLkamPage() {
               </div>
               <div className="bg-white border border-zinc-200 rounded-2xl p-5">
                 <div className="font-mono text-[11px] uppercase text-zinc-500 flex items-center gap-1.5">
-                  <Award className="w-3.5 h-3.5 text-[#1D4ED8]" /> Total SKS Lulus
+                  <Award className="w-3.5 h-3.5 text-[#DC171F]" /> Total SKS Lulus
                 </div>
                 <div className="font-display font-extrabold text-3xl mt-1">
                   {lkam.summary.total_sks_lulus}
@@ -123,7 +123,7 @@ export function StudentLkamPage() {
               </div>
               <div className="bg-white border border-zinc-200 rounded-2xl p-5">
                 <div className="font-mono text-[11px] uppercase text-zinc-500 flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-[#1D4ED8]" /> Total Mata Kuliah
+                  <BookOpen className="w-3.5 h-3.5 text-[#DC171F]" /> Total Mata Kuliah
                 </div>
                 <div className="font-display font-extrabold text-3xl mt-1">
                   {lkam.summary.total_mk_diambil}

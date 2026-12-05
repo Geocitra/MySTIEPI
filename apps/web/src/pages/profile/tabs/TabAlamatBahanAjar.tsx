@@ -34,7 +34,7 @@ export function TabAlamatBahanAjar({ detail, onUpdated }: TabAlamatBahanAjarProp
   return (
     <section className="bg-white border border-zinc-200 rounded-2xl p-5 shadow-xs space-y-4">
       <div className="flex items-start gap-3 pb-3 border-b border-zinc-200">
-        <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-red-50 text-[#DC171F] flex items-center justify-center shrink-0">
           <PackageCheck className="w-5 h-5" />
         </div>
         <div>
@@ -64,7 +64,7 @@ export function TabAlamatBahanAjar({ detail, onUpdated }: TabAlamatBahanAjarProp
               <button
                 type="button"
                 onClick={() => setAlamatBahanAjar(detail.biodata?.alamatLengkap ?? '')}
-                className="font-mono text-[10px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                className="font-mono text-[10px] font-bold text-[#DC171F] hover:underline cursor-pointer"
               >
                 Samakan dengan Alamat Domisili
               </button>
@@ -96,7 +96,7 @@ export function TabAlamatBahanAjar({ detail, onUpdated }: TabAlamatBahanAjarProp
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-full bg-[#1D4ED8] hover:bg-blue-700 text-white px-5 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full bg-[#DC171F] hover:bg-red-700 text-white px-5 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
             {saving ? 'Menyimpan...' : 'Simpan Alamat Bahan Ajar'}

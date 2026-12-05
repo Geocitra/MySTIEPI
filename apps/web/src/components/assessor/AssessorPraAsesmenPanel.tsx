@@ -48,7 +48,7 @@ export function AssessorPraAsesmenPanel({
   return (
     <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 text-xs">
       <div className="flex items-center gap-2">
-        <FileCheck2 className="w-4 h-4 text-[#1D4ED8]" />
+        <FileCheck2 className="w-4 h-4 text-[#DC171F]" />
         <h2 className="font-display font-bold text-base uppercase">
           Verifikasi Pra-Asesmen APL-01 / APL-02 ({submittedOrReviewed.length})
         </h2>
@@ -89,7 +89,7 @@ export function AssessorPraAsesmenPanel({
                     href={enr.portfolioUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-zinc-300 font-mono text-[10px] font-bold uppercase text-[#1D4ED8]"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-zinc-300 font-mono text-[10px] font-bold uppercase text-[#DC171F]"
                   >
                     <ExternalLink className="w-3 h-3" /> Buka Portofolio
                   </a>

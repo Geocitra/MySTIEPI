@@ -763,7 +763,7 @@ export function AdminAkademikPage() {
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-full bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase cursor-pointer"
             >
               Buka Kelas
             </button>
@@ -950,7 +950,7 @@ export function AdminAkademikPage() {
             >
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono font-bold text-[#1D4ED8]">{a.noPendaftaran}</span>
+                  <span className="font-mono font-bold text-[#DC171F]">{a.noPendaftaran}</span>
                   {a.isRpl && (
                     <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-mono text-[10px] font-bold">
                       RPL
@@ -1005,7 +1005,7 @@ export function AdminAkademikPage() {
                       <button
                         type="button"
                         onClick={() => void handleReviewPmb(a.id, 'selection_test')}
-                        className="px-3 py-2 rounded-full bg-[#1D4ED8] text-white font-mono font-bold uppercase cursor-pointer"
+                        className="px-3 py-2 rounded-full bg-[#DC171F] text-white font-mono font-bold uppercase cursor-pointer"
                       >
                         Jadwalkan CBT
                       </button>
@@ -1127,7 +1127,7 @@ export function AdminAkademikPage() {
                   <button
                     type="button"
                     onClick={() => void downloadAuthenticatedFile(dc.buktiUrl, 'bukti-ubah-data')}
-                    className="font-mono font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                    className="font-mono font-bold text-[#DC171F] hover:underline cursor-pointer"
                   >
                     Unduh Bukti
                   </button>
@@ -1247,7 +1247,7 @@ export function AdminAkademikPage() {
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-full bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase cursor-pointer"
             >
               Publish Berita/Agenda
             </button>

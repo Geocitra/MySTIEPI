@@ -187,7 +187,7 @@ export function StudentAcademyPage() {
             </div>
           </div>
           <div className="space-y-2">
-            <span className="font-mono text-[11px] uppercase px-2.5 py-0.5 rounded-full bg-[#1D4ED8]">
+            <span className="font-mono text-[11px] uppercase px-2.5 py-0.5 rounded-full bg-[#DC171F]">
               ASSET 2 // SERTIFIKAT KOMPETENSI (SYARAT WISUDA)
             </span>
             <div className="font-display font-extrabold text-2xl">
@@ -233,7 +233,7 @@ export function StudentAcademyPage() {
             onClick={() => setProgramTab('SERTIFIKASI_LSP')}
             className={`px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer ${
               programTab === 'SERTIFIKASI_LSP'
-                ? 'bg-[#1D4ED8] text-white'
+                ? 'bg-[#DC171F] text-white'
                 : 'bg-[#F7F5F0] text-zinc-700'
             }`}
           >
@@ -325,7 +325,7 @@ export function StudentAcademyPage() {
                     <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#F7F5F0]">
                       {s.kodeSkema}
                     </span>
-                    <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8]">
+                    <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-red-50 text-[#DC171F]">
                       {s.deliveryMode}
                     </span>
                     <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-700">
@@ -367,7 +367,7 @@ export function StudentAcademyPage() {
                     </div>
                     {(s.jadwalMulai || s.jadwalSelesai) && (
                       <div className="flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
+                        <Calendar className="w-3.5 h-3.5 text-[#DC171F] shrink-0" />
                         <span>
                           {s.jadwalMulai
                             ? new Date(s.jadwalMulai).toLocaleDateString('id-ID')
@@ -381,7 +381,7 @@ export function StudentAcademyPage() {
                     )}
                     {s.lokasiOffline && (
                       <div className="flex items-center gap-1.5 text-zinc-700">
-                        <MapPin className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-[#DC171F] shrink-0" />
                         <span>{s.lokasiOffline}</span>
                       </div>
                     )}
@@ -471,7 +471,7 @@ export function StudentAcademyPage() {
         <div className="space-y-4 pt-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <FileCheck2 className="w-5 h-5 text-[#1D4ED8]" />
+              <FileCheck2 className="w-5 h-5 text-[#DC171F]" />
               <h2 className="font-display font-extrabold text-xl uppercase">
                 Program Terdaftar Saya ({filteredEnrollments.length})
               </h2>
@@ -500,7 +500,7 @@ export function StudentAcademyPage() {
                       </span>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {issuedCert && (
-                          <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-100 text-[#1D4ED8]">
+                          <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-red-100 text-[#DC171F]">
                             SERTIFIKAT TERBIT
                           </span>
                         )}
@@ -592,7 +592,7 @@ export function StudentAcademyPage() {
                       <div className="p-2.5 rounded-xl bg-[#F7F5F0] font-mono text-[11px] text-zinc-700 space-y-0.5">
                         <div>
                           Kehadiran Pelatihan:{' '}
-                          <strong className="uppercase text-[#1D4ED8]">
+                          <strong className="uppercase text-[#DC171F]">
                             {enr.trainingAttendance.status}
                           </strong>
                         </div>
@@ -652,7 +652,7 @@ export function StudentAcademyPage() {
                         </span>
                         <Link
                           to={`/verify/${issuedCert.verificationToken}`}
-                          className="font-mono text-[10px] font-bold text-[#1D4ED8] hover:underline"
+                          className="font-mono text-[10px] font-bold text-[#DC171F] hover:underline"
                         >
                           Verify QR →
                         </Link>
@@ -665,7 +665,7 @@ export function StudentAcademyPage() {
                           <span className="font-mono text-[10px] font-bold uppercase text-zinc-600">
                             Pra-Asesmen APL-01/02
                           </span>
-                          <span className="font-mono text-[10px] font-bold uppercase text-[#1D4ED8]">
+                          <span className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
                             {enr.praAsesmenStatus}
                           </span>
                         </div>
@@ -722,7 +722,7 @@ export function StudentAcademyPage() {
       {/* Sertifikat Saya */}
       <div className="space-y-4 pt-4">
         <div className="flex items-center gap-2">
-          <Award className="w-5 h-5 text-[#1D4ED8]" />
+          <Award className="w-5 h-5 text-[#DC171F]" />
           <h2 className="font-display font-extrabold text-xl uppercase">Sertifikat Saya</h2>
         </div>
 

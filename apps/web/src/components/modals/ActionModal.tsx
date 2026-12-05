@@ -23,7 +23,7 @@ const INTENT_META: Record<ModalIntent, { badge: string; title: string; subtitle:
     badge: 'ACADEMY & LSP // PELATIHAN → SERTIFIKASI',
     title: 'KONSULTASI PELATIHAN & SERTIFIKASI LSP',
     subtitle:
-      'Program MySTIEPI Academy berfokus untuk Mahasiswa STIEPI (Pelatihan Online/Offline lalu lanjut uji kompetensi LSP). Peserta umum dapat berkonsultasi untuk diarahkan ke portal pelatihan umum.',
+      'Program MySTIEPI Academy berfokus untuk Mahasiswa STIEPI (Pelatihan Online/Offline lalu lanjut uji kompetensi). Peserta umum dapat berkonsultasi untuk diarahkan ke portal pelatihan umum.',
   },
   visit: {
     badge: 'SANDBOX & VENTURE NETWORK // PADANG',
@@ -101,7 +101,7 @@ function ActionModalContent({
         <X className="w-4 h-4" />
       </button>
 
-      <span className="inline-block font-mono text-[11px] font-bold uppercase bg-[#1D4ED8] text-white px-3 py-1 rounded-full mb-3">
+      <span className="inline-block font-mono text-[11px] font-bold uppercase bg-[#DC171F] text-white px-3 py-1 rounded-full mb-3">
         {INTENT_META[modalData.intent].badge}
       </span>
 
@@ -114,7 +114,7 @@ function ActionModalContent({
 
       {ticketNumber ? (
         <div className="bg-[#F7F5F0] rounded-2xl p-5 space-y-3 border border-zinc-200">
-          <div className="flex items-center gap-2 font-display font-extrabold text-lg uppercase text-[#1D4ED8]">
+          <div className="flex items-center gap-2 font-display font-extrabold text-lg uppercase text-[#DC171F]">
             <CheckCircle2 className="w-6 h-6" />
             PERMINTAAN TERCATAT DI SISTEM
           </div>

@@ -24,7 +24,7 @@ export function BrutalButton({
 
   const variantClasses =
     variant === 'dark'
-      ? 'bg-[#0A0A0A] text-[#F3F1EC] hover:bg-[#1D4ED8]'
+      ? 'bg-[#0A0A0A] text-[#F3F1EC] hover:bg-[#DC171F]'
       : variant === 'paper'
         ? 'bg-[#F3F1EC] text-[#0A0A0A] hover:bg-[#CCFF00]'
         : `${ACCENT_STYLES[variant].bg} ${ACCENT_STYLES[variant].textOnBg}`;

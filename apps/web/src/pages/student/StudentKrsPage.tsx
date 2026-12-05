@@ -101,7 +101,7 @@ export function StudentKrsPage() {
       {/* Kelas Terdaftar */}
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-[#1D4ED8]" />
+          <BookOpen className="w-4 h-4 text-[#DC171F]" />
           <h2 className="font-display font-extrabold text-lg uppercase">Kelas Aktif di KRS Saya</h2>
         </div>
 
@@ -194,7 +194,7 @@ export function StudentKrsPage() {
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[11px] font-bold text-[#1D4ED8]">
+                    <span className="font-mono text-[11px] font-bold text-[#DC171F]">
                       {k.mataKuliah.kodeMk} • Kelas {k.namaKelas} • {k.tahunAkademik.nama}
                     </span>
                     {k.mataKuliah.prodi && (

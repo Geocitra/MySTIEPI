@@ -74,7 +74,7 @@ export function TurKampusPage() {
     <div className="bg-white text-[#18181B]">
       <section className="bg-[#18181B] text-white py-14 sm:py-18">
         <div className="max-w-7xl mx-auto px-6 space-y-3">
-          <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-blue-300">
+          <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-red-300">
             TUR KAMPUS // VIRTUAL TOUR 360° &amp; PETA LOKASI
           </span>
           <h1 className="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">
@@ -91,7 +91,7 @@ export function TurKampusPage() {
       <section className="max-w-7xl mx-auto px-6 py-14 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Compass className="w-5 h-5 text-[#1D4ED8]" />
+            <Compass className="w-5 h-5 text-[#DC171F]" />
             <h2 className="font-display font-extrabold text-2xl uppercase">
               Virtual Tour Panorama
             </h2>
@@ -151,11 +151,11 @@ export function TurKampusPage() {
               }}
               className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
                 idx === spotIdx
-                  ? 'border-[#1D4ED8] bg-blue-50/70 shadow-xs'
+                  ? 'border-[#DC171F] bg-red-50/70 shadow-xs'
                   : 'border-zinc-200 bg-[#F7F5F0] hover:bg-zinc-100'
               }`}
             >
-              <div className="font-mono text-[10px] font-bold text-[#1D4ED8] uppercase">
+              <div className="font-mono text-[10px] font-bold text-[#DC171F] uppercase">
                 Titik 0{idx + 1}
               </div>
               <div className="font-display font-bold text-xs sm:text-sm text-[#18181B] mt-0.5 line-clamp-1">
@@ -171,7 +171,7 @@ export function TurKampusPage() {
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-5 space-y-5">
             <div className="flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-[#1D4ED8]" />
+              <MapPin className="w-5 h-5 text-[#DC171F]" />
               <h2 className="font-display font-extrabold text-2xl uppercase">Peta &amp; Zona Kampus</h2>
             </div>
             <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
@@ -200,7 +200,7 @@ export function TurKampusPage() {
               href="https://maps.google.com/?q=STIE+Perbankan+Indonesia+Padang"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#1D4ED8] text-white px-5 py-2.5 text-xs font-bold hover:bg-blue-700"
+              className="inline-flex items-center gap-2 rounded-full bg-[#DC171F] text-white px-5 py-2.5 text-xs font-bold hover:bg-red-700"
             >
               Buka Lokasi di Google Maps <ExternalLink className="w-3.5 h-3.5" />
             </a>

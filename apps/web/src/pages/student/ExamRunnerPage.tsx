@@ -170,7 +170,7 @@ export function ExamRunnerPage() {
                 className="bg-white border border-zinc-200 rounded-2xl p-6 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-[#1D4ED8]">
+                  <span className="font-mono text-xs font-bold text-[#DC171F]">
                     SOAL #{idx + 1} ({q.tipe.toUpperCase()})
                   </span>
                   <span className="font-mono text-[11px] text-zinc-500">Bobot {q.bobot_poin}</span>

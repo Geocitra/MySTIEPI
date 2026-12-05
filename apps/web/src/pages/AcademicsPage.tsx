@@ -66,7 +66,7 @@ export function AcademicsPage({ onOpenModal }: AcademicsPageProps) {
                       className={`inline-block font-mono text-[11px] font-bold uppercase px-2 py-0.5 border-2 border-[#0A0A0A] mb-3 ${
                         item.program === 'S1 Manajemen'
                           ? 'bg-[#CCFF00] text-[#0A0A0A]'
-                          : 'bg-[#1D4ED8] text-white'
+                          : 'bg-[#DC171F] text-white'
                       }`}
                     >
                       {item.program}
@@ -121,7 +121,7 @@ export function AcademicsPage({ onOpenModal }: AcademicsPageProps) {
               <strong>YAYASAN PENGELOLA:</strong> {CAMPUS_INFO.foundation}
             </div>
             <div className="p-4 bg-white border-2 border-[#0A0A0A] space-y-3">
-              <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase text-[#1D4ED8]">
+              <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase text-[#DC171F]">
                 <ShieldCheck className="w-4 h-4" />
                 MAKNA LAMBANG STIEPI
               </div>
@@ -216,7 +216,7 @@ export function AcademicsPage({ onOpenModal }: AcademicsPageProps) {
           </div>
 
           <div>
-            <span className="inline-block font-mono text-xs font-bold uppercase bg-[#1D4ED8] text-white px-2.5 py-1 mb-3 border-2 border-[#0A0A0A]">
+            <span className="inline-block font-mono text-xs font-bold uppercase bg-[#DC171F] text-white px-2.5 py-1 mb-3 border-2 border-[#0A0A0A]">
               LAYANAN AKADEMIK &amp; KEMAHASISWAAN
             </span>
             <h2 className="font-display font-extrabold text-3xl sm:text-4xl uppercase mb-8">

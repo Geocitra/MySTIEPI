@@ -85,7 +85,7 @@ export function StudentNilaiUjianPage() {
                 id="masa-ujian-select"
                 value={selectedPeriod}
                 onChange={(e) => setSelectedPeriod(e.target.value)}
-                className="px-3.5 py-2 rounded-full border border-zinc-300 bg-white text-xs font-semibold outline-none focus:border-[#1D4ED8]"
+                className="px-3.5 py-2 rounded-full border border-zinc-300 bg-white text-xs font-semibold outline-none focus:border-[#DC171F]"
               >
                 {data.periods.length === 0 ? (
                   <option value="">Belum ada masa ujian</option>
@@ -111,7 +111,7 @@ export function StudentNilaiUjianPage() {
             </div>
             <div className="bg-white border border-zinc-200 rounded-2xl p-5">
               <div className="font-mono text-[11px] uppercase text-zinc-500 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-[#1D4ED8]" /> SKS Diambil
+                <BookOpen className="w-3.5 h-3.5 text-[#DC171F]" /> SKS Diambil
               </div>
               <div className="font-display font-extrabold text-3xl mt-1">
                 {data.summary.total_sks_diambil}
@@ -119,7 +119,7 @@ export function StudentNilaiUjianPage() {
             </div>
             <div className="bg-white border border-zinc-200 rounded-2xl p-5">
               <div className="font-mono text-[11px] uppercase text-zinc-500 flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5 text-[#1D4ED8]" /> SKS Lulus
+                <Award className="w-3.5 h-3.5 text-[#DC171F]" /> SKS Lulus
               </div>
               <div className="font-display font-extrabold text-3xl mt-1">
                 {data.summary.total_sks_lulus}
@@ -127,7 +127,7 @@ export function StudentNilaiUjianPage() {
             </div>
             <div className="bg-white border border-zinc-200 rounded-2xl p-5">
               <div className="font-mono text-[11px] uppercase text-zinc-500 flex items-center gap-1.5">
-                <Calculator className="w-3.5 h-3.5 text-[#1D4ED8]" /> Total Mutu
+                <Calculator className="w-3.5 h-3.5 text-[#DC171F]" /> Total Mutu
               </div>
               <div className="font-display font-extrabold text-3xl mt-1">
                 {data.summary.total_mutu}

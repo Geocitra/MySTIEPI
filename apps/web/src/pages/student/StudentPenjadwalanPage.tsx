@@ -56,7 +56,7 @@ export function StudentPenjadwalanPage() {
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#1D4ED8]">
+          <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#DC171F]">
             DASHBOARD // PENJADWALAN PERKULIAHAN
           </div>
           <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase mt-1">
@@ -69,7 +69,7 @@ export function StudentPenjadwalanPage() {
         </div>
 
         {selectedPeriodLabel && (
-          <div className="px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 font-mono text-[11px] font-bold text-[#1D4ED8]">
+          <div className="px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200 font-mono text-[11px] font-bold text-[#DC171F]">
             {selectedPeriodLabel}
           </div>
         )}
@@ -86,7 +86,7 @@ export function StudentPenjadwalanPage() {
         <div className="p-4 sm:p-5 border-b border-zinc-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-zinc-50/60">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 font-display font-extrabold text-sm text-[#18181B] mr-2">
-              <CalendarClock className="w-4 h-4 text-[#1D4ED8]" />
+              <CalendarClock className="w-4 h-4 text-[#DC171F]" />
               Jadwal ({filtered.length})
             </span>
 
@@ -129,7 +129,7 @@ export function StudentPenjadwalanPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari MK, tutor, hari..."
-                className="rounded-xl border border-zinc-300 bg-white pl-8 pr-3 py-2 text-xs w-full sm:w-56 focus:outline-none focus:border-[#1D4ED8]"
+                className="rounded-xl border border-zinc-300 bg-white pl-8 pr-3 py-2 text-xs w-full sm:w-56 focus:outline-none focus:border-[#DC171F]"
               />
             </div>
           </div>
@@ -158,13 +158,13 @@ export function StudentPenjadwalanPage() {
                 </thead>
                 <tbody className="divide-y divide-zinc-100">
                   {filtered.map((row, idx) => (
-                    <tr key={row.enrollment_id} className="hover:bg-blue-50/30 transition-colors">
+                    <tr key={row.enrollment_id} className="hover:bg-red-50/30 transition-colors">
                       <td className="py-4 pl-5 pr-3 font-mono text-zinc-400 align-middle">
                         {idx + 1}
                       </td>
                       <td className="py-4 px-4 align-middle">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-[#1D4ED8]">
+                          <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-red-50 text-[#DC171F]">
                             {row.kode_mk}
                           </span>
                           <span className="font-mono text-[10px] text-zinc-500">
@@ -214,7 +214,7 @@ export function StudentPenjadwalanPage() {
                         <div className="inline-flex flex-col items-end gap-1.5">
                           <Link
                             to={`/dashboard/kelas/${row.kelas_id}/sesi`}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#1D4ED8] hover:bg-blue-700 text-white px-3.5 py-1.5 text-[11px] font-bold transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#DC171F] hover:bg-red-700 text-white px-3.5 py-1.5 text-[11px] font-bold transition-colors"
                           >
                             Buka Ruang <ArrowUpRight className="w-3.5 h-3.5" />
                           </Link>
@@ -243,7 +243,7 @@ export function StudentPenjadwalanPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-[#1D4ED8]">
+                        <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-red-50 text-[#DC171F]">
                           {row.kode_mk}
                         </span>
                         <span className="font-mono text-[10px] text-zinc-500">
@@ -280,7 +280,7 @@ export function StudentPenjadwalanPage() {
                     <span className="font-mono text-[10px] text-zinc-400">{row.unit_kampus}</span>
                     <Link
                       to={`/dashboard/kelas/${row.kelas_id}/sesi`}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#1D4ED8] text-white px-3.5 py-1.5 text-[11px] font-bold"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#DC171F] text-white px-3.5 py-1.5 text-[11px] font-bold"
                     >
                       Buka Ruang <ArrowUpRight className="w-3.5 h-3.5" />
                     </Link>

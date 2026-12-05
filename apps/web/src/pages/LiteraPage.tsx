@@ -33,13 +33,13 @@ export function LiteraPage() {
           <nav aria-label="Navigasi LITERA" className="hidden items-center gap-6 sm:flex">
             <a
               href="#pelatihan"
-              className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-700 hover:text-[#1D4ED8]"
+              className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-700 hover:text-[#DC171F]"
             >
               Pelatihan
             </a>
             <a
               href="#sertifikasi"
-              className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-700 hover:text-[#1D4ED8]"
+              className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-700 hover:text-[#DC171F]"
             >
               Sertifikasi
             </a>
@@ -104,7 +104,7 @@ export function LiteraPage() {
               className="aspect-[4/3] w-full rounded-[2rem] object-cover"
             />
             <div className="absolute -bottom-4 right-3 max-w-[18rem] rounded-2xl bg-white p-4 text-[#18181B] shadow-xl sm:right-6 sm:p-5">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#DC171F]">
                 Katalog sedang disiapkan
               </span>
               <p className="mt-1 text-sm font-semibold leading-snug">
@@ -118,7 +118,7 @@ export function LiteraPage() {
       <section id="program" className="scroll-mt-24 py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-8 max-w-2xl sm:mb-10">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#1D4ED8] sm:text-xs">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#DC171F] sm:text-xs">
               PROGRAM LITERA
             </span>
             <h2 className="mt-2 font-display text-3xl font-extrabold uppercase leading-tight sm:text-4xl">
@@ -156,7 +156,7 @@ export function LiteraPage() {
                 </p>
                 <a
                   href={contactHref('Informasi Pelatihan Umum LITERA')}
-                  className="mt-5 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#18181B] underline underline-offset-4 hover:text-[#1D4ED8]"
+                  className="mt-5 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#18181B] underline underline-offset-4 hover:text-[#DC171F]"
                 >
                   Tanya tentang pelatihan
                   <ArrowRight className="h-4 w-4" />
@@ -189,7 +189,7 @@ export function LiteraPage() {
                 </p>
                 <a
                   href={contactHref('Informasi Sertifikasi Umum LITERA')}
-                  className="mt-5 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#18181B] underline underline-offset-4 hover:text-[#1D4ED8]"
+                  className="mt-5 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#18181B] underline underline-offset-4 hover:text-[#DC171F]"
                 >
                   Tanya tentang sertifikasi
                   <ArrowRight className="h-4 w-4" />
@@ -227,7 +227,7 @@ export function LiteraPage() {
       <footer className="border-t border-zinc-200 bg-[#F7F5F0]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:px-6 sm:text-[10px]">
           <span>LITERA · Pelatihan &amp; Sertifikasi Umum</span>
-          <a href="#top" className="font-bold text-[#18181B] hover:text-[#1D4ED8]">
+          <a href="#top" className="font-bold text-[#18181B] hover:text-[#DC171F]">
             Kembali ke atas ↑
           </a>
         </div>

@@ -8,7 +8,7 @@ export function FaktaAngkaPage() {
       <section className="bg-[#18181B] text-white py-14 sm:py-18">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-3">
-            <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-blue-300">
+            <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-red-300">
               FAKTA, AKREDITASI &amp; KEUNGGULAN
             </span>
             <h1 className="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">
@@ -31,7 +31,7 @@ export function FaktaAngkaPage() {
               key={fact.label}
               className="rounded-2xl bg-[#18181B] text-white p-6 flex flex-col justify-between gap-2"
             >
-              <div className="font-display font-extrabold text-3xl sm:text-4xl text-[#60A5FA]">
+              <div className="font-display font-extrabold text-3xl sm:text-4xl text-[#F87171]">
                 {fact.value}
               </div>
               <div>
@@ -50,7 +50,7 @@ export function FaktaAngkaPage() {
               key={badge.title}
               className="rounded-2xl bg-[#F7F5F0] border border-zinc-200 p-6 space-y-2.5"
             >
-              <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#1D4ED8] uppercase">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#DC171F] uppercase">
                 <ShieldCheck className="w-4 h-4" /> {badge.code}
               </div>
               <h2 className="font-display font-bold text-lg">{badge.title}</h2>

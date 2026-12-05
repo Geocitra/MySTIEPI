@@ -100,7 +100,7 @@ export const CAMPUS_LIFE_ITEMS = [
 export const ACADEMIC_CALENDAR_TIMELINE = [
   { period: 'AGUSTUS – SEPTEMBER 2026', title: 'PMB Gelombang Akhir & Pengisian KRS Ganjil' },
   { period: 'OKTOBER 2026', title: 'Perkuliahan Hybrid, RBV & Batch Pelatihan Offline/Online' },
-  { period: 'NOVEMBER – DESEMBER 2026', title: 'UTS, Uji Kompetensi LSP & STIEPI Investor Day' },
+  { period: 'NOVEMBER – DESEMBER 2026', title: 'UTS, Uji Kompetensi & STIEPI Investor Day' },
   { period: 'JANUARI 2027', title: 'UAS, Finalisasi Nilai LKAM & Penerbitan Sertifikat QR' },
 ] as const;
 
@@ -327,7 +327,7 @@ export const INCUBATION_PHASES: IncubationPhase[] = [
     step: 'PHASE 04',
     title: 'EVALUASI & SERTIFIKASI',
     description:
-      'Audit performa bisnis, demo day di hadapan praktisi industri, serta validasi keahlian melalui skema uji kompetensi LSP.',
+      'Audit performa bisnis, demo day di hadapan praktisi industri, serta validasi keahlian melalui skema uji kompetensi.',
     accent: 'pink',
     imageUrl: '/images/sandbox-cafe.jpg',
     imageAlt: 'Operasional dan evaluasi standar kompetensi di Coffee Lab',
@@ -357,7 +357,7 @@ export const SANDBOX_VENTURES: SandboxVenture[] = [
     expectedOutcomes: [
       'Proposal Bisnis & Menu Engineering siap eksekusi',
       'Laporan Keuangan Operasional F&B yang teraudit',
-      'Kesiapan mengikuti uji kompetensi LSP Barista & F&B Operations',
+      'Kesiapan mengikuti uji kompetensi Barista & F&B Operations',
     ],
     mentorSupport: 'Didampingi dosen manajemen operasional & praktisi coffee shop lokal.',
   },
@@ -383,7 +383,7 @@ export const SANDBOX_VENTURES: SandboxVenture[] = [
     expectedOutcomes: [
       '1 Katalog Produk / Capsule Drop siap dipasarkan',
       'Rencana Supply Chain & Inventory Turnover yang terukur',
-      'Portofolio Brand & Uji Kompetensi LSP Retail Merchandising',
+      'Portofolio Brand & Uji Kompetensi Retail Merchandising',
     ],
     mentorSupport: 'Didampingi mentor pemasaran kreatif & pelaku industri clothing lokal.',
   },
@@ -435,7 +435,7 @@ export const SANDBOX_VENTURES: SandboxVenture[] = [
     expectedOutcomes: [
       'Portofolio Kampanye Digital nyata untuk minimal 1 UMKM lokal',
       'Dashboard Metrik Performa Iklan & Konversi Penjualan',
-      'Kesiapan uji kompetensi LSP Digital Marketing & Content Creator',
+      'Kesiapan uji kompetensi Digital Marketing & Content Creator',
     ],
     mentorSupport: 'Didampingi mentor pemasaran digital & kreator konten profesional.',
   },
@@ -487,7 +487,7 @@ export const SANDBOX_VENTURES: SandboxVenture[] = [
     expectedOutcomes: [
       'Laporan Keuangan Terstandar untuk Mitra UMKM Binaan di Padang',
       'Dokumentasi Pengabdian Masyarakat & Studi Kasus Akademik',
-      'Kesiapan uji kompetensi LSP Teknisi Akuntansi & Pajak UMKM',
+      'Kesiapan uji kompetensi Teknisi Akuntansi & Pajak UMKM',
     ],
     mentorSupport: 'Terintegrasi dengan program Pengabdian Masyarakat Dosen STIEPI.',
   },

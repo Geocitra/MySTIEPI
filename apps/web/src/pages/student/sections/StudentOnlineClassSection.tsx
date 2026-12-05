@@ -16,7 +16,7 @@ export function StudentOnlineClassSection() {
       <section className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-8">
         <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+            <span className="inline-flex items-center gap-2 rounded-full bg-red-50 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#DC171F]">
               <Video className="h-3.5 w-3.5" />
               Simulasi kelas online
             </span>
@@ -35,7 +35,7 @@ export function StudentOnlineClassSection() {
           <button
             type="button"
             onClick={() => setInRoom(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1D4ED8] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-blue-700"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#DC171F] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-red-700"
           >
             <Video className="h-4 w-4" />
             Masuk ke kelas online
@@ -49,7 +49,7 @@ export function StudentOnlineClassSection() {
     <section className="overflow-hidden rounded-3xl bg-[#111318] text-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-6">
         <div>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-blue-300">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-red-300">
             Ruang kelas · Simulasi
           </span>
           <h2 className="mt-1 font-display text-lg font-extrabold uppercase sm:text-xl">
@@ -77,7 +77,7 @@ export function StudentOnlineClassSection() {
           </span>
         </article>
 
-        <article className="relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-blue-900 to-indigo-950">
+        <article className="relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-red-900 to-red-950">
           <div className="flex flex-col items-center text-center">
             <span className="grid h-16 w-16 place-items-center rounded-full bg-white/15 font-display text-xl font-bold">
               A

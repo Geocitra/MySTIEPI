@@ -134,7 +134,7 @@ export function SaturdaysHome({ onOpenModal }: SaturdaysHomeProps) {
             className="max-w-3xl space-y-5"
           >
             {/* Campus Identity */}
-            <div className="inline-block bg-[#1D4ED8] px-3.5 py-1.5 font-sans text-xs font-bold uppercase tracking-[0.14em] text-white shadow-lg">
+            <div className="inline-block bg-[#DC171F] px-3.5 py-1.5 font-sans text-xs font-bold uppercase tracking-[0.14em] text-white shadow-lg">
               {CAMPUS_INFO.officialName} // PADANG
             </div>
 
@@ -155,31 +155,32 @@ export function SaturdaysHome({ onOpenModal }: SaturdaysHomeProps) {
 
       <section
         aria-label="Keunggulan kuliah di STIEPI"
-        className="relative z-20 mx-auto -mt-14 max-w-7xl px-6 pb-1 sm:-mt-16 sm:px-10"
+        className="relative z-20 mt-16 pb-1"
       >
-        <div className="-mx-6 overflow-x-auto px-6 pb-4 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0">
-          <div className="flex w-max snap-x snap-mandatory gap-3 sm:grid sm:w-auto sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-            {CAMPUS_BENEFITS.map((benefit) => (
-              <article
-                key={benefit.number}
-                className="flex min-h-48 w-[82vw] snap-start flex-col rounded-2xl bg-white p-4 shadow-xl sm:min-h-52 sm:w-auto sm:p-5"
-              >
-                <span className="font-mono text-xs font-bold text-[#1D4ED8]">{benefit.number}</span>
-                <h3 className="mt-3 font-display text-base font-bold sm:text-lg">
-                  {benefit.title}
-                </h3>
-                <p className="mt-2 flex-1 text-xs leading-relaxed text-zinc-600 sm:text-sm">
-                  {benefit.description}
-                </p>
-                <Link
-                  to={benefit.to}
-                  className="mt-4 inline-flex w-fit items-center gap-1 text-xs font-semibold text-[#18181B] underline underline-offset-4 hover:text-[#1D4ED8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8] sm:text-sm"
-                >
-                  {benefit.action} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </article>
-            ))}
-          </div>
+        <div className="mx-4 grid grid-cols-2 overflow-hidden bg-[#DC171F] text-white shadow-[0_12px_30px_rgba(24,24,27,0.14)] sm:mx-6 md:grid-cols-4 lg:mx-auto lg:max-w-7xl">
+          {CAMPUS_BENEFITS.map((benefit, index) => (
+            <Link
+              key={benefit.number}
+              to={benefit.to}
+              aria-label={benefit.action}
+              className={[
+                'relative flex min-h-[112px] flex-col justify-center px-5 py-5 transition-colors hover:bg-white/10 focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white sm:min-h-[124px] sm:px-7 sm:py-6',
+                index % 2 === 0 ? 'border-r border-white/20' : '',
+                index < 2 ? 'border-b border-white/20 md:border-b-0' : '',
+                index < 3 ? 'md:border-r md:border-white/20' : 'md:border-r-0',
+              ].join(' ')}
+            >
+              <span className="font-display text-3xl font-bold leading-none tracking-tight sm:text-4xl">
+                {benefit.number}
+              </span>
+              <h3 className="mt-2 max-w-[220px] text-[11px] font-bold leading-snug text-white sm:text-xs">
+                {benefit.title}
+              </h3>
+              <p className="mt-1 max-w-[240px] text-[10px] leading-relaxed text-white/80 sm:text-[11px]">
+                {benefit.description}
+              </p>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -226,9 +227,43 @@ export function SaturdaysHome({ onOpenModal }: SaturdaysHomeProps) {
         </div>
       </section>
 
-      {/* 3. Full-Bleed Cobalt Blue Banner + LSP Quick Grid */}
+      {/* Student business promo banner */}
+      <section className="relative h-[142px] overflow-hidden bg-gradient-to-r from-[#F45100] via-[#FF8216] to-[#FFC526] text-white sm:h-[170px] lg:h-[190px]">
+        <img
+          src="/images/student-business-products.png"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="absolute right-0 top-0 h-full w-auto max-w-[54%] object-contain object-right sm:max-w-[45%] lg:max-w-[40%]"
+        />
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full max-w-7xl mx-auto px-6 sm:px-10">
+            <div className="relative z-10 w-[58%] sm:w-[48%]">
+              <span className="inline-block rounded-full bg-white/20 px-2.5 py-1 font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white">
+                Usaha mahasiswa • STIEPI
+              </span>
+              <h2 className="mt-1 font-display font-extrabold text-base sm:text-2xl uppercase leading-tight tracking-tight">
+                Produk lokal, karya mahasiswa.
+              </h2>
+              <p className="mt-1 hidden text-[11px] text-white/85 sm:block">
+                Ngopi dan pakai produk usaha kampus.
+              </p>
+              <div className="mt-2 sm:mt-3">
+                <Link
+                  to="/toko-mahasiswa"
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#18181B] transition-colors hover:bg-[#F4F1EA] sm:px-3.5 sm:py-2 sm:text-xs"
+                >
+                  Jelajahi <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Full-Bleed Accent Banner + LSP Quick Grid */}
       <section>
-        <div className="relative h-[400px] sm:h-[480px] overflow-hidden bg-[#1D4ED8] text-white">
+        <div className="relative h-[400px] sm:h-[480px] overflow-hidden bg-[#DC171F] text-white">
           <img
             src="/images/saturdays/lsp-card.jpg"
             alt="Kartu Sertifikasi Resmi LSP Terbuka untuk Umum"
@@ -276,40 +311,6 @@ export function SaturdaysHome({ onOpenModal }: SaturdaysHomeProps) {
                 variant="editorial"
               />
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Student business promo banner */}
-      <section className="relative h-[142px] overflow-hidden bg-gradient-to-r from-[#F45100] via-[#FF8216] to-[#FFC526] text-white sm:h-[170px] lg:h-[190px]">
-        <img
-          src="/images/student-business-products.png"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          className="absolute right-0 top-0 h-full w-auto max-w-[54%] object-contain object-right sm:max-w-[45%] lg:max-w-[40%]"
-        />
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full max-w-7xl mx-auto px-6 sm:px-10">
-            <div className="relative z-10 w-[58%] sm:w-[48%]">
-              <span className="inline-block rounded-full bg-white/20 px-2.5 py-1 font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white">
-                Usaha mahasiswa • STIEPI
-              </span>
-              <h2 className="mt-1 font-display font-extrabold text-base sm:text-2xl uppercase leading-tight tracking-tight">
-                Produk lokal, karya mahasiswa.
-              </h2>
-              <p className="mt-1 hidden text-[11px] text-white/85 sm:block">
-                Ngopi dan pakai produk usaha kampus.
-              </p>
-              <div className="mt-2 sm:mt-3">
-                <Link
-                  to="/toko-mahasiswa"
-                  className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#18181B] transition-colors hover:bg-[#F4F1EA] sm:px-3.5 sm:py-2 sm:text-xs"
-                >
-                  Jelajahi <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -464,7 +465,7 @@ export function SaturdaysHome({ onOpenModal }: SaturdaysHomeProps) {
                 className="p-6 bg-[#F7F5F0] rounded-2xl hover:bg-[#F4F1EA] transition-colors flex flex-col justify-between gap-4 group"
               >
                 <div>
-                  <div className="font-mono text-[11px] font-bold text-[#1D4ED8] mb-2">
+                  <div className="font-mono text-[11px] font-bold text-[#DC171F] mb-2">
                     {portal.code}
                   </div>
                   <h3 className="font-sans font-bold text-base group-hover:underline">

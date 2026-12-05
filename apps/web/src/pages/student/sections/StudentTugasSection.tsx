@@ -113,7 +113,7 @@ export function StudentTugasSection() {
                       onClick={() =>
                         void downloadAuthenticatedFile(t.lampiranUrl!, `lampiran-${t.judul}`)
                       }
-                      className="inline-flex items-center gap-1 font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 font-bold text-[#DC171F] hover:underline cursor-pointer"
                     >
                       <FileText className="w-3.5 h-3.5" />
                       Unduh Lampiran Soal
@@ -160,7 +160,7 @@ export function StudentTugasSection() {
                     <button
                       type="button"
                       onClick={() => void handleSubmitTugas(t.id)}
-                      className="px-4 py-2 rounded-full bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase cursor-pointer"
+                      className="px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase cursor-pointer"
                     >
                       Kumpulkan Sekarang
                     </button>

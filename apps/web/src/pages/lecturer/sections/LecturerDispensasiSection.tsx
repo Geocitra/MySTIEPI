@@ -70,13 +70,13 @@ export function LecturerDispensasiSection() {
             <div className="space-y-1">
               <div className="font-bold">
                 {d.mahasiswa?.user.namaLengkap ?? 'Mahasiswa'} ({d.mahasiswa?.nim ?? '-'}) •{' '}
-                <span className="font-mono uppercase text-[#1D4ED8]">{d.jenis}</span>
+                <span className="font-mono uppercase text-[#DC171F]">{d.jenis}</span>
               </div>
               <p className="text-zinc-600">{d.alasan}</p>
               <button
                 type="button"
                 onClick={() => void downloadAuthenticatedFile(d.buktiUrl, 'bukti-dispensasi')}
-                className="font-mono font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                className="font-mono font-bold text-[#DC171F] hover:underline cursor-pointer"
               >
                 Lihat Bukti Pendukung
               </button>

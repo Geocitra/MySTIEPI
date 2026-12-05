@@ -93,7 +93,7 @@ export function AdminAcademyBillingTab({
       <div className="lg:col-span-8 bg-white border border-zinc-200 rounded-2xl p-5 space-y-4 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Banknote className="w-4 h-4 text-[#1D4ED8]" />
+            <Banknote className="w-4 h-4 text-[#DC171F]" />
             <h2 className="font-display font-bold text-base uppercase">
               Transaksi Academy &amp; Komisi Growth Partner ({transactions.length})
             </h2>
@@ -150,7 +150,7 @@ export function AdminAcademyBillingTab({
                     <button
                       type="button"
                       onClick={() => void handleConfirmTransaction(tx.id)}
-                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#1D4ED8] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" /> Konfirmasi Lunas
                     </button>
@@ -176,7 +176,7 @@ export function AdminAcademyBillingTab({
         className="lg:col-span-4 bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 text-xs"
       >
         <div className="flex items-center gap-2">
-          <UserPlus className="w-4 h-4 text-[#1D4ED8]" />
+          <UserPlus className="w-4 h-4 text-[#DC171F]" />
           <h2 className="font-display font-bold text-base uppercase">
             Buat Akun Instruktur / Asesor
           </h2>

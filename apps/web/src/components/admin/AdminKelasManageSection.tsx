@@ -177,7 +177,7 @@ export function AdminKelasManageSection({
             >
               <div className="space-y-0.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono font-bold text-[#1D4ED8]">
+                  <span className="font-mono font-bold text-[#DC171F]">
                     {k.mataKuliah.kodeMk} • Kelas {k.namaKelas}
                   </span>
                   {k.mataKuliah.prodi && (
@@ -301,7 +301,7 @@ export function AdminKelasManageSection({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-full bg-[#1D4ED8] text-white font-mono font-bold uppercase cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[#DC171F] text-white font-mono font-bold uppercase cursor-pointer"
               >
                 Simpan Perubahan
               </button>
@@ -348,7 +348,7 @@ export function AdminKelasManageSection({
               </select>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#1D4ED8] text-white font-mono font-bold uppercase cursor-pointer"
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono font-bold uppercase cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5" /> Tambah
               </button>
