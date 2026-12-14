@@ -1,7 +1,6 @@
 import {
   ArrowLeft,
   BookOpen,
-  Download,
   Lock,
   Maximize2,
   Minimize2,
@@ -43,7 +42,6 @@ export function FlipbookReaderPage() {
     : 'RBV Terproteksi';
 
   useEffect(() => {
-    if (!isProtectedRbv) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && ['p', 's'].includes(e.key.toLowerCase())) {
         e.preventDefault();
@@ -51,7 +49,7 @@ export function FlipbookReaderPage() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isProtectedRbv]);
+  }, []);
 
   useEffect(() => {
     if (!bookId) {
@@ -133,15 +131,9 @@ export function FlipbookReaderPage() {
               <Lock className="h-3 w-3" /> Mode Proteksi RBV Mahasiswa
             </span>
           ) : (
-            book?.href && (
-              <a
-                href={book.href}
-                download={book.downloadName}
-                className="flipbook-reader-accent inline-flex items-center gap-1.5 rounded-full bg-[#CCFF00] px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0A] hover:bg-[#b9eb00]"
-              >
-                <Download className="h-3.5 w-3.5" /> Unduh PDF
-              </a>
-            )
+            <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-zinc-800 border border-zinc-700 px-3 py-1.5 font-mono text-[10px] font-bold text-zinc-200">
+              <Lock className="h-3 w-3 text-[#CCFF00]" /> Mode Baca Flipbook (Read-Only)
+            </span>
           )}
 
           <div className="flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800/95 px-2.5 py-1 text-white">
@@ -303,8 +295,8 @@ export function FlipbookReaderPage() {
             onTogglePageList={() => setShowPageList((p) => !p)}
             showNotebook={showNotebook}
             onToggleNotebook={() => setShowNotebook((p) => !p)}
-            protectedMode={Boolean(isProtectedRbv)}
-            watermarkLabel={watermarkLabel}
+            protectedMode={true}
+            watermarkLabel={isProtectedRbv ? watermarkLabel : undefined}
             isLoggedIn={Boolean(user)}
           />
         )

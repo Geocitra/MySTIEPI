@@ -479,4 +479,61 @@ describe('PHASE-B - Perpustakaan Digital UT RBV Prodi Access Control & pubdoc-* 
     const guestUmumFile = await fetch(`${baseUrl}${pubdocUmumUrl}`);
     assert.equal(guestUmumFile.status, 200);
   });
+
+  it('WAVE2-B: menyimpan, mengambil, dan menegakkan ownership pada LibraryAnnotation', async () => {
+    const unauthList = await fetch(`${baseUrl}/api/v1/public-docs/library/${pubdocBmpAId}/annotations`);
+    assert.equal(unauthList.status, 401);
+
+    const createBookmark = await fetch(
+      `${baseUrl}/api/v1/public-docs/library/${pubdocBmpAId}/annotations`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${mhsAToken}`,
+        },
+        body: JSON.stringify({ page_number: 3, kind: 'BOOKMARK', note_text: 'Bookmark Hal 3' }),
+      }
+    );
+    assert.equal(createBookmark.status, 201);
+
+    const createNote = await fetch(
+      `${baseUrl}/api/v1/public-docs/library/${pubdocBmpAId}/annotations`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${mhsAToken}`,
+        },
+        body: JSON.stringify({ page_number: 5, kind: 'NOTE', note_text: 'Ringkasan modul 1' }),
+      }
+    );
+    assert.equal(createNote.status, 201);
+    const noteJson = (await createNote.json()) as { data: { id: string } };
+
+    const listOwn = await fetch(`${baseUrl}/api/v1/public-docs/library/${pubdocBmpAId}/annotations`, {
+      headers: { authorization: `Bearer ${mhsAToken}` },
+    });
+    assert.equal(listOwn.status, 200);
+    const listOwnJson = (await listOwn.json()) as { data: Array<{ id: string; kind: string }> };
+    assert.ok(listOwnJson.data.some((a) => a.id === noteJson.data.id && a.kind === 'NOTE'));
+
+    const deleteOther = await fetch(
+      `${baseUrl}/api/v1/public-docs/library/annotations/${noteJson.data.id}`,
+      {
+        method: 'DELETE',
+        headers: { authorization: `Bearer ${umumToken}` },
+      }
+    );
+    assert.equal(deleteOther.status, 403);
+
+    const deleteOwn = await fetch(
+      `${baseUrl}/api/v1/public-docs/library/annotations/${noteJson.data.id}`,
+      {
+        method: 'DELETE',
+        headers: { authorization: `Bearer ${mhsAToken}` },
+      }
+    );
+    assert.equal(deleteOwn.status, 200);
+  });
 });
