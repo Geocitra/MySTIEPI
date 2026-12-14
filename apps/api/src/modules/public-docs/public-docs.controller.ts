@@ -11,6 +11,7 @@ import {
 import { AppError } from '../../shared/errors/AppError.js';
 import { sendSuccess } from '../../shared/utils/response.js';
 import * as publicDocsService from './public-docs.service.js';
+import * as annotationsService from './public-docs.annotations.service.js';
 
 export async function listPublicDocumentsController(req: Request, res: Response): Promise<Response> {
   const kategori =
@@ -131,4 +132,45 @@ export async function deleteCmsPostController(req: Request, res: Response): Prom
     req.ip
   );
   return sendSuccess(res, { message: 'Post CMS dihapus', data });
+}
+
+export async function listLibraryAnnotationsController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  if (!req.user) throw new AppError(401, ERROR_CODES.UNAUTHORIZED, 'Autentikasi diperlukan');
+  const data = await annotationsService.listLibraryAnnotations(
+    req.user.id,
+    req.params.bookKey as string
+  );
+  return sendSuccess(res, { message: 'Daftar bookmark & catatan pustaka', data });
+}
+
+export async function createLibraryAnnotationController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  if (!req.user) throw new AppError(401, ERROR_CODES.UNAUTHORIZED, 'Autentikasi diperlukan');
+  const data = await annotationsService.createLibraryAnnotation(
+    req.user.id,
+    req.params.bookKey as string,
+    req.body
+  );
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: 'Bookmark/catatan pustaka tersimpan',
+    data,
+  });
+}
+
+export async function deleteLibraryAnnotationController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  if (!req.user) throw new AppError(401, ERROR_CODES.UNAUTHORIZED, 'Autentikasi diperlukan');
+  const data = await annotationsService.deleteLibraryAnnotation(
+    req.user.id,
+    req.params.id as string
+  );
+  return sendSuccess(res, { message: 'Bookmark/catatan pustaka dihapus', data });
 }

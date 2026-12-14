@@ -7,6 +7,7 @@ import {
   Minimize2,
   Moon,
   RotateCcw,
+  StickyNote,
   Sun,
   ZoomIn,
   ZoomOut,
@@ -16,9 +17,12 @@ import { Link, useParams } from 'react-router-dom';
 import { FlipbookCanvasViewer } from '../components/library/FlipbookCanvasViewer';
 import { resolveBookForFlipbook } from '../components/library/libraryResolver';
 import type { UnifiedLibraryBook } from '../components/library/libraryTypes';
+import { useOptionalAuth } from '../context/AuthContext';
 
 export function FlipbookReaderPage() {
   const { bookId } = useParams<{ bookId: string }>();
+  const auth = useOptionalAuth();
+  const user = auth?.user ?? null;
   const [book, setBook] = useState<UnifiedLibraryBook | null>(null);
   const [pdfData, setPdfData] = useState<ArrayBuffer | null>(null);
   const [locked, setLocked] = useState(false);
@@ -28,7 +32,26 @@ export function FlipbookReaderPage() {
   const [nightMode, setNightMode] = useState(false);
   const [zoomScale, setZoomScale] = useState(1);
   const [showPageList, setShowPageList] = useState(false);
+  const [showNotebook, setShowNotebook] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const isProtectedRbv = book?.accessLevel === 'MAHASISWA';
+  const watermarkLabel = user
+    ? user.mahasiswaProfile?.nim
+      ? `${user.mahasiswaProfile.nim} • ${user.nama_lengkap}`
+      : user.nama_lengkap
+    : 'RBV Terproteksi';
+
+  useEffect(() => {
+    if (!isProtectedRbv) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && ['p', 's'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isProtectedRbv]);
 
   useEffect(() => {
     if (!bookId) {
@@ -184,6 +207,20 @@ export function FlipbookReaderPage() {
 
           <button
             type="button"
+            onClick={() => setShowNotebook((prev) => !prev)}
+            aria-label="Catatan, bookmark & cari kata"
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] font-bold uppercase cursor-pointer ${
+              showNotebook
+                ? 'border-[#CCFF00] bg-[#CCFF00] text-[#0A0A0A]'
+                : 'border-zinc-700 bg-zinc-800 text-white hover:bg-zinc-700'
+            }`}
+          >
+            <StickyNote className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Catatan &amp; Cari</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setNightMode((prev) => !prev)}
             aria-label="Mode baca malam"
             className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-700 bg-zinc-800 text-white hover:bg-zinc-700 cursor-pointer"
@@ -253,8 +290,10 @@ export function FlipbookReaderPage() {
         </div>
       ) : (
         pdfData &&
-        book && (
+        book &&
+        bookId && (
           <FlipbookCanvasViewer
+            bookKey={bookId}
             pdfData={pdfData}
             title={book.title}
             nightMode={nightMode}
@@ -262,6 +301,11 @@ export function FlipbookReaderPage() {
             onZoomChange={setZoomScale}
             showPageList={showPageList}
             onTogglePageList={() => setShowPageList((p) => !p)}
+            showNotebook={showNotebook}
+            onToggleNotebook={() => setShowNotebook((p) => !p)}
+            protectedMode={Boolean(isProtectedRbv)}
+            watermarkLabel={watermarkLabel}
+            isLoggedIn={Boolean(user)}
           />
         )
       )}

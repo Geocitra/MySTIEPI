@@ -7,10 +7,13 @@ import {
   LibraryRouterNavBinder,
   type CategoryFilterKey,
 } from '../components/library/LibraryRouterNavBinder';
+import { LibraryShellHeader } from '../components/library/LibraryShellHeader';
 import { LibrarySubNavbar } from '../components/library/LibrarySubNavbar';
 import { PerpustakaanCatalogFilters } from '../components/library/PerpustakaanCatalogFilters';
 import { PerpustakaanHeroSection } from '../components/library/PerpustakaanHeroSection';
 import { PerpustakaanPagination } from '../components/library/PerpustakaanPagination';
+import { PerpustakaanResultsHeader } from '../components/library/PerpustakaanResultsHeader';
+import { PerpustakaanTableView } from '../components/library/PerpustakaanTableView';
 import {
   mapPublicDocToBook,
   mapStudentMaterialToBook,
@@ -57,6 +60,7 @@ export function PerpustakaanPage() {
   const [myBooksScope, setMyBooksScope] = useState<'KRS' | 'PRODI'>('KRS');
   const [sortBy, setSortBy] = useState<LibrarySortKey>('default');
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [page, setPage] = useState(1);
 
   const handleSyncFromUrl = useCallback((params: URLSearchParams) => {
@@ -267,7 +271,8 @@ export function PerpustakaanPage() {
   }, [allEntries]);
 
   return (
-    <div className="bg-[#F7F5F0] text-[#18181B]">
+    <div className="app-workspace-shell min-h-screen bg-[#F7F5F0] text-[#18181B]">
+      <LibraryShellHeader user={user} inRouter={inRouter} />
       {inRouter && (
         <LibraryRouterNavBinder
           onBind={bindNav}
@@ -369,18 +374,12 @@ export function PerpustakaanPage() {
             }}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500 sm:text-xs">
-              {filteredItems.length} bacaan ditemukan
-            </p>
-            <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 sm:text-xs">
-              {accessFilter === 'PUBLIC'
-                ? 'Menampilkan Perpustakaan Umum · Terbuka Tanpa Login'
-                : accessFilter === 'MAHASISWA'
-                  ? 'Menampilkan Materi Kuliah RBV · Khusus Mahasiswa'
-                  : 'Menampilkan Koleksi Umum & Materi Mahasiswa'}
-            </p>
-          </div>
+          <PerpustakaanResultsHeader
+            totalCount={filteredItems.length}
+            accessFilter={accessFilter}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+          />
 
           {visibleItems.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center">
@@ -406,6 +405,12 @@ export function PerpustakaanPage() {
                 Tampilkan semua koleksi
               </button>
             </div>
+          ) : viewMode === 'table' ? (
+            <PerpustakaanTableView
+              items={visibleItems}
+              onSelectBook={setSelectedBook}
+              onOpenFlipbook={handleOpenFlipbook}
+            />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {visibleItems.map((item, index) => (

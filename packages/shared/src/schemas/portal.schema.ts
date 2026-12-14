@@ -177,6 +177,22 @@ export const CreateCmsPostSchema = z.object({
 export const UpdatePublicDocumentSchema = CreatePublicDocumentSchema.partial();
 export const UpdateCmsPostSchema = CreateCmsPostSchema.partial();
 
+export const LIBRARY_ANNOTATION_KINDS = ['BOOKMARK', 'NOTE'] as const;
+export type LibraryAnnotationKind = (typeof LIBRARY_ANNOTATION_KINDS)[number];
+
+export const CreateLibraryAnnotationSchema = z
+  .object({
+    page_number: z.coerce.number().int().min(1).max(2000),
+    kind: z.enum(LIBRARY_ANNOTATION_KINDS).default('BOOKMARK'),
+    note_text: z.string().trim().max(2000).optional().default(''),
+  })
+  .refine((d) => d.kind === 'BOOKMARK' || d.note_text.length > 0, {
+    message: 'Catatan tidak boleh kosong untuk jenis NOTE',
+    path: ['note_text'],
+  });
+
+export type CreateLibraryAnnotationInput = z.infer<typeof CreateLibraryAnnotationSchema>;
+
 export type CreatePmbPeriodInput = z.infer<typeof CreatePmbPeriodSchema>;
 export type RegisterPmbApplicantInput = z.infer<typeof RegisterPmbApplicantSchema>;
 export type UpdatePmbDocumentsInput = z.infer<typeof UpdatePmbDocumentsSchema>;

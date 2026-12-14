@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import {
   CreateCmsPostSchema,
+  CreateLibraryAnnotationSchema,
   CreatePublicDocumentSchema,
   UpdateCmsPostSchema,
   UpdatePublicDocumentSchema,
@@ -15,10 +16,13 @@ import {
 import { validateRequest } from '../../shared/middlewares/validate.middleware.js';
 import {
   createCmsPostController,
+  createLibraryAnnotationController,
   createPublicDocumentController,
   deleteCmsPostController,
+  deleteLibraryAnnotationController,
   deletePublicDocumentController,
   listCmsPostsController,
+  listLibraryAnnotationsController,
   listPublicDocumentsController,
   listPublicLibraryMaterialsController,
   openLibraryMaterialController,
@@ -36,6 +40,9 @@ const LibraryIdParamSchema = z.object({
       'ID pustaka tidak valid'
     ),
 });
+const BookKeyParamSchema = z.object({
+  bookKey: z.string().trim().min(1).max(120),
+});
 
 // Public Download Center, Digital Library RBV Master & CMS Berita/Agenda
 router.get('/documents', listPublicDocumentsController);
@@ -52,6 +59,24 @@ router.get(
   requireAuth,
   validateRequest({ params: LibraryIdParamSchema }),
   streamLibraryMaterialFileController
+);
+router.get(
+  '/library/:bookKey/annotations',
+  requireAuth,
+  validateRequest({ params: BookKeyParamSchema }),
+  listLibraryAnnotationsController
+);
+router.post(
+  '/library/:bookKey/annotations',
+  requireAuth,
+  validateRequest({ params: BookKeyParamSchema, body: CreateLibraryAnnotationSchema }),
+  createLibraryAnnotationController
+);
+router.delete(
+  '/library/annotations/:id',
+  requireAuth,
+  validateRequest({ params: UuidParamSchema }),
+  deleteLibraryAnnotationController
 );
 
 // Admin endpoints

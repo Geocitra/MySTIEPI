@@ -364,3 +364,13 @@ export interface MyPmbApplicationItem {
   prodiPilihan1: { kodeProdi: string; namaProdi: string; jenjang: string };
   prodiPilihan2?: { kodeProdi: string; namaProdi: string; jenjang: string } | null;
 }
+
+export interface LibraryAnnotationItem {
+  id: string;
+  bookKey: string;
+  pageNumber: number;
+  kind: 'BOOKMARK' | 'NOTE';
+  noteText: string;
+  createdAt: string;
+  updatedAt: string;
+}

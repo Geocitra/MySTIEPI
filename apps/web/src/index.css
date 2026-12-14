@@ -55,7 +55,7 @@ html[data-theme="saturdays"] .bg-\[\#F3F1EC\] {
   color: #18181b !important;
 }
 
-html[data-theme="saturdays"] header:not(.flipbook-reader-bar):not(.app-workspace-shell *) {
+html[data-theme="saturdays"] header:not(.flipbook-reader-bar):not(.library-shell-bar):not(.app-workspace-shell *) {
   border-bottom-width: 1px !important;
   border-color: #e4e4e7 !important;
   background-color: rgba(255, 255, 255, 0.95) !important;

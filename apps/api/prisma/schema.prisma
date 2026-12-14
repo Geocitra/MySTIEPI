@@ -342,6 +342,7 @@ model User {
   createdCalendarEvents    AcademicCalendarEvent[]   @relation("CalendarEventCreator")
   materialAccesses         MaterialAccess[]
   gradedForumScores        ForumScore[]              @relation("ForumScoreGrader")
+  libraryAnnotations       LibraryAnnotation[]
 
   @@index([primaryRole, isActive])
   @@map("users")
@@ -1525,4 +1526,25 @@ model AcademicCalendarEvent {
   @@index([tahunAkademikId, tanggalMulai, tanggalSelesai])
   @@index([createdById])
   @@map("academic_calendar_events")
+}
+
+enum LibraryAnnotationKind {
+  BOOKMARK
+  NOTE
+}
+
+model LibraryAnnotation {
+  id         String                @id @default(uuid()) @db.Uuid
+  userId     String                @map("user_id") @db.Uuid
+  bookKey    String                @map("book_key") @db.VarChar(120)
+  pageNumber Int                   @map("page_number")
+  kind       LibraryAnnotationKind @default(BOOKMARK)
+  noteText   String                @default("") @map("note_text") @db.Text
+  createdAt  DateTime              @default(now()) @map("created_at")
+  updatedAt  DateTime              @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, bookKey, pageNumber])
+  @@map("library_annotations")
 }

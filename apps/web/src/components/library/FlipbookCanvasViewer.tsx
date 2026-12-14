@@ -4,10 +4,14 @@ import pdfWorkerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlipbookControlsBar } from './FlipbookControlsBar';
+import { FlipbookThumbnailsSidebar } from './FlipbookThumbnailsSidebar';
+import { LibraryNotebookDrawer } from './LibraryNotebookDrawer';
+import { RbvWatermarkOverlay } from './RbvWatermarkOverlay';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
 
 interface FlipbookCanvasViewerProps {
+  bookKey: string;
   pdfData: ArrayBuffer;
   title: string;
   nightMode: boolean;
@@ -15,9 +19,15 @@ interface FlipbookCanvasViewerProps {
   onZoomChange: (nextScale: number | ((prev: number) => number)) => void;
   showPageList: boolean;
   onTogglePageList: () => void;
+  showNotebook: boolean;
+  onToggleNotebook: () => void;
+  protectedMode: boolean;
+  watermarkLabel?: string;
+  isLoggedIn: boolean;
 }
 
 export function FlipbookCanvasViewer({
+  bookKey,
   pdfData,
   title,
   nightMode,
@@ -25,6 +35,11 @@ export function FlipbookCanvasViewer({
   onZoomChange,
   showPageList,
   onTogglePageList,
+  showNotebook,
+  onToggleNotebook,
+  protectedMode,
+  watermarkLabel,
+  isLoggedIn,
 }: FlipbookCanvasViewerProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const flipRef = useRef<PageFlip | null>(null);
@@ -304,44 +319,18 @@ export function FlipbookCanvasViewer({
   }
 
   return (
-    <div className="flex flex-1 min-h-0 overflow-hidden">
-      {/* Drawer Thumbnail Halaman */}
+    <div
+      onContextMenu={protectedMode ? (e) => e.preventDefault() : undefined}
+      className={`flex flex-1 min-h-0 overflow-hidden ${protectedMode ? 'print:hidden select-none' : ''}`}
+    >
       {showPageList && numPages > 0 && (
-        <aside
-          className={`h-full min-h-0 w-56 shrink-0 overflow-y-auto border-r p-3 space-y-2 ${
-            nightMode ? 'border-zinc-800 bg-zinc-900' : 'border-zinc-200 bg-white'
-          }`}
-          aria-label="Daftar halaman flipbook"
-        >
-          <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500 px-1">
-            Halaman ({numPages})
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {Array.from({ length: numPages }, (_, i) => i + 1).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => handleJumpPage(p)}
-                className={`group rounded-xl border p-1.5 text-center transition cursor-pointer ${
-                  currentPage === p
-                    ? 'border-[#DC171F] ring-2 ring-[#DC171F]/25'
-                    : nightMode
-                      ? 'border-zinc-700 hover:border-zinc-500'
-                      : 'border-zinc-200 hover:border-zinc-400'
-                }`}
-              >
-                <div className="aspect-[3/4] overflow-hidden rounded-lg bg-zinc-100 flex items-center justify-center">
-                  {thumbnails[p] ? (
-                    <img src={thumbnails[p]} alt={`Hal ${p}`} className="h-full w-full object-cover" />
-                  ) : (
-                    <span className="font-mono text-[10px] text-zinc-400">{p}</span>
-                  )}
-                </div>
-                <span className="mt-1 block font-mono text-[10px] font-bold">Hal. {p}</span>
-              </button>
-            ))}
-          </div>
-        </aside>
+        <FlipbookThumbnailsSidebar
+          numPages={numPages}
+          currentPage={currentPage}
+          nightMode={nightMode}
+          thumbnails={thumbnails}
+          onJumpPage={handleJumpPage}
+        />
       )}
 
       {/* Main 3D Flipbook Stage */}
@@ -404,6 +393,8 @@ export function FlipbookCanvasViewer({
           </div>
         </div>
 
+        {protectedMode && watermarkLabel && <RbvWatermarkOverlay label={watermarkLabel} />}
+
         <FlipbookControlsBar
           nightMode={nightMode}
           currentPage={currentPage}
@@ -416,6 +407,19 @@ export function FlipbookCanvasViewer({
           onTogglePageList={onTogglePageList}
         />
       </div>
+
+      {showNotebook && (
+        <LibraryNotebookDrawer
+          bookKey={bookKey}
+          currentPage={currentPage}
+          numPages={numPages}
+          nightMode={nightMode}
+          isLoggedIn={isLoggedIn}
+          pdfDoc={pdfDocRef.current}
+          onJumpPage={handleJumpPage}
+          onClose={onToggleNotebook}
+        />
+      )}
     </div>
   );
 }

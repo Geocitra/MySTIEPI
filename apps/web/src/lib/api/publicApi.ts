@@ -1,5 +1,6 @@
 import type {
   CmsPostType,
+  CreateLibraryAnnotationInput,
   CreateTicketInput,
   ProgramKind,
   RegisterPmbApplicantInput,
@@ -9,6 +10,7 @@ import { apiRequest, getAccessToken } from './core';
 import type {
   CertificateVerifyResult,
   CmsPostItem,
+  LibraryAnnotationItem,
   PmbPeriodItem,
   PmbTrackResult,
   ProdiItem,
@@ -108,6 +110,25 @@ export const publicApi = {
     apiRequest<{ id: string; judul: string; fileUrl: string; accessCount: number }>(
       `/public-docs/library/${encodeURIComponent(id)}/open`,
       { method: 'POST', auth: true }
+    ),
+  listLibraryAnnotations: (bookKey: string) =>
+    apiRequest<LibraryAnnotationItem[]>(
+      `/public-docs/library/${encodeURIComponent(bookKey)}/annotations`,
+      { auth: true }
+    ),
+  createLibraryAnnotation: (bookKey: string, payload: CreateLibraryAnnotationInput) =>
+    apiRequest<LibraryAnnotationItem>(
+      `/public-docs/library/${encodeURIComponent(bookKey)}/annotations`,
+      {
+        method: 'POST',
+        auth: true,
+        body: JSON.stringify(payload),
+      }
+    ),
+  deleteLibraryAnnotation: (annotationId: string) =>
+    apiRequest<{ deleted: boolean; id: string }>(
+      `/public-docs/library/annotations/${encodeURIComponent(annotationId)}`,
+      { method: 'DELETE', auth: true }
     ),
   createTicket: (payload: CreateTicketInput) =>
     apiRequest<{ id: string; ticketNumber: string; status: string }>('/tickets', {

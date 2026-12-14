@@ -42,7 +42,7 @@ export function LibrarySubNavbar({
   ];
 
   return (
-    <div className="sticky top-16 z-20 border-y border-zinc-200 bg-white/95 backdrop-blur">
+    <div className="sticky top-14 z-20 border-y border-zinc-200 bg-white/95 backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3 space-y-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Kotobee-style sub-navbar tabs */}

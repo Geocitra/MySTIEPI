@@ -110,7 +110,6 @@ export function renderPublicRoutes(
         <Route path="/pmb" element={<PmbPage />} />
         <Route path="/ppid" element={<PpidPage />} />
         <Route path="/unduh" element={<DownloadCenterPage />} />
-        <Route path="/perpustakaan" element={<PerpustakaanPage />} />
         <Route path="/berita" element={<BeritaAgendaPage />} />
         <Route path="/berita/:slug" element={<BeritaDetailPage />} />
         <Route path="/layanan" element={<Navigate to="/ppid" replace />} />
@@ -120,6 +119,7 @@ export function renderPublicRoutes(
         <Route path="/register" element={<RegisterPage />} />
       </Route>
       <Route path="/toko-mahasiswa" element={<StudentMarketPage />} />
+      <Route path="/perpustakaan" element={<PerpustakaanPage />} />
       <Route path="/perpustakaan/baca/:bookId" element={<FlipbookReaderPage />} />
     </>
   );

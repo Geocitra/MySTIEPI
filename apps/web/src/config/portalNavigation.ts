@@ -90,10 +90,22 @@ export const STUDENT_NAV_GROUPS: readonly StudentNavGroupConfig[] = [
     icon: BookMarked,
     children: [
       {
+        id: 'lib-rbv',
+        label: 'Ruang Baca Virtual (RBV)',
+        to: '/perpustakaan?tab=my_books',
+        keywords: 'rbv ruang baca virtual buku materi pokok krs prodi flipbook',
+      },
+      {
+        id: 'lib-umum',
+        label: 'Perpustakaan Digital Umum',
+        to: '/perpustakaan?access=PUBLIC',
+        keywords: 'perpustakaan digital ebook umum gratis',
+      },
+      {
         id: 'lib-unduh',
-        label: 'Pusat Unduh & RBV',
+        label: 'Pusat Unduh Dokumen',
         to: '/unduh',
-        keywords: 'modul panduan akreditasi kalender akademik',
+        keywords: 'modul panduan akreditasi kalender akademik unduh',
       },
     ],
   },
