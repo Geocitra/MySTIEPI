@@ -5,6 +5,8 @@ import { DosenBerandaView } from '../components/dashboard/DosenBerandaView';
 import { AuthProvider } from '../context/AuthContext';
 import { clearAuthTokens, setAuthTokens } from '../lib/api';
 import { ExamRunnerPage } from '../pages/student/ExamRunnerPage';
+import { StudentClassLayout } from '../pages/student/StudentClassLayout';
+import { StudentSesiSection } from '../pages/student/sections/StudentSesiSection';
 import { ProfilePage } from '../pages/ProfilePage';
 
 function jsonResponse(payload: unknown, status = 200): Response {
@@ -161,5 +163,120 @@ describe('PHASE-D Frontend Integration & UX Fixes', () => {
       expect(screen.getByRole('button', { name: /Simpan Profil/i })).toBeInTheDocument();
     });
     expect(screen.getAllByText(/Dr\. Budi Dosen/i).length).toBeGreaterThan(0);
+  });
+
+  it('WAVE2-A StudentSesiSection opens the requested ?section=1 tab directly', async () => {
+    setAuthTokens('jwt-mhs-sec', 'refresh-mhs-sec');
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('/auth/me')) {
+        return jsonResponse({
+          success: true,
+          message: 'OK',
+          data: {
+            id: 'mhs-sec-1',
+            email: 'mhs@stiepi.ac.id',
+            nama_lengkap: 'Aulia Putri',
+            primary_role: 'mahasiswa',
+            is_active: true,
+            mahasiswaProfile: { id: 'mp-1', nim: '202601001', angkatan: 2026, statusAkademik: 'aktif' },
+          },
+        });
+      }
+      if (url.includes('/academic/krs/me')) {
+        return jsonResponse({
+          success: true,
+          message: 'OK',
+          data: [
+            {
+              id: 'enr-1',
+              status: 'approved',
+              ikutTuton: true,
+              tutonActivatedAt: '2026-10-01T00:00:00.000Z',
+              kelas: {
+                id: 'kls-1',
+                namaKelas: 'A',
+                kuota: 40,
+                mataKuliah: { id: 'mk-1', kodeMk: 'MNJ101', namaMk: 'Pengantar Manajemen', sks: 3 },
+                tahunAkademik: { id: 'ta-1', kode: '20261', nama: 'Ganjil 2026' },
+                dosen: { id: 'd-1', nidn: '001', user: { namaLengkap: 'Dr. Budi' } },
+              },
+            },
+          ],
+        });
+      }
+      if (url.includes('/learning/kelas/kls-1/sesi')) {
+        return jsonResponse({
+          success: true,
+          message: 'OK',
+          data: [
+            {
+              id: 'sesi-0',
+              pertemuanKe: 0,
+              judul: 'Pendahuluan Kelas',
+              deskripsi: 'Orientasi',
+              deliveryMode: 'ONLINE_ASYNC',
+              unlockAt: null,
+              lockAt: null,
+              student_progress: {
+                tata_tertib_accepted: true,
+                presensi_status: null,
+                presensi_done: false,
+                accessed_material_ids: [],
+                replied_discussion_ids: [],
+                submitted_tugas_ids: [],
+                attempted_exam_ids: [],
+              },
+            },
+            {
+              id: 'sesi-1',
+              pertemuanKe: 1,
+              judul: 'Konsep Dasar Manajemen',
+              deskripsi: 'Materi Sesi 1',
+              deliveryMode: 'ONLINE_ASYNC',
+              unlockAt: null,
+              lockAt: null,
+              student_progress: {
+                tata_tertib_accepted: true,
+                presensi_status: 'hadir',
+                presensi_done: true,
+                accessed_material_ids: [],
+                replied_discussion_ids: [],
+                submitted_tugas_ids: [],
+                attempted_exam_ids: [],
+              },
+            },
+          ],
+        });
+      }
+      if (url.includes('/learning/kelas/kls-1/presensi/me')) {
+        return jsonResponse({
+          success: true,
+          message: 'OK',
+          data: { kelas_id: 'kls-1', total_sesi: 1, hadir_count: 1, izin_sakit_count: 0, attendance_percent: 100, records: [] },
+        });
+      }
+      if (url.includes('/learning/kelas/kls-1/tugas') || url.includes('/academic/announcements') || url.includes('/live-sessions')) {
+        return jsonResponse({ success: true, message: 'OK', data: [] });
+      }
+      return jsonResponse({ success: true, message: 'OK', data: {} });
+    });
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/elearning/kelas/kls-1/sesi?section=1']}>
+          <Routes>
+            <Route path="/elearning/kelas/:kelasId" element={<StudentClassLayout />}>
+              <Route path="sesi" element={<StudentSesiSection />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Konsep Dasar Manajemen')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('Pendahuluan Kelas')).not.toBeInTheDocument();
   });
 });

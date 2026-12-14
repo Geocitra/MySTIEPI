@@ -1,6 +1,6 @@
 import { CheckCircle2, Timer, TrendingUp, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PendahuluanSection } from '../../../components/student/sesi/PendahuluanSection';
 import { SessionContentCard } from '../../../components/student/sesi/SessionContentCard';
 import { SessionGateBanner } from '../../../components/student/sesi/SessionGateBanner';
@@ -27,9 +27,21 @@ export function StudentSesiSection() {
   const { kelasId, sesiList, presensi, refreshClassData, setPresensi, setError, setNotice } =
     useStudentClassContext();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sectionParam = searchParams.get('section');
+
+  const resolveInitialSesiId = (list: SesiKuliahItem[], sec: string | null): string | null => {
+    if (list.length === 0) return null;
+    if (sec === 'all') return null;
+    if (sec !== null) {
+      const matched = list.find((s) => String(s.pertemuanKe) === sec);
+      if (matched) return matched.id;
+    }
+    return list[0].id;
+  };
 
   const [activeSesiId, setActiveSesiId] = useState<string | null>(() =>
-    sesiList.length > 0 ? sesiList[0].id : null
+    resolveInitialSesiId(sesiList, sectionParam)
   );
   const [pinBySesi, setPinBySesi] = useState<Record<string, string>>({});
   const [acceptingTataTertib, setAcceptingTataTertib] = useState(false);
@@ -41,10 +53,31 @@ export function StudentSesiSection() {
   }, []);
 
   useEffect(() => {
-    if (sesiList.length > 0 && activeSesiId && !sesiList.some((s) => s.id === activeSesiId)) {
+    if (sesiList.length === 0) return;
+    if (sectionParam === 'all') {
+      if (activeSesiId !== null) setActiveSesiId(null);
+      return;
+    }
+    if (sectionParam !== null) {
+      const matched = sesiList.find((s) => String(s.pertemuanKe) === sectionParam);
+      if (matched && activeSesiId !== matched.id) {
+        setActiveSesiId(matched.id);
+        return;
+      }
+    }
+    if (activeSesiId && !sesiList.some((s) => s.id === activeSesiId)) {
+      setActiveSesiId(sesiList[0].id);
+    } else if (activeSesiId === null && sectionParam !== 'all') {
       setActiveSesiId(sesiList[0].id);
     }
-  }, [sesiList, activeSesiId]);
+  }, [sesiList, activeSesiId, sectionParam]);
+
+  const handleSelectSesi = (sesi: SesiKuliahItem | null) => {
+    setActiveSesiId(sesi ? sesi.id : null);
+    const next = new URLSearchParams(searchParams);
+    next.set('section', sesi ? String(sesi.pertemuanKe) : 'all');
+    setSearchParams(next, { replace: true });
+  };
 
   const presensiBySesi = new Map((presensi?.records ?? []).map((r) => [r.sesiId, r]));
   const recordedSesiSet = new Set(presensiBySesi.keys());
@@ -175,7 +208,7 @@ export function StudentSesiSection() {
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setActiveSesiId(s.id)}
+                  onClick={() => handleSelectSesi(s)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[11px] font-bold uppercase cursor-pointer transition-colors ${
                     selected
                       ? 'bg-[#DC171F] text-white'
@@ -191,7 +224,7 @@ export function StudentSesiSection() {
             })}
             <button
               type="button"
-              onClick={() => setActiveSesiId(null)}
+              onClick={() => handleSelectSesi(null)}
               className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold uppercase cursor-pointer transition-colors ${
                 activeSesiId === null
                   ? 'bg-[#18181B] text-white'
