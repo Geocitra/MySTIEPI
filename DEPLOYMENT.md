@@ -12,29 +12,25 @@ This deployment uses the existing shared Nginx/Certbot proxy on the VPS. The pro
 
 ## 1. Push the reviewed changes from Windows Command Prompt
 
-Open **Command Prompt** and run:
+Open **Command Prompt** and inspect all modified and untracked files first:
 
 ```cmd
 cd /d "D:\aplikasi\LITERA X UT"
 git status --short
 ```
 
-Stage only the files for this feature/deployment. Review the list before committing:
+Stage all reviewed repository changes (ensure `.env`, `.env.production`, or local scratch artifacts are never staged):
 
 ```cmd
-git add .dockerignore .env.example DEPLOYMENT.md deploy apps\api\.env.example
-git add apps\web\src\App.tsx apps\web\src\components\sections\Navbar.tsx
-git add apps\web\src\config\studentClassNav.ts apps\web\src\pages\LoginPage.tsx
-git add apps\web\src\pages\LiteraPage.tsx apps\web\src\pages\student\StudentClassLayout.tsx
-git add apps\web\src\pages\student\sections\StudentOnlineClassSection.tsx
-git add apps\web\src\tests\smoke.test.tsx
+git add -A
+git status --short
 git diff --cached --check
 git diff --cached --stat
-git commit -m "Add student demo login and prepare VPS deployment"
+git commit -m "chore(release): sync UT parity, Flipbook DRM, and VPS cutover readiness"
 git push origin main
 ```
 
-Do not stage `.env`/`.env.production` files or unrelated edits. Confirm the commit was pushed:
+Confirm the commit was pushed cleanly:
 
 ```cmd
 git status --short --branch
@@ -201,7 +197,7 @@ cd ~/e-daily-report
 docker compose run --rm certbot renew --dry-run
 ```
 
-## 7. Verify static image and API delivery
+## 7. Verify static assets, Flipbook worker MIME, and API delivery
 
 From the VPS:
 
@@ -210,31 +206,41 @@ curl -I https://stiepi.geocitra.com/
 curl -I https://stiepi.geocitra.com/images/real/stiepi-logo.jpg
 curl -I https://stiepi.geocitra.com/images/padang/pantai-padang-hero.jpg
 curl -s -o /dev/null -w "API auth route HTTP %{http_code}\n" https://stiepi.geocitra.com/api/v1/auth/me
+curl -s -o /dev/null -w "Library catalog HTTP %{http_code}\n" https://stiepi.geocitra.com/api/v1/public-docs/library
 ```
 
-The unauthenticated `/api/v1/auth/me` request should return HTTP 401; that confirms the request reached the API. Its database health route is `/health` internally and is checked in step 4. Static assets should return HTTP 200 with an image content type. Also open the site in a browser and inspect the Network panel for failed `/images/`, `/video/`, `/assets/`, `/api/v1/`, or `/socket.io/` requests.
+Verify the PDF.js ES module worker is served with `Content-Type: application/javascript` (configured in `deploy/nginx/web.conf` so Flipbook Reader loads cleanly under `X-Content-Type-Options: nosniff`):
 
-## 8. Subsequent deployments
+```bash
+WORKER_PATH=$(curl -s https://stiepi.geocitra.com/ | grep -oE '/assets/pdf\.worker[^"]+\.mjs' | head -n 1)
+if [ -n "$WORKER_PATH" ]; then curl -sI "https://stiepi.geocitra.com${WORKER_PATH}" | grep -i content-type; fi
+```
+
+The unauthenticated `/api/v1/auth/me` request should return HTTP 401; `/api/v1/public-docs/library` should return HTTP 200; and static assets should return HTTP 200 with their expected content types. Also open the site in a browser and inspect the Network panel for failed `/images/`, `/video/`, `/assets/`, `/api/v1/`, or `/socket.io/` requests.
+
+## 8. Subsequent deployments & pre-cutover backup
 
 From Windows Command Prompt:
 
 ```cmd
 cd /d "D:\aplikasi\LITERA X UT"
-git add <reviewed-files-only>
+git status --short
 git diff --cached --check
 git commit -m "Describe the deployment change"
 git push origin main
 ssh geocitra@202.10.45.157
 ```
 
-On the VPS:
+On the VPS (adjust directory if cloned to `~/mystiepi/MySTIEPI`), take a database and upload-volume backup before pulling and applying migrations:
 
 ```bash
-cd ~/mystiepi
+cd ~/mystiepi/MySTIEPI
+mkdir -p ~/backups/mystiepi
+docker compose --env-file .env.production -f deploy/docker-compose.prod.yml exec -T db pg_dump -U mystiepi mystiepi_prod > ~/backups/mystiepi/db_$(date +%F_%H%M).sql
 git pull --ff-only origin main
-docker compose --parallel 1 --env-file .env.production -f deploy/docker-compose.prod.yml build
-docker compose --env-file .env.production -f deploy/docker-compose.prod.yml up -d
+docker compose --env-file .env.production -f deploy/docker-compose.prod.yml up -d --build
 docker compose --env-file .env.production -f deploy/docker-compose.prod.yml ps
+docker compose --env-file .env.production -f deploy/docker-compose.prod.yml logs --tail=50 migrate api
 ```
 
-Review migration output and health before considering a release complete. Back up PostgreSQL and the `api_storage` volume before schema changes or data maintenance.
+Confirm `migrate` logs show all migrations applied (including `20261214133800_add_library_annotations`) and `api`, `worker`, and `web` are healthy before considering a release complete. Back up PostgreSQL and the `api_storage` volume before schema changes or data maintenance.
