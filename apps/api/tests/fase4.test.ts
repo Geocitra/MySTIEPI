@@ -138,10 +138,13 @@ describe('Fase 4 - Gradebook, LKAM & Route Security', () => {
     const gpa = computeGpaSummary([
       { sks: 3, bobotMutu: 4.0, isLulus: true },
       { sks: 3, bobotMutu: 3.0, isLulus: true },
+      { sks: 2, bobotMutu: 1.0, isLulus: false },
     ]);
-    assert.equal(gpa.ipk, 3.5);
-    assert.equal(gpa.total_sks_diambil, 6);
+    assert.equal(gpa.ipk, 2.88);
+    assert.equal(gpa.total_sks_diambil, 8);
     assert.equal(gpa.total_sks_lulus, 6);
+    assert.equal(gpa.total_mutu, 23);
+    assert.equal(gpa.total_mk_diambil, 3);
   });
 
   it('protects private exam/grading routes while validating public cert verify format', async () => {
@@ -162,6 +165,9 @@ describe('Fase 4 - Gradebook, LKAM & Route Security', () => {
 
       const lkamRes = await fetch(`${base}/api/v1/grading/lkam/me`);
       assert.equal(lkamRes.status, 401);
+
+      const readinessRes = await fetch(`${base}/api/v1/grading/graduation-readiness/me`);
+      assert.equal(readinessRes.status, 401);
 
       const badTokenVerify = await fetch(`${base}/api/v1/certifications/verify/not-a-uuid`);
       assert.equal(badTokenVerify.status, 400);

@@ -30,6 +30,11 @@ export const RefreshTokenSchema = z.object({
   refresh_token: z.string().min(1, 'Refresh token wajib diisi').optional(),
 });
 
+export const ChangePasswordSchema = z.object({
+  current_password: z.string().min(6, 'Password saat ini minimal 6 karakter').max(128),
+  new_password: z.string().min(8, 'Password baru minimal 8 karakter').max(128),
+});
+
 export const AuthUserDtoSchema = z.object({
   id: z.string().uuid(),
   email: z.string().email(),
@@ -42,4 +47,5 @@ export const AuthUserDtoSchema = z.object({
 
 export type LoginInput = z.infer<typeof LoginSchema>;
 export type RegisterPublicInput = z.infer<typeof RegisterPublicSchema>;
+export type ChangePasswordInput = z.infer<typeof ChangePasswordSchema>;
 export type AuthUserDto = z.infer<typeof AuthUserDtoSchema>;

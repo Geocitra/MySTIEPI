@@ -1,0 +1,78 @@
+name: MySTIEPI CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: mystiepi
+          POSTGRES_PASSWORD: mystiepi_dev
+          POSTGRES_DB: mystiepi_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://mystiepi:mystiepi_dev@localhost:5432/mystiepi_db?schema=public
+      JWT_ACCESS_SECRET: ci-test-access-secret-minimum-32-chars-long
+      JWT_REFRESH_SECRET: ci-test-refresh-secret-minimum-32-chars-long
+      NODE_ENV: test
+      PORT: 5000
+      CORS_ORIGIN: http://localhost:5173
+      PUBLIC_WEB_URL: http://localhost:5173
+      STORAGE_PROVIDER: local
+      VITE_API_URL: http://localhost:5000/api/v1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared package & generate Prisma client
+        run: |
+          npm run build:shared
+          npm run db:generate
+          npm run db:validate
+
+      - name: Run migrations & seed database
+        run: |
+          npm --workspace=@mystiepi/api exec prisma migrate deploy
+          npm --workspace=@mystiepi/api exec prisma migrate status
+          npm --workspace=@mystiepi/api run db:seed
+
+      - name: Typecheck & build backend
+        run: |
+          npm run typecheck
+          npm --workspace=@mystiepi/api run build
+
+      - name: Run API integration & unit tests
+        run: npm run test:api
+
+      - name: Run Web Vitest suite
+        run: npm run test:web
+
+      - name: Build Web production bundle
+        run: npm --workspace=@mystiepi/web run build
+
+      - name: Install Playwright Chromium & run E2E suite
+        run: |
+          npx playwright install chromium --with-deps
+          npm run test:e2e

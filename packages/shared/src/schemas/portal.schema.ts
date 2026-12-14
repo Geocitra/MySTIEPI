@@ -4,7 +4,6 @@ export const PMB_JALURS = ['reguler', 'karyawan', 'beasiswa', 'pindahan'] as con
 export type PmbJalur = (typeof PMB_JALURS)[number];
 
 export const PMB_STATUSES = [
-  'draft',
   'pending_payment',
   'verified',
   'revision_needed',
@@ -37,6 +36,7 @@ export const PUBLIC_DOC_CATEGORIES = [
   'LAPORAN_AMI',
   'LAPORAN_KEUANGAN',
   'KALENDER_AKADEMIK',
+  'EBOOK_UMUM',
 ] as const;
 export type PublicDocCategory = (typeof PUBLIC_DOC_CATEGORIES)[number];
 
@@ -83,6 +83,11 @@ export const UpdatePmbDocumentsSchema = z.object({
   ijazah_url: z.string().trim().max(500).optional(),
   pas_foto_url: z.string().trim().max(500).optional(),
   transkrip_rpl_url: z.string().trim().max(500).optional(),
+});
+
+export const ClaimPmbApplicantSchema = z.object({
+  no_pendaftaran: z.string().trim().min(4).max(40),
+  nik: z.string().trim().regex(/^\d{16}$/, 'NIK harus tepat 16 digit angka'),
 });
 
 export const ReviewPmbApplicantSchema = z.object({
@@ -148,6 +153,13 @@ export const CreatePublicDocumentSchema = z.object({
   judul: z.string().trim().min(3).max(160),
   deskripsi: z.string().trim().max(1000).optional(),
   file_url: z.string().trim().min(1).max(500),
+  kode_bahan_ajar: z.string().trim().min(2).max(30).toUpperCase().optional(),
+  edisi: z.string().trim().max(20).optional(),
+  jumlah_modul: z.coerce.number().int().min(1).max(30).optional(),
+  isbn: z.string().trim().max(30).optional(),
+  tinjauan_url: z.string().trim().max(500).optional(),
+  daftar_isi_url: z.string().trim().max(500).optional(),
+  mata_kuliah_ids: z.array(z.string().uuid()).max(20).optional(),
   is_published: z.boolean().default(true),
 });
 
@@ -162,9 +174,13 @@ export const CreateCmsPostSchema = z.object({
   is_published: z.boolean().default(true),
 });
 
+export const UpdatePublicDocumentSchema = CreatePublicDocumentSchema.partial();
+export const UpdateCmsPostSchema = CreateCmsPostSchema.partial();
+
 export type CreatePmbPeriodInput = z.infer<typeof CreatePmbPeriodSchema>;
 export type RegisterPmbApplicantInput = z.infer<typeof RegisterPmbApplicantSchema>;
 export type UpdatePmbDocumentsInput = z.infer<typeof UpdatePmbDocumentsSchema>;
+export type ClaimPmbApplicantInput = z.infer<typeof ClaimPmbApplicantSchema>;
 export type ReviewPmbApplicantInput = z.infer<typeof ReviewPmbApplicantSchema>;
 export type ConvertPmbToMahasiswaInput = z.infer<typeof ConvertPmbToMahasiswaSchema>;
 export type CreateTicketInput = z.infer<typeof CreateTicketSchema>;
@@ -172,4 +188,6 @@ export type RespondTicketInput = z.infer<typeof RespondTicketSchema>;
 export type CreateDataChangeRequestInput = z.infer<typeof CreateDataChangeRequestSchema>;
 export type ReviewDataChangeRequestInput = z.infer<typeof ReviewDataChangeRequestSchema>;
 export type CreatePublicDocumentInput = z.infer<typeof CreatePublicDocumentSchema>;
+export type UpdatePublicDocumentInput = z.infer<typeof UpdatePublicDocumentSchema>;
 export type CreateCmsPostInput = z.infer<typeof CreateCmsPostSchema>;
+export type UpdateCmsPostInput = z.infer<typeof UpdateCmsPostSchema>;

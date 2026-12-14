@@ -1,7 +1,8 @@
 import { SaveExamAnswerSchema } from '@mystiepi/shared';
 import { ArrowLeft, CheckCircle2, Clock, Send } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useOptionalAuth } from '../../context/AuthContext';
 import { studentApi, type ExamAttemptStartResult } from '../../lib/studentApi';
 import { validateWithSchema } from '../../lib/validation';
 
@@ -21,6 +22,7 @@ const startAttemptRequests = new Map<
 
 export function ExamRunnerPage() {
   const { examId } = useParams<{ examId: string }>();
+  const auth = useOptionalAuth();
   const [session, setSession] = useState<ExamAttemptStartResult | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [msLeft, setMsLeft] = useState<number>(0);
@@ -31,6 +33,8 @@ export function ExamRunnerPage() {
     skorAkhir: string | null;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const pendingTabSwitchesRef = useRef(0);
+  const autoSubmittedRef = useRef(false);
 
   useEffect(() => {
     if (!examId) return;
@@ -72,37 +76,8 @@ export function ExamRunnerPage() {
     };
   }, [examId]);
 
-  useEffect(() => {
-    if (!session || submittedResult) return;
-    const expiresMs = new Date(session.attempt.expiresAt).getTime();
-    const timer = window.setInterval(() => {
-      setMsLeft(Math.max(0, expiresMs - Date.now()));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [session, submittedResult]);
-
-  const handleAnswerChange = async (questionId: string, value: string) => {
-    if (!session) return;
-    const next = { ...answers, [questionId]: value };
-    setAnswers(next);
-    localStorage.setItem(`mystiepi_exam_${session.attempt.id}`, JSON.stringify(next));
-
-    const parsed = validateWithSchema(SaveExamAnswerSchema, {
-      soal_id: questionId,
-      jawaban: value,
-      tab_switch_increment: 0,
-    });
-    if ('message' in parsed) return;
-
-    try {
-      await studentApi.saveExamAnswer(session.attempt.id, parsed.data);
-    } catch {
-      // Tetap tersimpan di localStorage sebagai cadangan
-    }
-  };
-
-  const handleSubmitExam = async () => {
-    if (!session) return;
+  const handleSubmitExam = useCallback(async () => {
+    if (!session || submitting) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -114,16 +89,68 @@ export function ExamRunnerPage() {
     } finally {
       setSubmitting(false);
     }
+  }, [session, submitting]);
+
+  useEffect(() => {
+    if (!session || submittedResult) return;
+    const expiresMs = new Date(session.attempt.expiresAt).getTime();
+    const timer = window.setInterval(() => {
+      const nextMs = Math.max(0, expiresMs - Date.now());
+      setMsLeft(nextMs);
+      if (nextMs <= 0 && !autoSubmittedRef.current) {
+        autoSubmittedRef.current = true;
+        void handleSubmitExam();
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [session, submittedResult, handleSubmitExam]);
+
+  useEffect(() => {
+    if (!session || submittedResult) return;
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        pendingTabSwitchesRef.current += 1;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, [session, submittedResult]);
+
+  const handleAnswerChange = async (questionId: string, value: string) => {
+    if (!session) return;
+    const next = { ...answers, [questionId]: value };
+    setAnswers(next);
+    localStorage.setItem(`mystiepi_exam_${session.attempt.id}`, JSON.stringify(next));
+
+    const tabDelta = pendingTabSwitchesRef.current;
+    const parsed = validateWithSchema(SaveExamAnswerSchema, {
+      soal_id: questionId,
+      jawaban: value,
+      tab_switch_increment: tabDelta,
+    });
+    if ('message' in parsed) return;
+
+    try {
+      await studentApi.saveExamAnswer(session.attempt.id, parsed.data);
+      pendingTabSwitchesRef.current = Math.max(0, pendingTabSwitchesRef.current - tabDelta);
+    } catch {
+      // Tetap tersimpan di localStorage sebagai cadangan
+    }
   };
+
+  const backTarget =
+    auth?.user?.primary_role === 'mahasiswa' ? '/elearning' : '/dashboard/academy';
+  const backLabel =
+    auth?.user?.primary_role === 'mahasiswa' ? 'Kembali ke E-Learning' : 'Kembali ke Dashboard';
 
   return (
     <section className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
-          to="/dashboard/krs"
+          to={backTarget}
           className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase text-zinc-500 hover:text-[#18181B]"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Kelas
+          <ArrowLeft className="w-3.5 h-3.5" /> {backLabel}
         </Link>
 
         {session && !submittedResult && (

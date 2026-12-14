@@ -13,7 +13,12 @@
     "dev:worker": "npm --workspace=@mystiepi/worker run dev",
     "db:generate": "npm --workspace=@mystiepi/api run db:generate",
     "db:migrate": "npm --workspace=@mystiepi/api run db:migrate",
+    "db:validate": "npm --workspace=@mystiepi/api run db:validate",
     "test:api": "npm --workspace=@mystiepi/api run test",
-    "test:web": "npm --workspace=@mystiepi/web run test"
+    "test:web": "npm --workspace=@mystiepi/web run test",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }

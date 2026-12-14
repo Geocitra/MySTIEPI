@@ -4,7 +4,7 @@ import {
   type ExamType,
   type SoalType,
 } from '@mystiepi/shared';
-import { Award, FileQuestion, PlusCircle, Timer, Trash2, Users } from 'lucide-react';
+import { FileQuestion, PlusCircle, Timer } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   adminApi,
@@ -15,6 +15,7 @@ import {
 import type { SkemaEnrollmentItem } from '../../lib/lecturerApi';
 import type { ExamItem } from '../../lib/studentApi';
 import { validateWithSchema } from '../../lib/validation';
+import { AdminAcademyExamResultsSection } from './AdminAcademyExamResultsSection';
 
 interface AdminAcademyExamTabProps {
   skemas: AdminSkemaItem[];
@@ -89,13 +90,20 @@ export function AdminAcademyExamTab({ skemas, onError, onNotice }: AdminAcademyE
     onError(null);
     onNotice(null);
     try {
-      await adminApi.deleteBankSoal(soalId);
-      onNotice('Soal berhasil dihapus dari Bank Soal.');
+      const res = await adminApi.deleteBankSoal(soalId);
+      onNotice(
+        res.data.archived
+          ? 'Soal sudah terpakai di riwayat ujian sehingga diarsipkan (soft-archive) dari bank soal aktif.'
+          : 'Soal berhasil dihapus dari Bank Soal.'
+      );
       await loadSkemaDetails();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal menghapus soal');
     }
   };
+
+  const [essayScores, setEssayScores] = useState<Record<string, string>>({});
+  const [essayNotes, setEssayNotes] = useState<Record<string, string>>({});
 
   const handleIssueCert = async (attemptId: string) => {
     onError(null);
@@ -103,8 +111,29 @@ export function AdminAcademyExamTab({ skemas, onError, onNotice }: AdminAcademyE
     try {
       await adminApi.issueCertificate(attemptId);
       onNotice('Sertifikat berhasil diterbitkan untuk peserta ini.');
+      if (selectedExamId) {
+        await handleLoadAttempts(selectedExamId);
+      }
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal menerbitkan sertifikat');
+    }
+  };
+
+  const handleReviewEssay = async (attemptId: string, isCompetent?: boolean) => {
+    onError(null);
+    onNotice(null);
+    try {
+      await adminApi.reviewExamAttempt(attemptId, {
+        manual_score_points: Number(essayScores[attemptId] ?? 0),
+        ...(essayNotes[attemptId]?.trim() ? { catatan_asesor: essayNotes[attemptId].trim() } : {}),
+        ...(isCompetent !== undefined ? { is_competent: isCompetent } : {}),
+      });
+      onNotice('Nilai esai / asesmen peserta berhasil disimpan.');
+      if (selectedExamId) {
+        await handleLoadAttempts(selectedExamId);
+      }
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Gagal menyimpan penilaian esai');
     }
   };
 
@@ -387,159 +416,29 @@ export function AdminAcademyExamTab({ skemas, onError, onNotice }: AdminAcademyE
           >
             Publikasikan Ujian Skema
           </button>
-          {exams.length > 0 && (
-            <div className="pt-2 border-t border-zinc-200 space-y-1.5">
-              {exams.map((ex) => (
-                <div
-                  key={ex.id}
-                  className="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#F7F5F0]"
-                >
-                  <span className="font-mono text-[11px] text-zinc-700">
-                    [{ex.jenis.toUpperCase()}] {ex.judul} ({ex.durasiMenit} mnt)
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleLoadAttempts(ex.id)}
-                    className="px-2.5 py-1 rounded-full bg-white border border-zinc-300 font-mono text-[10px] font-bold uppercase cursor-pointer hover:border-[#DC171F]"
-                  >
-                    Lihat Attempt
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
         </form>
       </div>
 
-      {/* Daftar Bank Soal Skema */}
-      <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 text-xs">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <FileQuestion className="w-4 h-4 text-[#DC171F]" />
-            <h2 className="font-display font-bold text-base uppercase">
-              Bank Soal Terdaftar ({bankSoals.length} soal)
-            </h2>
-          </div>
-          {bankSoals.length < jumlahSoal && (
-            <span className="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
-              Minimal {jumlahSoal} soal dibutuhkan untuk ujian baru
-            </span>
-          )}
-        </div>
-        {bankSoals.length === 0 ? (
-          <p className="text-zinc-500">Belum ada soal pada skema ini.</p>
-        ) : (
-          <div className="space-y-2">
-            {bankSoals.map((soal, idx) => (
-              <div
-                key={soal.id}
-                className="p-3 rounded-xl bg-[#F7F5F0] flex items-start justify-between gap-3"
-              >
-                <div className="space-y-0.5">
-                  <div className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
-                    #{idx + 1} • {soal.tipe} • Bobot {soal.bobotPoin}
-                  </div>
-                  <div className="text-zinc-800 font-medium">{soal.pertanyaan}</div>
-                  <div className="font-mono text-[10px] text-zinc-500">
-                    Kunci/Pedoman: {soal.kunciJawaban}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void handleDeleteSoal(soal.id)}
-                  className="p-1.5 rounded-full bg-white border border-zinc-300 text-red-600 hover:border-red-600 cursor-pointer shrink-0"
-                  title="Hapus soal"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Attempt Peserta Ujian */}
-      {selectedExamId && (
-        <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 text-xs">
-          <div className="flex items-center gap-2">
-            <Award className="w-4 h-4 text-[#DC171F]" />
-            <h2 className="font-display font-bold text-base uppercase">
-              Attempt Peserta Ujian ({examAttempts.length})
-            </h2>
-          </div>
-          {examAttempts.length === 0 ? (
-            <p className="text-zinc-500">Belum ada peserta yang mengerjakan ujian ini.</p>
-          ) : (
-            <div className="space-y-2">
-              {examAttempts.map((att) => (
-                <div
-                  key={att.id}
-                  className="p-3 rounded-xl bg-[#F7F5F0] flex flex-wrap items-center justify-between gap-2"
-                >
-                  <div>
-                    <strong>{att.user.namaLengkap}</strong>{' '}
-                    <span className="font-mono text-[10px] text-zinc-500">
-                      (Attempt #{att.attemptNo} • {att.status})
-                    </span>
-                    <div className="font-mono text-[10px] text-zinc-600">
-                      Skor: {att.skorAkhir ?? '-'} •{' '}
-                      {att.isPassed === true
-                        ? 'LULUS / KOMPETEN'
-                        : att.isPassed === false
-                          ? 'BELUM KOMPETEN'
-                          : 'MENUNGGU REVIEW'}
-                    </div>
-                  </div>
-                  {att.isPassed === true && (
-                    <button
-                      type="button"
-                      onClick={() => void handleIssueCert(att.id)}
-                      className="px-3 py-1.5 rounded-full bg-emerald-700 text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
-                    >
-                      Terbitkan Sertifikat
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Monitoring Peserta Skema */}
-      <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 text-xs">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-[#18181B]" />
-            <h2 className="font-display font-bold text-base uppercase">
-              Monitoring Peserta Terdaftar ({enrollments.length})
-            </h2>
-          </div>
-        </div>
-        {enrollments.length === 0 ? (
-          <p className="text-zinc-500">Belum ada peserta terdaftar pada skema ini.</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {enrollments.map((enr) => (
-              <div
-                key={enr.id}
-                className="p-3 rounded-xl bg-[#F7F5F0] flex items-center justify-between gap-2"
-              >
-                <div>
-                  <strong>{enr.user.namaLengkap}</strong>
-                  <div className="font-mono text-[10px] text-zinc-500">
-                    {enr.user.mahasiswaProfile?.nim ?? enr.user.email}
-                  </div>
-                </div>
-                <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white border border-zinc-300">
-                  {enr.status}
-                  {enr.trainingAttendance ? ` • ${enr.trainingAttendance.status}` : ''}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <AdminAcademyExamResultsSection
+        exams={exams}
+        bankSoals={bankSoals}
+        jumlahSoal={jumlahSoal}
+        selectedExamId={selectedExamId}
+        examAttempts={examAttempts}
+        enrollments={enrollments}
+        essayScores={essayScores}
+        essayNotes={essayNotes}
+        onLoadAttempts={(examId) => void handleLoadAttempts(examId)}
+        onDeleteSoal={(id) => void handleDeleteSoal(id)}
+        onEssayScoreChange={(attemptId, value) =>
+          setEssayScores((p) => ({ ...p, [attemptId]: value }))
+        }
+        onEssayNoteChange={(attemptId, value) =>
+          setEssayNotes((p) => ({ ...p, [attemptId]: value }))
+        }
+        onReviewEssay={(attemptId, passed) => void handleReviewEssay(attemptId, passed)}
+        onIssueCert={(attemptId) => void handleIssueCert(attemptId)}
+      />
     </div>
   );
 }

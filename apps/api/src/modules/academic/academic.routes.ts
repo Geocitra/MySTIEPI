@@ -8,9 +8,14 @@ import {
   CreateTahunAkademikSchema,
   EnrollKrsSchema,
   SiadakImportKrsSchema,
+  UpdateAcademicPolicySchema,
   UpdateEnrollmentStatusSchema,
   UpdateKelasKuliahSchema,
+  UpdateKrsPreferencesSchema,
+  UpdateMataKuliahSchema,
   UpdateProdiSchema,
+  UpdateTahunAkademikSchema,
+  UpdateTutonConsentSchema,
   UuidParamSchema,
 } from '@mystiepi/shared';
 import { requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
@@ -18,6 +23,7 @@ import { validateRequest } from '../../shared/middlewares/validate.middleware.js
 import {
   activateTahunAkademikController,
   activateTutonController,
+  acceptTataTertibController,
   createAnnouncementController,
   createCalendarEventController,
   createKelasKuliahController,
@@ -25,23 +31,36 @@ import {
   createProdiController,
   createTahunAkademikController,
   deleteCalendarEventController,
+  deleteMataKuliahController,
+  deleteTahunAkademikController,
   enrollKrsController,
+  generateKrsRegistrationBillingController,
+  getAcademicPolicyController,
   getAdminOverviewController,
+  getDosenOverviewController,
+  getKrsWorkspaceMetaController,
   getMyKrsController,
   getStudentOverviewController,
   getStudentScheduleController,
+  getTutonConsentListController,
+  downloadStudentKtpuPdfController,
   listAnnouncementsController,
   listCalendarEventsController,
   listDosenAdviseesController,
   listEnrollmentsByKelasController,
   listKelasKuliahsController,
+  updateAcademicPolicyController,
+  updateMataKuliahController,
+  updateTahunAkademikController,
   listMataKuliahsController,
   listProdisController,
   listTahunAkademiksController,
   siadakImportKrsController,
   updateEnrollmentStatusController,
   updateKelasKuliahController,
+  updateKrsPreferencesController,
   updateProdiController,
+  updateTutonConsentController,
 } from './academic.controller.js';
 
 const router = Router();
@@ -77,18 +96,63 @@ router.patch(
   validateRequest({ params: UuidParamSchema }),
   activateTahunAkademikController
 );
+router.patch(
+  '/tahun-akademik/:id',
+  requireRole(['admin_akademik']),
+  validateRequest({ params: UuidParamSchema, body: UpdateTahunAkademikSchema }),
+  updateTahunAkademikController
+);
+router.delete(
+  '/tahun-akademik/:id',
+  requireRole(['admin_akademik']),
+  validateRequest({ params: UuidParamSchema }),
+  deleteTahunAkademikController
+);
+
+// Academic Policy
+router.get(
+  '/policy',
+  requireRole(['admin_akademik', 'dosen', 'mahasiswa']),
+  getAcademicPolicyController
+);
+router.patch(
+  '/policy',
+  requireRole(['admin_akademik']),
+  validateRequest({ body: UpdateAcademicPolicySchema }),
+  updateAcademicPolicyController
+);
 
 // Mata Kuliah
-router.get('/mata-kuliah', listMataKuliahsController);
+router.get(
+  '/mata-kuliah',
+  requireRole(['admin_akademik', 'dosen', 'mahasiswa']),
+  listMataKuliahsController
+);
 router.post(
   '/mata-kuliah',
   requireRole(['admin_akademik']),
   validateRequest({ body: CreateMataKuliahSchema }),
   createMataKuliahController
 );
+router.patch(
+  '/mata-kuliah/:id',
+  requireRole(['admin_akademik']),
+  validateRequest({ params: UuidParamSchema, body: UpdateMataKuliahSchema }),
+  updateMataKuliahController
+);
+router.delete(
+  '/mata-kuliah/:id',
+  requireRole(['admin_akademik']),
+  validateRequest({ params: UuidParamSchema }),
+  deleteMataKuliahController
+);
 
 // Kelas Kuliah
-router.get('/kelas', listKelasKuliahsController);
+router.get(
+  '/kelas',
+  requireRole(['admin_akademik', 'dosen', 'mahasiswa']),
+  listKelasKuliahsController
+);
 router.post(
   '/kelas',
   requireRole(['admin_akademik']),
@@ -114,14 +178,51 @@ router.get(
   listDosenAdviseesController
 );
 router.get(
+  '/dosen/overview',
+  requireRole(['dosen']),
+  getDosenOverviewController
+);
+router.get(
   '/student/overview',
   requireRole(['mahasiswa']),
   getStudentOverviewController
 );
 router.get(
+  '/student/ktpu/pdf',
+  requireRole(['mahasiswa']),
+  downloadStudentKtpuPdfController
+);
+router.get(
   '/krs/me',
   requireRole(['mahasiswa']),
   getMyKrsController
+);
+router.get(
+  '/krs/workspace',
+  requireRole(['mahasiswa']),
+  getKrsWorkspaceMetaController
+);
+router.patch(
+  '/krs/preferences',
+  requireRole(['mahasiswa']),
+  validateRequest({ body: UpdateKrsPreferencesSchema }),
+  updateKrsPreferencesController
+);
+router.post(
+  '/krs/billing',
+  requireRole(['mahasiswa']),
+  generateKrsRegistrationBillingController
+);
+router.get(
+  '/krs/tuton-consent',
+  requireRole(['mahasiswa']),
+  getTutonConsentListController
+);
+router.put(
+  '/krs/tuton-consent',
+  requireRole(['mahasiswa']),
+  validateRequest({ body: UpdateTutonConsentSchema }),
+  updateTutonConsentController
 );
 router.get(
   '/kelas/:id/enrollments',
@@ -137,7 +238,7 @@ router.post(
 );
 router.patch(
   '/krs/:id/status',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole(['admin_akademik', 'dosen', 'mahasiswa']),
   validateRequest({ params: UuidParamSchema, body: UpdateEnrollmentStatusSchema }),
   updateEnrollmentStatusController
 );
@@ -146,6 +247,12 @@ router.patch(
   requireRole(['mahasiswa']),
   validateRequest({ params: UuidParamSchema }),
   activateTutonController
+);
+router.post(
+  '/krs/:id/accept-tata-tertib',
+  requireRole(['mahasiswa']),
+  validateRequest({ params: UuidParamSchema }),
+  acceptTataTertibController
 );
 router.post(
   '/krs/siadak-import',

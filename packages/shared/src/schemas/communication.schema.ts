@@ -10,6 +10,24 @@ export const CreateDiscussionSchema = z.object({
   nama: z.string().trim().min(3).max(120),
   tipe: z.enum(DISCUSSION_TYPES).default('grup_kelas'),
   sesi_id: z.string().uuid().optional(),
+  lock_at: z.coerce.date().optional(),
+  is_graded: z.boolean().default(false),
+});
+
+export const UpdateDiscussionSchema = z.object({
+  nama: z.string().trim().min(3).max(120).optional(),
+  lock_at: z.coerce.date().nullable().optional(),
+  is_graded: z.boolean().optional(),
+});
+
+export const ScoreForumParticipantSchema = z.object({
+  enrollment_id: z.string().uuid(),
+  nilai: z.coerce.number().min(0).max(100),
+  feedback_dosen: z.string().trim().max(1000).optional(),
+});
+
+export const BatchScoreForumSchema = z.object({
+  scores: z.array(ScoreForumParticipantSchema).min(1, 'Minimal 1 nilai peserta wajib diisi').max(500),
 });
 
 export const SendChatMessageSchema = z
@@ -34,6 +52,15 @@ export const CreateLiveSessionSchema = z.object({
   sesi_id: z.string().uuid().optional(),
   judul: z.string().trim().min(3).max(160),
   scheduled_at: z.coerce.date(),
+  external_join_url: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+    z
+      .string()
+      .trim()
+      .url('URL meeting eksternal harus berupa tautan URL yang valid')
+      .max(500)
+      .optional()
+  ),
 });
 
 export const EndLiveSessionSchema = z.object({
@@ -47,6 +74,9 @@ export const AiStudyQuerySchema = z.object({
 });
 
 export type CreateDiscussionInput = z.infer<typeof CreateDiscussionSchema>;
+export type UpdateDiscussionInput = z.infer<typeof UpdateDiscussionSchema>;
+export type ScoreForumParticipantInput = z.infer<typeof ScoreForumParticipantSchema>;
+export type BatchScoreForumInput = z.infer<typeof BatchScoreForumSchema>;
 export type SendChatMessageInput = z.infer<typeof SendChatMessageSchema>;
 export type SendPrivateChatInput = z.infer<typeof SendPrivateChatSchema>;
 export type CreateLiveSessionInput = z.infer<typeof CreateLiveSessionSchema>;

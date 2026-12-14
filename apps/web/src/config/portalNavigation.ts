@@ -76,6 +76,12 @@ export const STUDENT_NAV_GROUPS: readonly StudentNavGroupConfig[] = [
         to: '/dashboard/billing',
         keywords: 'spp pembayaran va invoice',
       },
+      {
+        id: 'reg-tuton',
+        label: 'Update Tuton (Kesediaan)',
+        to: '/dashboard/tuton',
+        keywords: 'tuton update tutorial online kesediaan',
+      },
     ],
   },
   {
@@ -231,9 +237,9 @@ export const PORTAL_NAV_ITEMS: readonly PortalNavItem[] = [
   },
   {
     id: 'dosen-kelas',
-    label: 'Kelas Pengajaran',
+    label: 'E-Learning / Kelas Mengajar',
     description: 'Kelola sesi kuliah, RBV, tugas, dispensasi & nilai.',
-    to: '/dashboard/dosen/kelas',
+    to: '/elearning',
     allowedRoles: ['dosen', 'admin_akademik'],
     icon: ClipboardCheck,
   },

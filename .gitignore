@@ -10,3 +10,5 @@ dist/
 storage/
 !apps/api/src/modules/storage/
 !apps/api/src/modules/storage/**
+test-results/
+playwright-report/

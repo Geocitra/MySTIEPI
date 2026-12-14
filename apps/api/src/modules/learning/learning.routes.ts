@@ -1,29 +1,36 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
+  BulkImportPresensiSchema,
   ControlSesiAttendanceSchema,
   CreateBahanAjarSchema,
   CreateSesiKuliahSchema,
   CreateTugasSchema,
   GradeTugasSchema,
+  InitTutonTemplateSchema,
   RecordPresensiSchema,
   SaveBapSchema,
   SubmitTugasSchema,
+  SubmitTutorFeedbackSchema,
   UuidParamSchema,
 } from '@mystiepi/shared';
 import { requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
 import { requireKelasAccess } from '../../shared/middlewares/ownership.middleware.js';
 import { validateRequest } from '../../shared/middlewares/validate.middleware.js';
 import {
+  bulkImportSesiPresensiController,
   controlSesiAttendanceController,
   createBahanAjarController,
   createSesiKuliahController,
   createTugasController,
   getAdminBapRecapController,
+  getKelasPresensiMatrixController,
   getMyPresensiSummaryController,
   getMySubmissionController,
   getSesiPresensiRosterController,
   gradeTugasController,
+  getTutorFeedbackController,
+  initTutonTemplateController,
   listRbvBahanAjarController,
   listSesiByKelasController,
   listSubmissionsByTugasController,
@@ -31,6 +38,8 @@ import {
   recordPresensiController,
   saveSesiBapController,
   submitTugasController,
+  submitTutorFeedbackController,
+  trackBahanAjarAccessController,
 } from './learning.controller.js';
 
 const router = Router();
@@ -56,6 +65,12 @@ router.post(
   validateRequest({ body: CreateBahanAjarSchema }),
   createBahanAjarController
 );
+router.post(
+  '/bahan-ajar/:id/track-access',
+  requireRole(['mahasiswa', 'dosen', 'admin_akademik']),
+  validateRequest({ params: UuidParamSchema }),
+  trackBahanAjarAccessController
+);
 
 // Sesi Kuliah per Kelas
 router.get(
@@ -63,6 +78,13 @@ router.get(
   validateRequest({ params: KelasIdParamSchema }),
   requireKelasAccess('kelasId'),
   listSesiByKelasController
+);
+router.post(
+  '/kelas/:kelasId/init-tuton-template',
+  requireRole(['admin_akademik', 'dosen']),
+  validateRequest({ params: KelasIdParamSchema, body: InitTutonTemplateSchema }),
+  requireKelasAccess('kelasId'),
+  initTutonTemplateController
 );
 router.post(
   '/kelas/:kelasId/sesi',
@@ -73,6 +95,13 @@ router.post(
 );
 
 // Presensi
+router.get(
+  '/kelas/:kelasId/presensi-matrix',
+  requireRole(['dosen', 'admin_akademik']),
+  validateRequest({ params: KelasIdParamSchema }),
+  requireKelasAccess('kelasId'),
+  getKelasPresensiMatrixController
+);
 router.get(
   '/kelas/:kelasId/presensi/me',
   requireRole(['mahasiswa']),
@@ -92,6 +121,12 @@ router.get(
   requireRole(['dosen', 'admin_akademik']),
   validateRequest({ params: UuidParamSchema }),
   getSesiPresensiRosterController
+);
+router.post(
+  '/sesi/:id/presensi/bulk',
+  requireRole(['dosen', 'admin_akademik']),
+  validateRequest({ params: UuidParamSchema, body: BulkImportPresensiSchema }),
+  bulkImportSesiPresensiController
 );
 router.patch(
   '/sesi/:id/attendance-control',
@@ -143,6 +178,22 @@ router.patch(
   requireRole(['dosen', 'admin_akademik']),
   validateRequest({ params: UuidParamSchema, body: GradeTugasSchema }),
   gradeTugasController
+);
+
+// Evaluasi Tutor Anonim (Sesi 7)
+router.get(
+  '/kelas/:kelasId/tutor-feedback',
+  requireRole(['mahasiswa', 'dosen', 'admin_akademik']),
+  validateRequest({ params: KelasIdParamSchema }),
+  requireKelasAccess('kelasId'),
+  getTutorFeedbackController
+);
+router.post(
+  '/kelas/:kelasId/tutor-feedback',
+  requireRole(['mahasiswa']),
+  validateRequest({ params: KelasIdParamSchema, body: SubmitTutorFeedbackSchema }),
+  requireKelasAccess('kelasId'),
+  submitTutorFeedbackController
 );
 
 export default router;

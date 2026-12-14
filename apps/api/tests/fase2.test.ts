@@ -2,8 +2,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {
+  CreateExamSchema,
+  CreateLiveSessionSchema,
+  CreateSesiKuliahSchema,
   CreateTugasSchema,
   ERROR_CODES,
+  InitTutonTemplateSchema,
   ReviewDispensasiSchema,
   SubmitTugasSchema,
 } from '@mystiepi/shared';
@@ -50,6 +54,37 @@ describe('Fase 2 - Learning & Dispensation Contracts', () => {
       catatan_reviewer: 'Surat dokter tidak terlampir dengan jelas',
     });
     assert.equal(ok.success, true);
+  });
+
+  it('allows pertemuan_ke = 0 (Pendahuluan) and validates InitTutonTemplate & exam sesi_id', () => {
+    const okZero = CreateSesiKuliahSchema.safeParse({
+      pertemuan_ke: 0,
+      judul: 'Pendahuluan & Orientasi Tuton',
+      delivery_mode: 'ONLINE_ASYNC',
+    });
+    assert.equal(okZero.success, true);
+
+    const badNeg = CreateSesiKuliahSchema.safeParse({
+      pertemuan_ke: -1,
+      judul: 'Invalid Session',
+    });
+    assert.equal(badNeg.success, false);
+
+    const tpl = InitTutonTemplateSchema.parse({});
+    assert.equal(tpl.include_pendahuluan, true);
+    assert.equal(tpl.delivery_mode, 'ONLINE_ASYNC');
+
+    const quiz = CreateExamSchema.safeParse({
+      kelas_id: '550e8400-e29b-41d4-a716-446655440000',
+      sesi_id: '550e8400-e29b-41d4-a716-446655440001',
+      jenis: 'quiz',
+      judul: 'Latihan Formatif Sesi 1',
+      window_start: '2026-10-01T00:00:00Z',
+      window_end: '2026-10-10T00:00:00Z',
+      durasi_menit: 20,
+      jumlah_soal: 5,
+    });
+    assert.equal(quiz.success, true);
   });
 });
 
@@ -148,7 +183,22 @@ describe('Fase 2 - State Machines & Route Protection', () => {
 
       const dispRes = await fetch(`${base}/api/v1/dispensations`, { method: 'POST' });
       assert.equal(dispRes.status, 401);
+
+      const gradingRes = await fetch(
+        `${base}/api/v1/grading/kelas/550e8400-e29b-41d4-a716-446655440000/me`
+      );
+      assert.equal(gradingRes.status, 401);
+
+      const dosenOvRes = await fetch(`${base}/api/v1/academic/dosen/overview`);
+      assert.equal(dosenOvRes.status, 401);
+
+      const tplRes = await fetch(
+        `${base}/api/v1/learning/kelas/550e8400-e29b-41d4-a716-446655440000/init-tuton-template`,
+        { method: 'POST' }
+      );
+      assert.equal(tplRes.status, 401);
     } finally {
+      server.closeAllConnections?.();
       await new Promise<void>((resolve, reject) =>
         server.close((err) => (err ? reject(err) : resolve()))
       );
@@ -238,5 +288,47 @@ describe('Fase 2 - Attendance Window & Late Evaluation', () => {
     });
     assert.equal(unscheduled.state, 'unscheduled');
     assert.equal(unscheduled.status, 'hadir');
+  });
+
+  it('validates Tahap 3 BL-06 (tugas dispensation extended_deadline_at) & BL-08 (external_join_url)', () => {
+    const missingDeadline = ReviewDispensasiSchema.safeParse({
+      status: 'approved',
+      target_type: 'tugas',
+    });
+    assert.equal(missingDeadline.success, false);
+
+    const validTugasDisp = ReviewDispensasiSchema.safeParse({
+      status: 'approved',
+      target_type: 'tugas',
+      extended_deadline_at: '2026-12-20T23:59:00Z',
+    });
+    assert.equal(validTugasDisp.success, true);
+
+    const liveNoUrl = CreateLiveSessionSchema.safeParse({
+      sesi_id: '550e8400-e29b-41d4-a716-446655440000',
+      judul: 'Webinar Akuntansi Keuangan',
+      scheduled_at: '2026-12-15T10:00:00Z',
+      external_join_url: '',
+    });
+    assert.equal(liveNoUrl.success, true);
+    if (liveNoUrl.success) {
+      assert.equal(liveNoUrl.data.external_join_url, undefined);
+    }
+
+    const liveBadUrl = CreateLiveSessionSchema.safeParse({
+      sesi_id: '550e8400-e29b-41d4-a716-446655440000',
+      judul: 'Webinar Akuntansi Keuangan',
+      scheduled_at: '2026-12-15T10:00:00Z',
+      external_join_url: 'bukan-url-valid',
+    });
+    assert.equal(liveBadUrl.success, false);
+
+    const liveValidUrl = CreateLiveSessionSchema.safeParse({
+      sesi_id: '550e8400-e29b-41d4-a716-446655440000',
+      judul: 'Webinar Akuntansi Keuangan',
+      scheduled_at: '2026-12-15T10:00:00Z',
+      external_join_url: 'https://meet.google.com/abc-defg-hij',
+    });
+    assert.equal(liveValidUrl.success, true);
   });
 });

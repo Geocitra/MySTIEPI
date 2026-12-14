@@ -1,47 +1,134 @@
-import { Hand, Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react';
+import { ExternalLink, Hand, Mic, MicOff, PhoneOff, Radio, Video, VideoOff } from 'lucide-react';
 import { useState } from 'react';
 import { useStudentClassContext } from '../StudentClassLayout';
 
 export function StudentOnlineClassSection() {
-  const { kelasInfo } = useStudentClassContext();
+  const { kelasInfo, liveSessions, handleJoinLive } = useStudentClassContext();
   const [inRoom, setInRoom] = useState(false);
   const [microphoneOn, setMicrophoneOn] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
   const [handRaised, setHandRaised] = useState(false);
+  const [joinedMeetingUrl, setJoinedMeetingUrl] = useState<string | null>(null);
+  const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null);
 
   const className = kelasInfo?.mataKuliah.namaMk ?? 'Ruang Kelas LMS';
+  const activeOrScheduledLive = (liveSessions ?? []).filter((ls) => ls.status !== 'ended');
+
+  const onJoinLiveSession = async (sessionId: string) => {
+    if (!handleJoinLive) return;
+    setJoiningSessionId(sessionId);
+    try {
+      const result = await handleJoinLive(sessionId);
+      if (result?.external_join_url) {
+        setJoinedMeetingUrl(result.external_join_url);
+      }
+    } finally {
+      setJoiningSessionId(null);
+    }
+  };
 
   if (!inRoom) {
     return (
-      <section className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-8">
-        <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-red-50 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#DC171F]">
-              <Video className="h-3.5 w-3.5" />
-              Simulasi kelas online
-            </span>
-            <h2 className="mt-4 font-display text-2xl font-extrabold uppercase sm:text-3xl">
-              {className}
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-600">
-              Ruang video demo untuk kelas ini. Nyalakan kamera atau mikrofon setelah masuk untuk
-              melihat kontrol rapat.
-            </p>
-            <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-              Ini hanya simulasi antarmuka. Belum terhubung ke Zoom, Google Meet, atau kamera dan
-              mikrofon perangkat.
-            </p>
+      <div className="space-y-4">
+        {activeOrScheduledLive.length > 0 && (
+          <section className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Radio className="w-4 h-4 text-[#DC171F]" />
+                <h2 className="font-display font-extrabold text-lg uppercase">
+                  Sesi Live Con-Call Kelas (Auto-Absen)
+                </h2>
+              </div>
+              <span className="font-mono text-[10px] uppercase text-zinc-500">
+                {activeOrScheduledLive.length} sesi aktif / terjadwal
+              </span>
+            </div>
+
+            {joinedMeetingUrl && (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-900">
+                <span>
+                  Kehadiran otomatis sudah dicatat. Klik tautan berikut untuk membuka ruang meeting eksternal:
+                </span>
+                <a
+                  href={joinedMeetingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-700 text-white font-mono text-[11px] font-bold uppercase hover:bg-emerald-800"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" /> Buka Meeting Eksternal
+                </a>
+              </div>
+            )}
+
+            <div className="space-y-2.5">
+              {activeOrScheduledLive.map((ls) => (
+                <div
+                  key={ls.id}
+                  className="rounded-2xl border border-zinc-200 bg-[#F7F5F0] p-4 flex flex-wrap items-center justify-between gap-3 text-xs"
+                >
+                  <div className="space-y-1">
+                    <div className="font-bold text-sm text-[#18181B]">{ls.judul}</div>
+                    <div className="font-mono text-[10px] uppercase text-zinc-500 flex flex-wrap items-center gap-2">
+                      <span>Status: {ls.status}</span>
+                      <span>Room: {ls.roomName}</span>
+                      {ls.externalJoinUrl && (
+                        <span className="text-emerald-700 font-bold">Mode Fallback Eksternal Siap</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={joiningSessionId === ls.id}
+                      onClick={() => void onJoinLiveSession(ls.id)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-[11px] font-bold uppercase hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+                    >
+                      <Video className="w-3.5 h-3.5" />
+                      {joiningSessionId === ls.id ? 'Menghubungkan...' : 'Gabung & Catat Hadir'}
+                    </button>
+                    {ls.externalJoinUrl && (
+                      <a
+                        href={ls.externalJoinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-2 rounded-full border border-zinc-300 bg-white font-mono text-[11px] font-bold uppercase text-zinc-700 hover:bg-zinc-100"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" /> Link Meeting
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-8">
+          <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                <Video className="h-3.5 w-3.5" />
+                Ruang kelas tatap muka virtual
+              </span>
+              <h2 className="mt-4 font-display text-2xl font-extrabold uppercase sm:text-3xl">
+                {className}
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-600">
+                Masuk ke ruang kelas untuk memeriksa kontrol kamera dan mikrofon perangkat Anda atau
+                bergabung ke tautan sesi langsung yang dijadwalkan dosen.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setInRoom(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#DC171F] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-red-700"
+            >
+              <Video className="h-4 w-4" />
+              Masuk ke kelas online
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setInRoom(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#DC171F] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-red-700"
-          >
-            <Video className="h-4 w-4" />
-            Masuk ke kelas online
-          </button>
-        </div>
-      </section>
+        </section>
+      </div>
     );
   }
 
@@ -49,15 +136,15 @@ export function StudentOnlineClassSection() {
     <section className="overflow-hidden rounded-3xl bg-[#111318] text-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-6">
         <div>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-red-300">
-            Ruang kelas · Simulasi
+          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+            Ruang kelas virtual
           </span>
           <h2 className="mt-1 font-display text-lg font-extrabold uppercase sm:text-xl">
             {className}
           </h2>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-amber-400/10 px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-amber-200">
-          DEMO · TANPA KONEKSI MEETING
+        <span className="inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-emerald-200">
+          {activeOrScheduledLive.some((s) => s.status === 'live') ? 'SESI LIVE TERSEDIA' : 'SIAP BERGABUNG'}
         </span>
       </div>
 

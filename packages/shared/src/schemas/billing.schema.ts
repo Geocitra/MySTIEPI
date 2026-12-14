@@ -4,7 +4,6 @@ export const TRANSACTION_ITEM_TYPES = [
   'CERTIFICATION',
   'ACADEMY_COURSE',
   'TUITION',
-  'EVENT_TICKET',
 ] as const;
 export type TransactionItemType = (typeof TRANSACTION_ITEM_TYPES)[number];
 
@@ -32,6 +31,16 @@ export const CreateCertificationCheckoutSchema = z.object({
   referral_code: z.string().trim().min(3).max(30).optional(),
 });
 
+export const CreateTuitionBillSchema = z.object({
+  tahun_akademik_id: z.string().uuid(),
+  billing_title: z.string().trim().min(5, 'Judul tagihan minimal 5 karakter').max(160),
+  amount: z.coerce.number().positive('Nominal tagihan harus lebih dari 0').max(100_000_000),
+  due_date: z.coerce.date(),
+  user_id: z.string().uuid().optional(),
+  prodi_id: z.string().uuid().optional(),
+  angkatan: z.coerce.number().int().min(2000).max(2100).optional(),
+});
+
 export const MidtransWebhookSchema = z.object({
   order_id: z.string().trim().min(5).max(100),
   status_code: z.string().trim().min(1).max(10),
@@ -43,4 +52,5 @@ export const MidtransWebhookSchema = z.object({
 });
 
 export type CreateCertificationCheckoutInput = z.infer<typeof CreateCertificationCheckoutSchema>;
+export type CreateTuitionBillInput = z.infer<typeof CreateTuitionBillSchema>;
 export type MidtransWebhookInput = z.infer<typeof MidtransWebhookSchema>;

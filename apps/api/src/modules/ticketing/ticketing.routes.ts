@@ -15,6 +15,10 @@ import {
   requireRole,
 } from '../../shared/middlewares/auth.middleware.js';
 import { validateRequest } from '../../shared/middlewares/validate.middleware.js';
+import {
+  publicFormRateLimiter,
+  publicTrackingRateLimiter,
+} from '../../shared/middlewares/rateLimit.middleware.js';
 import { sendSuccess } from '../../shared/utils/response.js';
 import * as ticketingService from './ticketing.service.js';
 
@@ -24,6 +28,7 @@ const TicketNumberParamSchema = z.object({ ticketNumber: z.string().trim().min(4
 // Public endpoints (PPID & Tracking)
 router.post(
   '/',
+  publicFormRateLimiter,
   optionalAuth,
   validateRequest({ body: CreateTicketSchema }),
   async (req: Request, res: Response): Promise<Response> => {
@@ -38,6 +43,7 @@ router.post(
 
 router.get(
   '/track/:ticketNumber',
+  publicTrackingRateLimiter,
   validateRequest({ params: TicketNumberParamSchema }),
   async (req: Request, res: Response): Promise<Response> => {
     const data = await ticketingService.trackTicketPublic(req.params.ticketNumber as string);

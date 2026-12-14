@@ -63,5 +63,16 @@ export const UpsertMahasiswaDocumentSchema = z.object({
   file_url: z.string().trim().min(1, 'URL berkas wajib diisi').max(500),
 });
 
+export const ReviewMahasiswaDocumentSchema = z
+  .object({
+    status: z.enum(['verified', 'revision_needed']),
+    catatan: z.string().trim().max(1000).optional(),
+  })
+  .refine((d) => d.status !== 'revision_needed' || Boolean(d.catatan && d.catatan.length >= 3), {
+    message: 'Catatan revisi wajib diisi minimal 3 karakter',
+    path: ['catatan'],
+  });
+
 export type UpdateMahasiswaSelfServiceInput = Partial<z.infer<typeof UpdateMahasiswaSelfServiceSchema>>;
 export type UpsertMahasiswaDocumentInput = z.infer<typeof UpsertMahasiswaDocumentSchema>;
+export type ReviewMahasiswaDocumentInput = z.infer<typeof ReviewMahasiswaDocumentSchema>;

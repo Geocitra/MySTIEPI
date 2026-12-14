@@ -90,7 +90,8 @@ export async function listExamsByKelasController(req: Request, res: Response): P
 }
 
 export async function listExamsBySkemaController(req: Request, res: Response): Promise<Response> {
-  const data = await examService.listExamsBySkema(req.params.skemaId as string);
+  const actor = getActor(req);
+  const data = await examService.listExamsBySkema(req.params.skemaId as string, actor.id, actor.role);
   return sendSuccess(res, { message: 'Daftar ujian sertifikasi', data });
 }
 
@@ -98,7 +99,12 @@ export async function listExamsByPmbPeriodController(
   req: Request,
   res: Response
 ): Promise<Response> {
-  const data = await examService.listExamsByPmbPeriod(req.params.periodId as string);
+  const actor = getActor(req);
+  const data = await examService.listExamsByPmbPeriod(
+    req.params.periodId as string,
+    actor.id,
+    actor.role
+  );
   return sendSuccess(res, { message: 'Daftar ujian CBT PMB', data });
 }
 

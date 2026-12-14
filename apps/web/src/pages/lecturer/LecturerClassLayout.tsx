@@ -74,7 +74,7 @@ export function LecturerClassLayout() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-zinc-200">
         <div>
           <Link
-            to="/dashboard/dosen/kelas"
+            to="/elearning"
             className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase text-zinc-500 hover:text-[#18181B] mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Daftar Kelas
@@ -94,7 +94,7 @@ export function LecturerClassLayout() {
             </label>
             <select
               value={kelasId}
-              onChange={(e) => navigate(`/dashboard/dosen/kelas/${e.target.value}/${activeNav.slug}`)}
+              onChange={(e) => navigate(`/elearning/dosen/kelas/${e.target.value}/${activeNav.slug}`)}
               className="px-3.5 py-2 rounded-xl bg-white border border-zinc-300 text-xs font-semibold"
             >
               {allKelas.map((item) => (

@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import {
   ERROR_CODES,
+  type BatchScoreForumInput,
   type ReopenNilaiInput,
   type UpsertNilaiAkhirInput,
 } from '@mystiepi/shared';
@@ -73,4 +74,63 @@ export async function getSuggestedGradesController(req: Request, res: Response):
     actor.role
   );
   return sendSuccess(res, { message: 'Saran nilai otomatis dari presensi, tugas, dan ujian', data });
+}
+
+export async function getStudentClassGradingSummaryController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await gradingService.getStudentClassGradingSummary(
+    req.params.kelasId as string,
+    actor.id
+  );
+  return sendSuccess(res, { message: 'Rincian progres dan nilai kelas mahasiswa', data });
+}
+
+export async function getGraduationReadinessController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await gradingService.getGraduationReadiness(actor.id);
+  return sendSuccess(res, { message: 'Status kelayakan yudisium & kelulusan mahasiswa', data });
+}
+
+export async function downloadMyLkamPdfController(req: Request, res: Response): Promise<void> {
+  const actor = getActor(req);
+  const { filename, buffer } = await gradingService.getMyLkamPdfBuffer(actor.id);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(buffer);
+}
+
+export async function getDiscussionParticipantsForGradingController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await gradingService.getDiscussionParticipantsForGrading(
+    req.params.kelasId as string,
+    req.params.discussionId as string,
+    actor.id,
+    actor.role
+  );
+  return sendSuccess(res, { message: 'Daftar peserta & skor diskusi forum', data });
+}
+
+export async function upsertDiscussionScoresController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await gradingService.upsertDiscussionScores(
+    req.params.kelasId as string,
+    req.params.discussionId as string,
+    actor.id,
+    actor.role,
+    req.body as BatchScoreForumInput,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Nilai diskusi forum berhasil disimpan', data });
 }

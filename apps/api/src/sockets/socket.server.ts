@@ -4,6 +4,7 @@ import { Server, type Socket } from 'socket.io';
 import { SendChatMessageSchema, SendPrivateChatSchema, type UserRole } from '@mystiepi/shared';
 import { env } from '../config/env.js';
 import { prisma } from '../config/prisma.js';
+import { AppError } from '../shared/errors/AppError.js';
 import {
   buildPrivateRoomKey,
   canAccessDiscussion,
@@ -124,8 +125,12 @@ export function initSocketServer(httpServer: http.Server): Server {
 
           io.to(`discussion:${payload.discussionId}`).emit('receive_discussion_message', saved);
           ack?.({ success: true, data: saved });
-        } catch {
-          ack?.({ success: false, error_code: 'FORBIDDEN' });
+        } catch (err) {
+          ack?.({
+            success: false,
+            error_code: err instanceof AppError ? err.errorCode : 'FORBIDDEN',
+            message: err instanceof Error ? err.message : undefined,
+          });
         }
       }
     );

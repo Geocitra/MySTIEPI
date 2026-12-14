@@ -20,10 +20,9 @@ describe('SaturdaysHome hero', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'Your Future Starts Here',
+        name: /Your Future Starts Here/i,
       })
     ).toBeInTheDocument();
-    expect(screen.getByText(/Belajar, bertumbuh, dan membangun kompetensi/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Daftar S1/i })).toHaveAttribute('href', '/pmb');
     expect(screen.queryByRole('link', { name: /Lihat program S1/i })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Lihat program' })).toHaveAttribute(

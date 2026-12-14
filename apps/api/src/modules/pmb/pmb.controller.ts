@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import {
   ERROR_CODES,
+  type ClaimPmbApplicantInput,
   type ConvertPmbToMahasiswaInput,
   type CreatePmbPeriodInput,
   type RegisterPmbApplicantInput,
@@ -24,6 +25,14 @@ export async function listActivePmbPeriodsController(
 ): Promise<Response> {
   const data = await pmbService.listActivePmbPeriods();
   return sendSuccess(res, { message: 'Daftar gelombang PMB aktif', data });
+}
+
+export async function listAllPmbPeriodsController(
+  _req: Request,
+  res: Response
+): Promise<Response> {
+  const data = await pmbService.listAllPmbPeriods();
+  return sendSuccess(res, { message: 'Daftar semua gelombang PMB', data });
 }
 
 export async function createPmbPeriodController(req: Request, res: Response): Promise<Response> {
@@ -128,4 +137,14 @@ export async function checkoutReRegistrationController(
     req.ip
   );
   return sendSuccess(res, { statusCode: 201, message: 'Tagihan daftar ulang PMB dibuat', data });
+}
+
+export async function claimPmbApplicantController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await pmbService.claimPmbApplicant(
+    actor.id,
+    req.body as ClaimPmbApplicantInput,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Aplikasi PMB berhasil dihubungkan ke akun Anda', data });
 }

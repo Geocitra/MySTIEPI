@@ -1,15 +1,20 @@
 import express, { type NextFunction, type Request, type Response, Router } from 'express';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { ERROR_CODES } from '@mystiepi/shared';
 import { AppError } from '../../shared/errors/AppError.js';
-import { requireAuth } from '../../shared/middlewares/auth.middleware.js';
+import { optionalAuth, requireAuth } from '../../shared/middlewares/auth.middleware.js';
+import { publicUploadRateLimiter } from '../../shared/middlewares/rateLimit.middleware.js';
+import { recordActivityLog } from '../../shared/utils/audit.js';
 import { sendSuccess } from '../../shared/utils/response.js';
 import {
   assertValidStorageCategory,
+  readStoredObjectBuffer,
   saveUploadedBuffer,
   STORAGE_POLICIES,
 } from './storage.service.js';
+import {
+  assertPublicDocsDownloadAccess,
+  assertStorageDownloadAccess,
+} from './storage.access.service.js';
 
 const router = Router();
 
@@ -22,6 +27,10 @@ function authorizeStorageAction(action: 'upload' | 'download') {
 
       const isPublic = action === 'upload' ? policy.publicUpload : policy.publicDownload;
       if (isPublic) {
+        if (action === 'download' && category === 'public-docs') {
+          await optionalAuth(req, res, next);
+          return;
+        }
         next();
         return;
       }
@@ -57,47 +66,81 @@ router.get(
     const rawCategory = typeof req.params.category === 'string' ? req.params.category : '';
     const rawFilename = typeof req.params.filename === 'string' ? req.params.filename : '';
     const category = assertValidStorageCategory(rawCategory);
-
-    // Anti path-traversal
-    const safeFilename = path.basename(rawFilename);
-    if (!safeFilename || safeFilename !== rawFilename || safeFilename.includes('..')) {
-      throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, 'Nama file tidak valid');
+    if (!STORAGE_POLICIES[category].publicDownload && req.user) {
+      await assertStorageDownloadAccess(category, rawFilename, req.user.id, req.user.role);
+    } else if (category === 'public-docs') {
+      await assertPublicDocsDownloadAccess(rawFilename, req.user);
     }
+    const { filename, buffer, contentType } = await readStoredObjectBuffer(category, rawFilename);
 
-    const filePath = path.resolve(process.cwd(), 'storage', category, safeFilename);
-    try {
-      await fs.access(filePath);
-    } catch {
-      throw new AppError(404, ERROR_CODES.NOT_FOUND, 'File tidak ditemukan');
-    }
-
-    if (req.query.download === '1') {
-      res.download(filePath, safeFilename);
-      return;
-    }
-
-    res.sendFile(filePath);
+    res.setHeader('Content-Type', contentType);
+    res.setHeader(
+      'Content-Disposition',
+      `${req.query.download === '1' ? 'attachment' : 'inline'}; filename="${filename}"`
+    );
+    res.send(buffer);
   }
 );
 
+function extractMultipartFile(
+  body: Buffer,
+  contentTypeHeader: string
+): { buffer: Buffer; mimeType: string } | null {
+  const match = contentTypeHeader.match(/boundary=(?:"([^"]+)"|([^;]+))/i);
+  const boundary = (match?.[1] ?? match?.[2])?.trim();
+  if (!boundary) return null;
+
+  const delim = Buffer.from(`--${boundary}`);
+  const crlfCrlf = Buffer.from('\r\n\r\n');
+  let pos = body.indexOf(delim);
+  if (pos < 0) return null;
+  pos += delim.length;
+
+  while (pos < body.length) {
+    if (body[pos] === 0x2d && body[pos + 1] === 0x2d) break; // '--' end marker
+    if (body[pos] === 0x0d && body[pos + 1] === 0x0a) pos += 2;
+
+    const headerEnd = body.indexOf(crlfCrlf, pos);
+    if (headerEnd < 0) break;
+
+    const headersText = body.subarray(pos, headerEnd).toString('utf8');
+    const dataStart = headerEnd + 4;
+    const nextDelim = body.indexOf(delim, dataStart);
+    if (nextDelim < 0) break;
+
+    const dataEnd =
+      nextDelim >= 2 && body[nextDelim - 2] === 0x0d && body[nextDelim - 1] === 0x0a
+        ? nextDelim - 2
+        : nextDelim;
+
+    if (/filename=|name="file"/i.test(headersText)) {
+      const ctMatch = headersText.match(/content-type:\s*([^\r\n;]+)/i);
+      const mimeType = (ctMatch?.[1] ?? '').trim().toLowerCase();
+      return {
+        buffer: body.subarray(dataStart, dataEnd),
+        mimeType,
+      };
+    }
+
+    pos = nextDelim + delim.length;
+  }
+
+  return null;
+}
+
 router.post(
   '/upload/:category',
+  publicUploadRateLimiter,
   authorizeStorageAction('upload'),
   express.raw({
     limit: '15mb',
-    type: [
-      'application/pdf',
-      'image/png',
-      'image/jpeg',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    ],
+    type: () => true,
   }),
   async (req: Request, res: Response): Promise<Response> => {
     const rawCategory = typeof req.params.category === 'string' ? req.params.category : '';
     const category = assertValidStorageCategory(rawCategory);
 
-    if (!Buffer.isBuffer(req.body)) {
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
       throw new AppError(
         400,
         ERROR_CODES.VALIDATION_ERROR,
@@ -105,12 +148,38 @@ router.post(
       );
     }
 
-    const mimeType = (req.headers['content-type'] ?? '').split(';')[0].trim();
+    const rawContentType = req.headers['content-type'] ?? '';
+    let fileBuffer = req.body;
+    let mimeType = rawContentType.split(';')[0].trim().toLowerCase();
+
+    if (mimeType === 'multipart/form-data') {
+      const extracted = extractMultipartFile(req.body, rawContentType);
+      if (!extracted || extracted.buffer.length === 0) {
+        throw new AppError(
+          400,
+          ERROR_CODES.VALIDATION_ERROR,
+          'Field file pada FormData tidak ditemukan atau kosong'
+        );
+      }
+      fileBuffer = extracted.buffer;
+      mimeType = extracted.mimeType;
+    }
+
     const data = await saveUploadedBuffer({
-      buffer: req.body,
+      buffer: fileBuffer,
       mimeType,
       category,
     });
+
+    if (req.user) {
+      await recordActivityLog({
+        userId: req.user.id,
+        action: 'STORAGE_FILE_UPLOADED',
+        entityType: 'storage',
+        entityId: `${category}/${data.file_url.split('/').pop() ?? ''}`,
+        ipAddress: req.ip,
+      });
+    }
 
     return sendSuccess(res, {
       statusCode: 201,

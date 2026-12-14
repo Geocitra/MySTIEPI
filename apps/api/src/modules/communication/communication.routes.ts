@@ -4,6 +4,7 @@ import {
   CreateDiscussionSchema,
   SendChatMessageSchema,
   SendPrivateChatSchema,
+  UpdateDiscussionSchema,
   UuidParamSchema,
 } from '@mystiepi/shared';
 import { requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
@@ -16,6 +17,7 @@ import {
   listPrivateMessagesController,
   postChatMessageController,
   sendPrivateMessageController,
+  updateDiscussionController,
 } from './communication.controller.js';
 
 const router = Router();
@@ -37,6 +39,12 @@ router.post(
   createDiscussionController
 );
 
+router.patch(
+  '/discussions/:id',
+  requireRole(['admin_akademik', 'dosen']),
+  validateRequest({ params: UuidParamSchema, body: UpdateDiscussionSchema }),
+  updateDiscussionController
+);
 router.get(
   '/discussions/:id/messages',
   validateRequest({ params: UuidParamSchema }),

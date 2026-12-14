@@ -55,14 +55,14 @@ html[data-theme="saturdays"] .bg-\[\#F3F1EC\] {
   color: #18181b !important;
 }
 
-html[data-theme="saturdays"] header {
+html[data-theme="saturdays"] header:not(.flipbook-reader-bar):not(.app-workspace-shell *) {
   border-bottom-width: 1px !important;
   border-color: #e4e4e7 !important;
   background-color: rgba(255, 255, 255, 0.95) !important;
   backdrop-filter: blur(8px);
 }
 
-html[data-theme="saturdays"] .bg-\[\#CCFF00\] {
+html[data-theme="saturdays"] .bg-\[\#CCFF00\]:not(.flipbook-reader-accent):not(.app-workspace-shell *) {
   background-color: #f4f1ea !important;
   color: #18181b !important;
 }
@@ -77,7 +77,7 @@ html[data-theme="saturdays"] .bg-\[\#0A0A0A\] {
   color: #ffffff !important;
 }
 
-html[data-theme="saturdays"] .text-\[\#CCFF00\] {
+html[data-theme="saturdays"] .text-\[\#CCFF00\]:not(.app-workspace-shell *) {
   color: #eab308 !important;
 }
 
@@ -91,28 +91,28 @@ html[data-theme="saturdays"] .brutal-shadow-sm {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06) !important;
 }
 
-html[data-theme="saturdays"] main article,
-html[data-theme="saturdays"] main figure,
-html[data-theme="saturdays"] main div.border-3 {
+html[data-theme="saturdays"] main article:not(.app-workspace-shell *),
+html[data-theme="saturdays"] main figure:not(.app-workspace-shell *),
+html[data-theme="saturdays"] main div.border-3:not(.app-workspace-shell *) {
   border-width: 1px !important;
   border-color: #e4e4e7 !important;
   border-radius: 12px !important;
 }
 
 /* Section tidak memiliki outline/border */
-html[data-theme="saturdays"] main section {
+html[data-theme="saturdays"] main section:not(.app-workspace-shell *) {
   border: none !important;
   border-radius: 0 !important;
 }
 
-html[data-theme="saturdays"] button:not(header button):not(.login-demo-account):not([aria-label="Buka Tanya STIEPI Bot"]),
-html[data-theme="saturdays"] a.border-2 {
+html[data-theme="saturdays"] button:not(header button):not(.login-demo-account):not([aria-label="Buka Tanya STIEPI Bot"]):not(.app-workspace-shell *),
+html[data-theme="saturdays"] a.border-2:not(.app-workspace-shell *) {
   border-radius: 9999px !important;
   border-width: 1px !important;
   border-color: #d4d4d8 !important;
 }
 
-html[data-theme="saturdays"] #root aside button {
+html[data-theme="saturdays"] #root aside:not(.app-workspace-shell *) button {
   border-radius: 0.75rem !important;
   border-width: 0 !important;
   border-color: transparent !important;

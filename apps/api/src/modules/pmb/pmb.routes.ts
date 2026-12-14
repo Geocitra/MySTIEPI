@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
+  ClaimPmbApplicantSchema,
   ConvertPmbToMahasiswaSchema,
   CreatePmbPeriodSchema,
   RegisterPmbApplicantSchema,
@@ -9,14 +10,20 @@ import {
   UuidParamSchema,
 } from '@mystiepi/shared';
 import { optionalAuth, requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
+import {
+  publicFormRateLimiter,
+  publicTrackingRateLimiter,
+} from '../../shared/middlewares/rateLimit.middleware.js';
 import { validateRequest } from '../../shared/middlewares/validate.middleware.js';
 import { sendSuccess } from '../../shared/utils/response.js';
 import { listProdis } from '../academic/academic.service.js';
 import {
   checkoutReRegistrationController,
+  claimPmbApplicantController,
   convertPmbToMahasiswaController,
   createPmbPeriodController,
   listActivePmbPeriodsController,
+  listAllPmbPeriodsController,
   listMyPmbApplicationsController,
   listPmbApplicantsController,
   registerPmbApplicantController,
@@ -36,18 +43,26 @@ router.get('/prodi', async (_req, res) => {
 router.get('/periods', listActivePmbPeriodsController);
 router.post(
   '/register',
+  publicFormRateLimiter,
   optionalAuth,
   validateRequest({ body: RegisterPmbApplicantSchema }),
   registerPmbApplicantController
 );
 router.get(
   '/track/:noPendaftaran',
+  publicTrackingRateLimiter,
   validateRequest({ params: NoPendaftaranParamSchema }),
   trackPmbApplicantController
 );
 
 // Authenticated applicant self-view & actions
 router.get('/applicants/me', requireAuth, listMyPmbApplicationsController);
+router.post(
+  '/applicants/claim',
+  requireAuth,
+  validateRequest({ body: ClaimPmbApplicantSchema }),
+  claimPmbApplicantController
+);
 router.patch(
   '/applicants/:id/documents',
   requireAuth,
@@ -64,6 +79,7 @@ router.post(
 // Protected Admin endpoints
 router.use(requireAuth, requireRole(['admin_akademik']));
 
+router.get('/periods/manage', listAllPmbPeriodsController);
 router.get('/applicants', listPmbApplicantsController);
 
 router.post(

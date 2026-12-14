@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import { PrismaClient, type PublicDocCategory } from '@prisma/client';
+import { seedPhase5UtCurriculum } from './seed-phase5';
 
 const prisma = new PrismaClient();
 
@@ -68,6 +69,7 @@ async function main() {
       lateSubmissionMode: 'require_approval',
       latePenaltyPerDay: 10,
       examGracePeriodSec: 60,
+      requireTutonActivation: false,
       isDefault: true,
       gradingScaleJson: [
         { huruf: 'A', min: 85, max: 100, mutu: 4.0, lulus: true },
@@ -149,6 +151,13 @@ async function main() {
       judul: 'Ikhtisar Transparansi Pengelolaan Keuangan Publik 2025',
       deskripsi: 'Ringkasan laporan keuangan tahunan sebagai bagian dari keterbukaan informasi PPID.',
       filename: 'laporan-keuangan-publik-2025.pdf',
+    },
+    {
+      kategori: 'EBOOK_UMUM',
+      judul: 'Modul Literasi Keuangan & Perbankan Masyarakat STIEPI',
+      deskripsi:
+        'E-book umum pengenalan manajemen kas rumah tangga, UMKM, dan layanan perbankan digital bagi masyarakat umum.',
+      filename: 'literasi-keuangan-umum-stiepi.pdf',
     },
   ];
 
@@ -717,9 +726,17 @@ async function main() {
     kelasRecords.push({ mk, kelas, dosenUserId: dosenOwner.user.id });
   }
 
-  // Sesi Tuton (8 Pertemuan), RBV, Tugas Tuton 1-3, Diskusi, Pengumuman, & Ujian untuk setiap kelas
+  // Sesi Tuton (Pendahuluan Sesi 0 + 8 Pertemuan), RBV, Tugas Tuton 1-3, Diskusi Sesi, Pengumuman, & Ujian untuk setiap kelas
   for (const { mk, kelas, dosenUserId } of kelasRecords) {
     const sesiDefs = [
+      {
+        pertemuanKe: 0,
+        judul: `Pendahuluan — RAT, Tata Tertib & Orientasi ${mk.kodeMk}`,
+        deskripsi: `Rancangan Aktivitas Tutorial (RAT), kontrak perkuliahan, dan perkenalan kelas ${mk.namaMk}.`,
+        deliveryMode: 'ONLINE_ASYNC' as const,
+        unlockAt: new Date(now.getTime() - 10 * 86400_000),
+        lockAt: null,
+      },
       {
         pertemuanKe: 1,
         judul: `Inisiasi 1 — Pengantar & Kontrak Kuliah ${mk.namaMk}`,
@@ -857,6 +874,29 @@ async function main() {
       });
     }
 
+    // Pastikan setiap Sesi 0..8 memiliki bahan ajar inisiasi
+    for (let sNo = 0; sNo <= 8; sNo++) {
+      const targetSesiId = sesiByNo.get(sNo);
+      if (!targetSesiId) continue;
+      const countForSesi = await prisma.bahanAjar.count({ where: { sesiId: targetSesiId } });
+      if (countForSesi === 0) {
+        await prisma.bahanAjar.create({
+          data: {
+            mataKuliahId: mk.id,
+            sesiId: targetSesiId,
+            judul:
+              sNo === 0
+                ? `RAT & Kontrak Perkuliahan ${mk.kodeMk}`
+                : `Materi Inisiasi ${sNo} — ${mk.namaMk}`,
+            tipe: sNo % 2 === 0 ? 'pdf' : 'slide',
+            fileUrl: '/api/v1/storage/files/public-docs/buku-panduan-akademik-mystiepi.pdf',
+            isLibraryMaster: false,
+            uploadedById: dosenUserId,
+          },
+        });
+      }
+    }
+
     const tugasDefs = [
       {
         sesiId: null,
@@ -926,7 +966,9 @@ async function main() {
       }
     }
 
-    let disc = await prisma.discussion.findFirst({ where: { kelasId: kelas.id } });
+    let disc = await prisma.discussion.findFirst({
+      where: { kelasId: kelas.id, tipe: 'grup_kelas' },
+    });
     if (!disc) {
       disc = await prisma.discussion.create({
         data: {
@@ -935,6 +977,32 @@ async function main() {
           tipe: 'grup_kelas',
         },
       });
+    }
+
+    for (const weekNo of [1, 2, 4, 6, 8]) {
+      const targetSesiId = sesiByNo.get(weekNo);
+      if (!targetSesiId) continue;
+      const existingForum = await prisma.discussion.findFirst({
+        where: { kelasId: kelas.id, sesiId: targetSesiId, tipe: 'forum_sesi' },
+        select: { id: true },
+      });
+      if (!existingForum) {
+        const forum = await prisma.discussion.create({
+          data: {
+            kelasId: kelas.id,
+            sesiId: targetSesiId,
+            nama: `Diskusi ${weekNo} — ${mk.kodeMk}`,
+            tipe: 'forum_sesi',
+          },
+        });
+        await prisma.chatMessage.create({
+          data: {
+            discussionId: forum.id,
+            senderId: dosenUserId,
+            message: `Silakan diskusikan topik Inisiasi ${weekNo} untuk mata kuliah ${mk.namaMk} di forum ini.`,
+          },
+        });
+      }
     }
     const existingMsgCount = await prisma.chatMessage.count({ where: { discussionId: disc.id } });
     if (existingMsgCount === 0) {
@@ -1454,7 +1522,20 @@ async function main() {
     });
   }
 
-  console.log('✅ Seed demo lengkap STIEPI (password: password123) selesai.');
+  const phase5Summary = await seedPhase5UtCurriculum(prisma, {
+    prodiMnjId: prodiMnj.id,
+    prodiAktId: prodiAkt.id,
+    prodiPkdId: prodiPkd.id,
+    tahunAkademikId: ta.id,
+    adminAkademikId: demoAdminAkademik.id,
+    mhs2UserId: mhsProfiles[1].user.id,
+    publicDocsDir,
+    buildMinimalPdf,
+  });
+
+  console.log(
+    `✅ Seed demo lengkap STIEPI + UT 8-Semester (${phase5Summary.coursesUpserted} MK, ${phase5Summary.bmpLinked} relasi BMP) selesai.`
+  );
 }
 
 main()

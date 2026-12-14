@@ -1,35 +1,117 @@
-import { Compass, ExternalLink, MapPin, MoveHorizontal, Pause, Play } from 'lucide-react';
-import { useEffect, useState, type PointerEvent } from 'react';
+import { Compass, ExternalLink, MapPin } from 'lucide-react';
+import { useState } from 'react';
+import {
+  Panorama360Viewer,
+  type PanoramaHotspot,
+} from '../../components/tour/Panorama360Viewer';
 import { CAMPUS_INFO } from '../../data/campusData';
 
-const TOUR_SPOTS = [
+interface TourSpot {
+  id: string;
+  name: string;
+  tag: string;
+  image: string;
+  initialYawDeg: number;
+  desc: string;
+  hotspots: PanoramaHotspot[];
+}
+
+const TOUR_SPOTS: TourSpot[] = [
   {
-    id: 'gedung',
-    name: 'Gedung Utama Kampus Ulak Karang',
-    tag: 'EXTERIOR // 360° PANORAMA',
-    image: '/images/real/stiepi-gedung.jpg',
-    desc: 'Fasad utama kampus STIEPI Padang yang strategis di koridor pendidikan Ulak Karang, mudah diakses kendaraan umum maupun Trans Padang.',
+    id: 'lobby',
+    name: 'Lobi Utama & Resepsionis Kampus',
+    tag: '360° VR // LOBI UTAMA',
+    image: '/images/tour/lobby-360.jpg',
+    initialYawDeg: 0,
+    desc: 'Area penerimaan mahasiswa baru, layanan informasi akademik ADAK, dan ruang tunggu utama STIEPI Padang di Ulak Karang.',
+    hotspots: [
+      {
+        id: 'hs-lobby-to-minibank',
+        yawDeg: 45,
+        pitchDeg: -4,
+        label: 'Ke Lab Mini Bank →',
+        targetSpotId: 'minibank',
+      },
+      {
+        id: 'hs-lobby-to-library',
+        yawDeg: -55,
+        pitchDeg: -2,
+        label: 'Ke Perpustakaan →',
+        targetSpotId: 'perpustakaan',
+      },
+    ],
   },
   {
     id: 'minibank',
     name: 'Mini Bank & Laboratorium Perbankan',
-    tag: 'LAB PRAKTIK // PERBANKAN',
-    image: '/images/campus/training-offline-lab.jpg',
+    tag: '360° VR // LAB PERBANKAN',
+    image: '/images/tour/minibank-360.jpg',
+    initialYawDeg: 10,
     desc: 'Ruang simulasi operasional teller, customer service, analisis kredit, dan sistem informasi akuntansi perbankan.',
+    hotspots: [
+      {
+        id: 'hs-minibank-to-classroom',
+        yawDeg: 60,
+        pitchDeg: -3,
+        label: 'Ke Smart Classroom →',
+        targetSpotId: 'kuliah',
+      },
+      {
+        id: 'hs-minibank-to-lobby',
+        yawDeg: -140,
+        pitchDeg: -5,
+        label: '← Kembali ke Lobi Utama',
+        targetSpotId: 'lobby',
+      },
+    ],
   },
   {
     id: 'perpustakaan',
     name: 'Perpustakaan & Ruang Baca Digital',
-    tag: 'DIGITAL LIBRARY // RISET',
-    image: '/images/campus/activity-perpustakaan.jpg',
-    desc: 'Koleksi literatur manajemen, akuntansi, perbankan syariah/konvensional, serta akses Ruang Baca Virtual.',
+    tag: '360° VR // DIGITAL LIBRARY',
+    image: '/images/tour/library-360.jpg',
+    initialYawDeg: -15,
+    desc: 'Koleksi literatur manajemen, akuntansi, perbankan syariah/konvensional, serta terminal akses Ruang Baca Virtual.',
+    hotspots: [
+      {
+        id: 'hs-lib-to-classroom',
+        yawDeg: 50,
+        pitchDeg: -3,
+        label: 'Ke Smart Classroom →',
+        targetSpotId: 'kuliah',
+      },
+      {
+        id: 'hs-lib-to-lobby',
+        yawDeg: -135,
+        pitchDeg: -4,
+        label: '← Kembali ke Lobi Utama',
+        targetSpotId: 'lobby',
+      },
+    ],
   },
   {
     id: 'kuliah',
-    name: 'Ruang Kuliah Hybrid & Seminar',
-    tag: 'SMART CLASSROOM',
-    image: '/images/real/kampus-1.jpg',
-    desc: 'Ruang perkuliahan interaktif yang mendukung pembelajaran tatap muka sekaligus Tutorial Webinar (Tuweb).',
+    name: 'Ruang Kuliah Hybrid & Smart Classroom',
+    tag: '360° VR // SMART CLASSROOM',
+    image: '/images/tour/classroom-360.jpg',
+    initialYawDeg: 0,
+    desc: 'Ruang perkuliahan interaktif yang mendukung pembelajaran tatap muka sekaligus siaran langsung Tutorial Webinar (Tuweb).',
+    hotspots: [
+      {
+        id: 'hs-class-to-minibank',
+        yawDeg: -65,
+        pitchDeg: -4,
+        label: '← Ke Lab Mini Bank',
+        targetSpotId: 'minibank',
+      },
+      {
+        id: 'hs-class-to-lib',
+        yawDeg: 75,
+        pitchDeg: -3,
+        label: 'Ke Perpustakaan →',
+        targetSpotId: 'perpustakaan',
+      },
+    ],
   },
 ];
 
@@ -42,127 +124,74 @@ const CAMPUS_MAP_ZONES = [
 ];
 
 export function TurKampusPage() {
-  const [spotIdx, setSpotIdx] = useState(0);
-  const [panX, setPanX] = useState(50);
-  const [dragging, setDragging] = useState(false);
-  const [lastClientX, setLastClientX] = useState(0);
-  const [autoPan, setAutoPan] = useState(true);
-
-  const spot = TOUR_SPOTS[spotIdx];
-
-  useEffect(() => {
-    if (!autoPan || dragging) return;
-    const timer = window.setInterval(() => {
-      setPanX((prev) => (prev >= 95 ? 5 : prev + 0.35));
-    }, 40);
-    return () => window.clearInterval(timer);
-  }, [autoPan, dragging]);
-
-  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    setDragging(true);
-    setLastClientX(e.clientX);
-  };
-
-  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    const delta = e.clientX - lastClientX;
-    setLastClientX(e.clientX);
-    setPanX((prev) => Math.max(0, Math.min(100, prev - delta * 0.2)));
-  };
+  const [spotId, setSpotId] = useState<string>(TOUR_SPOTS[0].id);
+  const spot = TOUR_SPOTS.find((s) => s.id === spotId) ?? TOUR_SPOTS[0];
 
   return (
     <div className="bg-white text-[#18181B]">
       <section className="bg-[#18181B] text-white py-14 sm:py-18">
         <div className="max-w-7xl mx-auto px-6 space-y-3">
-          <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-red-300">
-            TUR KAMPUS // VIRTUAL TOUR 360° &amp; PETA LOKASI
+          <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-blue-300">
+            TUR KAMPUS // VIRTUAL TOUR 360° WEBGL &amp; PETA LOKASI
           </span>
           <h1 className="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">
-            Jelajahi Kampus STIEPI Padang
+            Jelajahi Kampus STIEPI Padang 360°
           </h1>
           <p className="text-sm sm:text-base text-zinc-300 max-w-2xl">
-            Geser tampilan panorama untuk melihat suasana gedung dan fasilitas laboratorium, lalu
-            cek denah zona kampus serta lokasi strategis di Ulak Karang, Padang.
+            Putar kamera 360° ke segala arah (kiri, kanan, atas, bawah), zoom dengan scroll roda
+            mouse, atau klik titik navigasi di dalam ruangan untuk berpindah fasilitas.
           </p>
         </div>
       </section>
 
-      {/* Virtual Tour 360 Panoramic Viewer */}
+      {/* Spherical WebGL 360° Tour */}
       <section className="max-w-7xl mx-auto px-6 py-14 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Compass className="w-5 h-5 text-[#DC171F]" />
+            <Compass className="w-5 h-5 text-[#1D4ED8]" />
             <h2 className="font-display font-extrabold text-2xl uppercase">
-              Virtual Tour Panorama
+              Virtual Tour 360° Interaktif
             </h2>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setAutoPan((v) => !v)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-zinc-300 text-xs font-bold hover:bg-zinc-100 cursor-pointer"
-          >
-            {autoPan ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            {autoPan ? 'Jeda Putar Otomatis' : 'Putar Panorama Otomatis'}
-          </button>
+          <span className="font-mono text-[11px] text-zinc-500">
+            Tip: Klik hotspot melayang di dalam layar 360° untuk pindah ruangan
+          </span>
         </div>
 
-        <div
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={() => setDragging(false)}
-          onPointerLeave={() => setDragging(false)}
-          className="relative h-[380px] sm:h-[480px] rounded-3xl overflow-hidden border border-zinc-200 bg-zinc-900 select-none cursor-grab active:cursor-grabbing shadow-lg"
-        >
-          <div
-            className="w-full h-full bg-cover transition-[background-position] duration-75"
-            style={{
-              backgroundImage: `url(${spot.image})`,
-              backgroundSize: '150% auto',
-              backgroundPosition: `${panX}% center`,
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/30 pointer-events-none" />
+        <Panorama360Viewer
+          imageUrl={spot.image}
+          title={spot.name}
+          tag={spot.tag}
+          description={spot.desc}
+          initialYawDeg={spot.initialYawDeg}
+          hotspots={spot.hotspots}
+          onSelectHotspot={(targetId) => setSpotId(targetId)}
+        />
 
-          <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-            <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur text-white font-mono text-[10px] font-bold uppercase">
-              {spot.tag}
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur text-white font-mono text-[10px]">
-              <MoveHorizontal className="w-3.5 h-3.5" /> Geser Kiri / Kanan
-            </span>
-          </div>
-
-          <div className="absolute bottom-6 left-6 right-6 text-white pointer-events-none">
-            <h3 className="font-display font-extrabold text-2xl sm:text-3xl">{spot.name}</h3>
-            <p className="text-xs sm:text-sm text-zinc-200 mt-1 max-w-2xl">{spot.desc}</p>
-          </div>
-        </div>
-
-        {/* Room Switcher */}
+        {/* Room Switcher Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {TOUR_SPOTS.map((item, idx) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setSpotIdx(idx);
-                setPanX(50);
-              }}
-              className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                idx === spotIdx
-                  ? 'border-[#DC171F] bg-red-50/70 shadow-xs'
-                  : 'border-zinc-200 bg-[#F7F5F0] hover:bg-zinc-100'
-              }`}
-            >
-              <div className="font-mono text-[10px] font-bold text-[#DC171F] uppercase">
-                Titik 0{idx + 1}
-              </div>
-              <div className="font-display font-bold text-xs sm:text-sm text-[#18181B] mt-0.5 line-clamp-1">
-                {item.name}
-              </div>
-            </button>
-          ))}
+          {TOUR_SPOTS.map((item, idx) => {
+            const active = item.id === spot.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSpotId(item.id)}
+                className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
+                  active
+                    ? 'border-[#1D4ED8] bg-blue-50/70 shadow-xs'
+                    : 'border-zinc-200 bg-[#F7F5F0] hover:bg-zinc-100'
+                }`}
+              >
+                <div className="font-mono text-[10px] font-bold text-[#1D4ED8] uppercase">
+                  Ruang 0{idx + 1} • 360°
+                </div>
+                <div className="font-display font-bold text-xs sm:text-sm text-[#18181B] mt-0.5 line-clamp-1">
+                  {item.name}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -171,7 +200,7 @@ export function TurKampusPage() {
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-5 space-y-5">
             <div className="flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-[#DC171F]" />
+              <MapPin className="w-5 h-5 text-[#1D4ED8]" />
               <h2 className="font-display font-extrabold text-2xl uppercase">Peta &amp; Zona Kampus</h2>
             </div>
             <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
@@ -200,7 +229,7 @@ export function TurKampusPage() {
               href="https://maps.google.com/?q=STIE+Perbankan+Indonesia+Padang"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#DC171F] text-white px-5 py-2.5 text-xs font-bold hover:bg-red-700"
+              className="inline-flex items-center gap-2 rounded-full bg-[#1D4ED8] text-white px-5 py-2.5 text-xs font-bold hover:bg-blue-700"
             >
               Buka Lokasi di Google Maps <ExternalLink className="w-3.5 h-3.5" />
             </a>

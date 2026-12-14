@@ -4,8 +4,10 @@ import http from 'node:http';
 import {
   CreateKelasKuliahSchema,
   CreateTahunAkademikSchema,
+  CreateTuitionBillSchema,
   ERROR_CODES,
   SiadakImportKrsSchema,
+  UpdateKelasKuliahSchema,
 } from '@mystiepi/shared';
 import { createApp } from '../src/app.js';
 import { assertValidEnrollmentTransition } from '../src/modules/academic/academic.service.js';
@@ -67,6 +69,67 @@ describe('Fase 1 - Academic Shared Contracts', () => {
       assert.equal(ok.data.rows[0].kode_mk, 'MNJ101');
     }
   });
+
+  it('validates KelasKuliah schedule fields and rejects jam_selesai <= jam_mulai', () => {
+    const basePayload = {
+      mata_kuliah_id: '550e8400-e29b-41d4-a716-446655440000',
+      tahun_akademik_id: '550e8400-e29b-41d4-a716-446655440001',
+      dosen_id: '550e8400-e29b-41d4-a716-446655440002',
+      nama_kelas: 'A',
+      kuota: 40,
+      bobot_presensi: 15,
+      bobot_tugas: 25,
+      bobot_uts: 30,
+      bobot_uas: 30,
+    };
+
+    const badTime = CreateKelasKuliahSchema.safeParse({
+      ...basePayload,
+      hari: 'Senin',
+      jam_mulai: '10:00',
+      jam_selesai: '09:00',
+    });
+    assert.equal(badTime.success, false);
+
+    const badEqualTime = UpdateKelasKuliahSchema.safeParse({
+      hari: 'Selasa',
+      jam_mulai: '08:00',
+      jam_selesai: '08:00',
+    });
+    assert.equal(badEqualTime.success, false);
+
+    const okSchedule = CreateKelasKuliahSchema.safeParse({
+      ...basePayload,
+      metode_pembelajaran: 'Tuweb / Tuton',
+      hari: 'Rabu',
+      jam_mulai: '08:00',
+      jam_selesai: '10:30',
+      lokasi: 'LMS MySTIEPI (Online)',
+      tanggal_mulai: '2026-09-01',
+    });
+    assert.equal(okSchedule.success, true);
+  });
+
+  it('validates CreateTuitionBillSchema and exposes Tahap 1 error codes', () => {
+    assert.equal(ERROR_CODES.TUITION_UNPAID, 'TUITION_UNPAID');
+    assert.equal(ERROR_CODES.TUTON_ACTIVATION_REQUIRED, 'TUTON_ACTIVATION_REQUIRED');
+
+    const badAmount = CreateTuitionBillSchema.safeParse({
+      tahun_akademik_id: '550e8400-e29b-41d4-a716-446655440001',
+      billing_title: 'SPP Semester Ganjil 2026/2027',
+      amount: 0,
+      due_date: '2026-09-30',
+    });
+    assert.equal(badAmount.success, false);
+
+    const okBill = CreateTuitionBillSchema.safeParse({
+      tahun_akademik_id: '550e8400-e29b-41d4-a716-446655440001',
+      billing_title: 'SPP Semester Ganjil 2026/2027',
+      amount: 2500000,
+      due_date: '2026-09-30',
+    });
+    assert.equal(okBill.success, true);
+  });
 });
 
 describe('Fase 1 - Enrollment State Machine', () => {
@@ -112,6 +175,12 @@ describe('Fase 1 - Academic Routes Auth Protection', () => {
       const body = (await res.json()) as { success: boolean; error_code: string };
       assert.equal(body.success, false);
       assert.equal(body.error_code, ERROR_CODES.UNAUTHORIZED);
+
+      const tuitionRes = await fetch(`http://127.0.0.1:${addr.port}/api/v1/billing/admin/tuition`);
+      assert.equal(tuitionRes.status, 401);
+      const tuitionBody = (await tuitionRes.json()) as { success: boolean; error_code: string };
+      assert.equal(tuitionBody.success, false);
+      assert.equal(tuitionBody.error_code, ERROR_CODES.UNAUTHORIZED);
     } finally {
       await new Promise<void>((resolve, reject) => {
         server.close((err) => (err ? reject(err) : resolve()));

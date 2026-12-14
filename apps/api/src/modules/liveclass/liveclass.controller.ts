@@ -39,7 +39,11 @@ export async function joinLiveSessionController(req: Request, res: Response): Pr
     actor.role,
     req.ip
   );
-  return sendSuccess(res, { message: 'Token LiveKit berhasil dibuat', data });
+  const message =
+    data.mode === 'external'
+      ? 'Tautan ruang tatap maya eksternal siap dibuka'
+      : 'Token LiveKit berhasil dibuat';
+  return sendSuccess(res, { message, data });
 }
 
 export async function endLiveSessionController(req: Request, res: Response): Promise<Response> {

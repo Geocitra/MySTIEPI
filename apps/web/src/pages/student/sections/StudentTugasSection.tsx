@@ -120,7 +120,7 @@ export function StudentTugasSection() {
                     </button>
                   )}
                   <Link
-                    to={`/dashboard/kelas/${kelasId}/izin?targetType=tugas&targetId=${t.id}`}
+                    to={`/elearning/kelas/${kelasId}/izin?targetType=tugas&targetId=${t.id}`}
                     className="font-bold text-zinc-600 hover:text-[#18181B] underline"
                   >
                     Ajukan Perpanjangan Tenggat

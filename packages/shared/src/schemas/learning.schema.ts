@@ -29,14 +29,19 @@ export type DispensationKind = (typeof DISPENSATION_KINDS)[number];
 export const DISPENSATION_STATUSES = ['pending', 'approved', 'rejected'] as const;
 export type DispensationStatus = (typeof DISPENSATION_STATUSES)[number];
 
-export const CreateSesiKuliahSchema = z.object({
-  pertemuan_ke: z.coerce.number().int().min(1).max(32),
-  judul: z.string().trim().min(3).max(160),
-  deskripsi: z.string().trim().max(2000).optional(),
-  delivery_mode: z.enum(DELIVERY_MODES).default('ONLINE_ASYNC'),
-  unlock_at: z.coerce.date().optional(),
-  lock_at: z.coerce.date().optional(),
-});
+export const CreateSesiKuliahSchema = z
+  .object({
+    pertemuan_ke: z.coerce.number().int().min(0).max(32),
+    judul: z.string().trim().min(3).max(160),
+    deskripsi: z.string().trim().max(2000).optional(),
+    delivery_mode: z.enum(DELIVERY_MODES).default('ONLINE_ASYNC'),
+    unlock_at: z.coerce.date().optional(),
+    lock_at: z.coerce.date().optional(),
+  })
+  .refine((d) => !d.unlock_at || !d.lock_at || d.lock_at > d.unlock_at, {
+    message: 'lock_at harus lebih lambat dari unlock_at',
+    path: ['lock_at'],
+  });
 
 export const CreateBahanAjarSchema = z.object({
   mata_kuliah_id: z.string().uuid(),
@@ -118,6 +123,7 @@ export const CreateDispensasiSchema = z.object({
 export const ReviewDispensasiSchema = z
   .object({
     status: z.enum(['approved', 'rejected']),
+    target_type: z.enum(DISPENSATION_TARGET_TYPES).optional(),
     extended_deadline_at: z.coerce.date().optional(),
     catatan_reviewer: z.string().trim().max(1000).optional(),
   })
@@ -127,11 +133,48 @@ export const ReviewDispensasiSchema = z
       message: 'Alasan penolakan wajib diisi minimal 3 karakter',
       path: ['catatan_reviewer'],
     }
+  )
+  .refine(
+    (d) =>
+      !(d.status === 'approved' && d.target_type === 'tugas') ||
+      d.extended_deadline_at instanceof Date,
+    {
+      message:
+        'Perpanjangan tenggat (extended_deadline_at) wajib diisi saat menyetujui dispensasi tugas',
+      path: ['extended_deadline_at'],
+    }
   );
+
+export const BulkPresensiRowSchema = z.object({
+  nim: z.string().trim().min(3, 'NIM minimal 3 karakter').max(30),
+  status: z.enum(PRESENSI_STATUSES).default('hadir'),
+  late_minutes: z.coerce.number().int().min(0).max(600).default(0),
+});
+
+export const BulkImportPresensiSchema = z.object({
+  rows: z.array(BulkPresensiRowSchema).min(1, 'Minimal 1 baris presensi wajib diisi').max(500),
+});
+
+export const InitTutonTemplateSchema = z.object({
+  include_pendahuluan: z.boolean().default(true),
+  delivery_mode: z.enum(DELIVERY_MODES).default('ONLINE_ASYNC'),
+});
+
+export const SubmitTutorFeedbackSchema = z.object({
+  rating_penguasaan: z.coerce.number().int().min(1).max(5),
+  rating_respon: z.coerce.number().int().min(1).max(5),
+  rating_keaktifan: z.coerce.number().int().min(1).max(5),
+  komentar: z.string().trim().max(2000).optional(),
+});
+
+export type InitTutonTemplateInput = z.infer<typeof InitTutonTemplateSchema>;
+export type SubmitTutorFeedbackInput = z.infer<typeof SubmitTutorFeedbackSchema>;
 
 export type CreateSesiKuliahInput = z.infer<typeof CreateSesiKuliahSchema>;
 export type CreateBahanAjarInput = z.infer<typeof CreateBahanAjarSchema>;
 export type RecordPresensiInput = z.infer<typeof RecordPresensiSchema>;
+export type BulkPresensiRowInput = z.infer<typeof BulkPresensiRowSchema>;
+export type BulkImportPresensiInput = z.infer<typeof BulkImportPresensiSchema>;
 export type CreateTugasInput = z.infer<typeof CreateTugasSchema>;
 export type SubmitTugasInput = z.infer<typeof SubmitTugasSchema>;
 export type GradeTugasInput = z.infer<typeof GradeTugasSchema>;

@@ -40,6 +40,18 @@ enum EnrollmentStatus {
   dropped
 }
 
+enum StudyServiceScheme {
+  SIPAS_NON_TTM
+  SIPAS_TTM
+  REGULER_NON_PAKET
+}
+
+enum EnrollmentKind {
+  PAKET
+  REGULER
+  ULANG
+}
+
 enum DeliveryMode {
   ONLINE_ASYNC
   ONLINE_SYNC
@@ -66,6 +78,7 @@ enum PresensiSource {
   akses_materi
   manual_dosen
   dispensasi
+  system_auto
 }
 
 enum SubmissionStatus {
@@ -95,6 +108,11 @@ enum DispensationStatus {
 enum DiscussionType {
   grup_kelas
   forum_sesi
+}
+
+enum GradingMode {
+  CAMPUS_HYBRID
+  UT_TUTON
 }
 
 enum LiveSessionStatus {
@@ -195,7 +213,6 @@ enum TransactionItemType {
   CERTIFICATION
   ACADEMY_COURSE
   TUITION
-  EVENT_TICKET
 }
 
 enum TransactionStatus {
@@ -223,7 +240,6 @@ enum PmbJalur {
 }
 
 enum PmbStatus {
-  draft
   pending_payment
   verified
   revision_needed
@@ -261,6 +277,13 @@ enum PublicDocCategory {
   LAPORAN_AMI
   LAPORAN_KEUANGAN
   KALENDER_AKADEMIK
+  EBOOK_UMUM
+}
+
+enum MataKuliahCategory {
+  INTI
+  NON_INTI
+  PILIHAN
 }
 
 enum CmsPostType {
@@ -317,6 +340,8 @@ model User {
   verifiedPraAsesmens      SertifikasiEnrollment[]   @relation("PraAsesmenVerifier")
   verifiedMahasiswaDocs    MahasiswaDocument[]       @relation("MahasiswaDocVerifier")
   createdCalendarEvents    AcademicCalendarEvent[]   @relation("CalendarEventCreator")
+  materialAccesses         MaterialAccess[]
+  gradedForumScores        ForumScore[]              @relation("ForumScoreGrader")
 
   @@index([primaryRole, isActive])
   @@map("users")
@@ -335,6 +360,7 @@ model RefreshToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([expiresAt])
   @@map("refresh_tokens")
 }
 
@@ -386,7 +412,12 @@ model MahasiswaProfile {
   angkatan           Int
   statusAkademik     AcademicStatus @default(aktif) @map("status_akademik")
   dosenPaId          String?        @map("dosen_pa_id") @db.Uuid
-  layananStudi       String?        @default("Reguler") @map("layanan_studi") @db.VarChar(60)
+  skemaLayanan       StudyServiceScheme @default(SIPAS_NON_TTM) @map("skema_layanan")
+  wilayahUjian       String?            @map("wilayah_ujian") @db.VarChar(80)
+  skemaUjian         String?            @map("skema_ujian") @db.VarChar(40)
+  sksMaksimal        Int                @default(24) @map("sks_maksimal")
+  sksAlihKredit      Int                @default(0) @map("sks_alih_kredit")
+  layananStudi       String?            @default("Reguler") @map("layanan_studi") @db.VarChar(60)
   unitKampus         String?        @default("Kampus Pusat - STIEPI") @map("unit_kampus") @db.VarChar(120)
   pokjar             String?        @db.VarChar(120)
   masaRegistrasiAwal String?        @map("masa_registrasi_awal") @db.VarChar(40)
@@ -401,10 +432,12 @@ model MahasiswaProfile {
   submissions        TugasSubmission[]
   dispensasis        IzinDispensasi[]
   dataChangeRequests DataChangeRequest[]
-  biodata            MahasiswaBiodata?
-  documents          MahasiswaDocument[]
+  biodata                  MahasiswaBiodata?
+  documents                MahasiswaDocument[]
+  tutorFeedbackSubmissions TutorFeedbackSubmission[]
 
   @@index([prodiId, angkatan])
+  @@index([dosenPaId])
   @@map("mahasiswa_profiles")
 }
 
@@ -431,9 +464,11 @@ model AcademicPolicy {
   attendanceOpenBeforeMin Int                   @default(15) @map("attendance_open_before_min")
   attendanceToleranceMin  Int                   @default(15) @map("attendance_tolerance_min")
   lateSubmissionMode    LateSubmissionMode    @default(require_approval) @map("late_submission_mode")
-  latePenaltyPerDay     Int                   @default(10) @map("late_penalty_per_day")
-  examGracePeriodSec    Int                   @default(60) @map("exam_grace_period_sec")
-  gradingScaleJson      Json                  @map("grading_scale_json")
+  latePenaltyPerDay       Int                   @default(10) @map("late_penalty_per_day")
+  examGracePeriodSec      Int                   @default(60) @map("exam_grace_period_sec")
+  requireTutonActivation       Boolean               @default(false) @map("require_tuton_activation")
+  enforceSessionAttendanceGate Boolean               @default(false) @map("enforce_session_attendance_gate")
+  gradingScaleJson             Json                  @map("grading_scale_json")
   isDefault             Boolean               @default(false) @map("is_default")
   createdAt             DateTime              @default(now()) @map("created_at")
   updatedAt             DateTime              @updatedAt @map("updated_at")
@@ -482,17 +517,21 @@ model MataKuliah {
   prodiId       String   @map("prodi_id") @db.Uuid
   kodeMk        String   @unique @map("kode_mk") @db.VarChar(25)
   namaMk        String   @map("nama_mk") @db.VarChar(120)
-  sks           Int
-  semesterPaket Int      @map("semester_paket")
-  deskripsi     String?  @db.Text
-  isActive      Boolean  @default(true) @map("is_active")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  sks            Int
+  semesterPaket  Int                @map("semester_paket")
+  kategoriMk     MataKuliahCategory @default(INTI) @map("kategori_mk")
+  kodeWaktuUjian String?            @map("kode_waktu_ujian") @db.VarChar(10)
+  kodeSetaraLama String?            @map("kode_setara_lama") @db.VarChar(25)
+  deskripsi      String?            @db.Text
+  isActive       Boolean            @default(true) @map("is_active")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
 
-  prodi        ProgramStudi  @relation(fields: [prodiId], references: [id], onDelete: Restrict)
+  prodi        ProgramStudi         @relation(fields: [prodiId], references: [id], onDelete: Restrict)
   kelasKuliahs KelasKuliah[]
   bahanAjars   BahanAjar[]
   bankSoals    BankSoal[]
+  documents    MataKuliahDocument[]
 
   @@index([prodiId, semesterPaket])
   @@map("mata_kuliahs")
@@ -505,10 +544,14 @@ model KelasKuliah {
   dosenId         String   @map("dosen_id") @db.Uuid
   namaKelas       String   @map("nama_kelas") @db.VarChar(30)
   kuota           Int
-  bobotPresensi   Int      @default(15) @map("bobot_presensi")
-  bobotTugas      Int      @default(25) @map("bobot_tugas")
-  bobotUts        Int      @default(30) @map("bobot_uts")
-  bobotUas           Int       @default(30) @map("bobot_uas")
+  bobotPresensi              Int         @default(15) @map("bobot_presensi")
+  bobotTugas                 Int         @default(25) @map("bobot_tugas")
+  bobotUts                   Int         @default(30) @map("bobot_uts")
+  bobotUas                   Int         @default(30) @map("bobot_uas")
+  gradingMode                GradingMode @default(CAMPUS_HYBRID) @map("grading_mode")
+  bobotDiskusi               Int         @default(0) @map("bobot_diskusi")
+  tutonContributionPercent   Int         @default(30) @map("tuton_contribution_percent")
+  minUasForTuton             Int         @default(30) @map("min_uas_for_tuton")
   metodePembelajaran String?   @default("Tuweb / Tuton") @map("metode_pembelajaran") @db.VarChar(60)
   hari               String?   @db.VarChar(20)
   jamMulai           String?   @map("jam_mulai") @db.VarChar(10)
@@ -528,11 +571,15 @@ model KelasKuliah {
   dispensasis   IzinDispensasi[]
   discussions   Discussion[]
   liveSessions  LiveSession[]
-  exams         Exam[]
-  announcements Announcement[]
+  exams                    Exam[]
+  announcements            Announcement[]
+  forumScores              ForumScore[]
+  tutorFeedbackSubmissions TutorFeedbackSubmission[]
+  tutorFeedbacks           TutorFeedback[]
 
   @@unique([mataKuliahId, tahunAkademikId, namaKelas])
   @@index([tahunAkademikId, dosenId])
+  @@index([dosenId])
   @@map("kelas_kuliahs")
 }
 
@@ -541,18 +588,25 @@ model Enrollment {
   mahasiswaId  String           @map("mahasiswa_id") @db.Uuid
   kelasId      String           @map("kelas_id") @db.Uuid
   status           EnrollmentStatus @default(draft)
-  enrolledAt       DateTime         @default(now()) @map("enrolled_at")
-  approvedAt       DateTime?        @map("approved_at")
-  tutonActivatedAt DateTime?        @map("tuton_activated_at")
-  droppedAt        DateTime?        @map("dropped_at")
-  updatedAt    DateTime         @updatedAt @map("updated_at")
+  jenisPengambilan EnrollmentKind   @default(REGULER) @map("jenis_pengambilan")
+  ikutTuton        Boolean          @default(true) @map("ikut_tuton")
+  registrationTxId String?          @map("registration_tx_id") @db.Uuid
+  enrolledAt           DateTime         @default(now()) @map("enrolled_at")
+  approvedAt           DateTime?        @map("approved_at")
+  tutonActivatedAt     DateTime?        @map("tuton_activated_at")
+  tataTertibAcceptedAt DateTime?        @map("tata_tertib_accepted_at")
+  droppedAt            DateTime?        @map("dropped_at")
+  updatedAt            DateTime         @updatedAt @map("updated_at")
 
-  mahasiswa  MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
-  kelas      KelasKuliah      @relation(fields: [kelasId], references: [id], onDelete: Restrict)
-  nilaiAkhir NilaiAkhir?
+  mahasiswa      MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
+  kelas          KelasKuliah      @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  registrationTx Transaction?     @relation("EnrollmentRegistrationTx", fields: [registrationTxId], references: [id], onDelete: SetNull)
+  nilaiAkhir     NilaiAkhir?
+  forumScores    ForumScore[]
 
   @@unique([mahasiswaId, kelasId])
   @@index([kelasId, status])
+  @@index([registrationTxId])
   @@map("enrollments")
 }
 
@@ -573,6 +627,8 @@ model Announcement {
 
   @@index([targetRole, publishedAt])
   @@index([kelasId, publishedAt])
+  @@index([prodiId])
+  @@index([createdById])
   @@map("announcements")
 }
 
@@ -597,6 +653,7 @@ model SesiKuliah {
   tugasList    Tugas[]
   discussions  Discussion[]
   liveSessions LiveSession[]
+  exams        Exam[]
 
   @@unique([kelasId, pertemuanKe])
   @@map("sesi_kuliahs")
@@ -614,13 +671,31 @@ model BahanAjar {
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
 
-  mataKuliah MataKuliah  @relation(fields: [mataKuliahId], references: [id], onDelete: Restrict)
-  sesi       SesiKuliah? @relation(fields: [sesiId], references: [id], onDelete: SetNull)
-  uploadedBy User        @relation("BahanAjarUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  mataKuliah       MataKuliah       @relation(fields: [mataKuliahId], references: [id], onDelete: Restrict)
+  sesi             SesiKuliah?      @relation(fields: [sesiId], references: [id], onDelete: SetNull)
+  uploadedBy       User             @relation("BahanAjarUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  materialAccesses MaterialAccess[]
 
   @@index([mataKuliahId, isLibraryMaster])
   @@index([sesiId])
+  @@index([uploadedById])
   @@map("bahan_ajars")
+}
+
+model MaterialAccess {
+  id              String   @id @default(uuid()) @db.Uuid
+  bahanAjarId     String   @map("bahan_ajar_id") @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  firstAccessedAt DateTime @default(now()) @map("first_accessed_at")
+  lastAccessedAt  DateTime @updatedAt @map("last_accessed_at")
+  accessCount     Int      @default(1) @map("access_count")
+
+  bahanAjar BahanAjar @relation(fields: [bahanAjarId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([bahanAjarId, userId])
+  @@index([userId])
+  @@map("material_accesses")
 }
 
 model Presensi {
@@ -660,6 +735,7 @@ model Tugas {
   submissions TugasSubmission[]
 
   @@index([kelasId, deadlineAt])
+  @@index([sesiId])
   @@map("tugas")
 }
 
@@ -687,6 +763,7 @@ model TugasSubmission {
 
   @@unique([tugasId, mahasiswaId])
   @@index([mahasiswaId, status])
+  @@index([gradedById])
   @@map("tugas_submissions")
 }
 
@@ -713,6 +790,8 @@ model IzinDispensasi {
 
   @@index([kelasId, status])
   @@index([mahasiswaId, targetType, targetId])
+  @@index([targetType, targetId])
+  @@index([reviewedById])
   @@map("izin_dispensasis")
 }
 
@@ -722,14 +801,18 @@ model Discussion {
   sesiId    String?        @map("sesi_id") @db.Uuid
   nama      String         @db.VarChar(120)
   tipe      DiscussionType @default(grup_kelas)
+  lockAt    DateTime?      @map("lock_at")
+  isGraded  Boolean        @default(false) @map("is_graded")
   createdAt DateTime       @default(now()) @map("created_at")
   updatedAt DateTime       @updatedAt @map("updated_at")
 
-  kelas    KelasKuliah   @relation(fields: [kelasId], references: [id], onDelete: Restrict)
-  sesi     SesiKuliah?   @relation(fields: [sesiId], references: [id], onDelete: SetNull)
-  messages ChatMessage[]
+  kelas       KelasKuliah   @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  sesi        SesiKuliah?   @relation(fields: [sesiId], references: [id], onDelete: SetNull)
+  messages    ChatMessage[]
+  forumScores ForumScore[]
 
   @@index([kelasId, tipe])
+  @@index([sesiId])
   @@map("discussions")
 }
 
@@ -745,6 +828,7 @@ model ChatMessage {
   sender     User       @relation(fields: [senderId], references: [id], onDelete: Restrict)
 
   @@index([discussionId, createdAt])
+  @@index([senderId])
   @@map("chat_messages")
 }
 
@@ -762,6 +846,7 @@ model PrivateChatMessage {
 
   @@index([roomKey, createdAt])
   @@index([recipientId, isRead])
+  @@index([senderId])
   @@map("private_chat_messages")
 }
 
@@ -772,10 +857,11 @@ model LiveSession {
   judul        String            @db.VarChar(160)
   roomName     String            @unique @map("room_name") @db.VarChar(120)
   scheduledAt  DateTime          @map("scheduled_at")
-  startedAt    DateTime?         @map("started_at")
-  endedAt      DateTime?         @map("ended_at")
-  recordingUrl String?           @map("recording_url") @db.VarChar(500)
-  status       LiveSessionStatus @default(scheduled)
+  startedAt       DateTime?         @map("started_at")
+  endedAt         DateTime?         @map("ended_at")
+  recordingUrl    String?           @map("recording_url") @db.VarChar(500)
+  externalJoinUrl String?           @map("external_join_url") @db.VarChar(500)
+  status          LiveSessionStatus @default(scheduled)
   createdById  String            @map("created_by_id") @db.Uuid
   createdAt    DateTime          @default(now()) @map("created_at")
   updatedAt    DateTime          @updatedAt @map("updated_at")
@@ -785,6 +871,8 @@ model LiveSession {
   createdBy User        @relation("LiveSessionCreator", fields: [createdById], references: [id], onDelete: Restrict)
 
   @@index([kelasId, scheduledAt])
+  @@index([sesiId])
+  @@index([createdById])
   @@map("live_sessions")
 }
 
@@ -792,7 +880,9 @@ model NilaiAkhir {
   id             String    @id @default(uuid()) @db.Uuid
   enrollmentId   String    @unique @map("enrollment_id") @db.Uuid
   skorPresensi   Decimal   @default(0) @map("skor_presensi") @db.Decimal(5, 2)
+  skorDiskusi    Decimal   @default(0) @map("skor_diskusi") @db.Decimal(5, 2)
   skorTugas      Decimal   @default(0) @map("skor_tugas") @db.Decimal(5, 2)
+  skorTuton      Decimal   @default(0) @map("skor_tuton") @db.Decimal(5, 2)
   skorUts        Decimal   @default(0) @map("skor_uts") @db.Decimal(5, 2)
   skorUas        Decimal   @default(0) @map("skor_uas") @db.Decimal(5, 2)
   skorTotal      Decimal   @default(0) @map("skor_total") @db.Decimal(5, 2)
@@ -811,7 +901,60 @@ model NilaiAkhir {
   enrollment  Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
   finalizedBy User?      @relation("NilaiFinalizer", fields: [finalizedById], references: [id], onDelete: Restrict)
 
+  @@index([finalizedById])
   @@map("nilai_akhirs")
+}
+
+model ForumScore {
+  id            String   @id @default(uuid()) @db.Uuid
+  kelasId       String   @map("kelas_id") @db.Uuid
+  discussionId  String   @map("discussion_id") @db.Uuid
+  enrollmentId  String   @map("enrollment_id") @db.Uuid
+  nilai         Decimal  @db.Decimal(5, 2)
+  feedbackDosen String?  @map("feedback_dosen") @db.Text
+  gradedById    String   @map("graded_by_id") @db.Uuid
+  gradedAt      DateTime @default(now()) @map("graded_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  kelas      KelasKuliah @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  discussion Discussion  @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  enrollment Enrollment  @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  gradedBy   User        @relation("ForumScoreGrader", fields: [gradedById], references: [id], onDelete: Restrict)
+
+  @@unique([discussionId, enrollmentId])
+  @@index([kelasId, enrollmentId])
+  @@index([enrollmentId])
+  @@index([gradedById])
+  @@map("forum_scores")
+}
+
+model TutorFeedbackSubmission {
+  id          String   @id @default(uuid()) @db.Uuid
+  kelasId     String   @map("kelas_id") @db.Uuid
+  mahasiswaId String   @map("mahasiswa_id") @db.Uuid
+  submittedAt DateTime @default(now()) @map("submitted_at")
+
+  kelas     KelasKuliah      @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  mahasiswa MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Cascade)
+
+  @@unique([kelasId, mahasiswaId])
+  @@index([mahasiswaId])
+  @@map("tutor_feedback_submissions")
+}
+
+model TutorFeedback {
+  id               String   @id @default(uuid()) @db.Uuid
+  kelasId          String   @map("kelas_id") @db.Uuid
+  ratingPenguasaan Int      @map("rating_penguasaan")
+  ratingRespon     Int      @map("rating_respon")
+  ratingKeaktifan  Int      @map("rating_keaktifan")
+  komentar         String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  kelas KelasKuliah @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+
+  @@index([kelasId])
+  @@map("tutor_feedbacks")
 }
 
 model SkemaSertifikasi {
@@ -852,6 +995,7 @@ model SkemaSertifikasi {
 
   @@index([academyCategory, certificateType, isPublished])
   @@index([programKind, deliveryMode, targetAudience, isPublished])
+  @@index([prerequisiteSkemaId])
   @@map("skema_sertifikasis")
 }
 
@@ -880,6 +1024,9 @@ model SertifikasiEnrollment {
 
   @@unique([userId, skemaId])
   @@index([status])
+  @@index([skemaId])
+  @@index([transactionId])
+  @@index([praAsesmenVerifiedById])
   @@map("sertifikasi_enrollments")
 }
 
@@ -897,6 +1044,7 @@ model SkemaAssessor {
 
   @@unique([skemaId, userId])
   @@index([userId])
+  @@index([assignedById])
   @@map("skema_assessors")
 }
 
@@ -918,6 +1066,8 @@ model TrainingAttendance {
   verifiedBy User?                 @relation("TrainingVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
 
   @@index([skemaId, status])
+  @@index([userId])
+  @@index([verifiedById])
   @@map("training_attendances")
 }
 
@@ -931,6 +1081,7 @@ model BankSoal {
   opsiJson     Json?    @map("opsi_json")
   kunciJawaban String   @map("kunci_jawaban") @db.Text
   bobotPoin    Int      @default(1) @map("bobot_poin")
+  isArchived   Boolean  @default(false) @map("is_archived")
   createdById  String   @map("created_by_id") @db.Uuid
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
@@ -943,12 +1094,14 @@ model BankSoal {
   @@index([skemaId])
   @@index([mataKuliahId])
   @@index([pmbPeriodId])
+  @@index([createdById])
   @@map("bank_soals")
 }
 
 model Exam {
   id           String   @id @default(uuid()) @db.Uuid
   kelasId      String?  @map("kelas_id") @db.Uuid
+  sesiId       String?  @map("sesi_id") @db.Uuid
   skemaId      String?  @map("skema_id") @db.Uuid
   pmbPeriodId  String?  @map("pmb_period_id") @db.Uuid
   jenis        ExamType
@@ -965,14 +1118,17 @@ model Exam {
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   kelas     KelasKuliah?      @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  sesi      SesiKuliah?       @relation(fields: [sesiId], references: [id], onDelete: SetNull)
   skema     SkemaSertifikasi? @relation(fields: [skemaId], references: [id], onDelete: Restrict)
   pmbPeriod PmbPeriod?        @relation(fields: [pmbPeriodId], references: [id], onDelete: Restrict)
   createdBy User              @relation("ExamCreator", fields: [createdById], references: [id], onDelete: Restrict)
   attempts  ExamAttempt[]
 
   @@index([kelasId, jenis])
+  @@index([sesiId])
   @@index([skemaId, jenis])
   @@index([pmbPeriodId, jenis])
+  @@index([createdById])
   @@map("exams")
 }
 
@@ -1002,6 +1158,8 @@ model ExamAttempt {
 
   @@unique([examId, userId, attemptNo])
   @@index([status, expiresAt])
+  @@index([userId])
+  @@index([reviewedById])
   @@map("exam_attempts")
 }
 
@@ -1025,6 +1183,7 @@ model Certificate {
   examAttempt ExamAttempt?     @relation(fields: [examAttemptId], references: [id], onDelete: Restrict)
 
   @@index([userId, status])
+  @@index([skemaId])
   @@map("certificates")
 }
 
@@ -1053,12 +1212,16 @@ model Transaction {
   user                   User?                   @relation("TransactionBuyer", fields: [userId], references: [id], onDelete: Restrict)
   growthPartnerUser      User?                   @relation("GrowthPartnerReferrer", fields: [growthPartnerUserId], references: [id], onDelete: SetNull)
   tahunAkademik          TahunAkademik?          @relation(fields: [tahunAkademikId], references: [id], onDelete: SetNull)
-  sertifikasiEnrollments SertifikasiEnrollment[]
-  pmbApplicants          PmbApplicant[]
+  sertifikasiEnrollments  SertifikasiEnrollment[]
+  registrationEnrollments Enrollment[]            @relation("EnrollmentRegistrationTx")
+  pmbApplicants           PmbApplicant[]
   pmbReRegistrations     PmbApplicant[]          @relation("PmbReRegistrationTx")
 
   @@index([userId, status])
   @@index([growthPartnerUserId, commissionStatus])
+  @@index([itemType, itemId])
+  @@index([status, dueDate])
+  @@index([tahunAkademikId])
   @@map("transactions")
 }
 
@@ -1082,6 +1245,7 @@ model PmbPeriod {
   exams         Exam[]
 
   @@index([isActive, openAt, closeAt])
+  @@index([tahunAkademikId])
   @@map("pmb_periods")
 }
 
@@ -1125,6 +1289,11 @@ model PmbApplicant {
   @@unique([periodId, email])
   @@unique([periodId, nik])
   @@index([status])
+  @@index([userId])
+  @@index([prodiPilihan1Id])
+  @@index([prodiPilihan2Id])
+  @@index([transactionId])
+  @@index([reRegistrationTxId])
   @@map("pmb_applicants")
 }
 
@@ -1150,6 +1319,8 @@ model PublicTicket {
   handledBy User? @relation("TicketHandler", fields: [handledById], references: [id], onDelete: Restrict)
 
   @@index([kategori, status])
+  @@index([userId])
+  @@index([handledById])
   @@map("public_tickets")
 }
 
@@ -1170,24 +1341,49 @@ model DataChangeRequest {
   reviewedBy User?            @relation("DataChangeReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
 
   @@index([status, createdAt])
+  @@index([mahasiswaId])
+  @@index([reviewedById])
   @@map("data_change_requests")
 }
 
 model PublicDocument {
-  id          String            @id @default(uuid()) @db.Uuid
-  kategori    PublicDocCategory
-  judul       String            @db.VarChar(160)
-  deskripsi   String?           @db.Text
-  fileUrl     String            @map("file_url") @db.VarChar(500)
-  isPublished Boolean           @default(true) @map("is_published")
-  createdById String            @map("created_by_id") @db.Uuid
-  createdAt   DateTime          @default(now()) @map("created_at")
-  updatedAt   DateTime          @updatedAt @map("updated_at")
+  id            String            @id @default(uuid()) @db.Uuid
+  kategori      PublicDocCategory
+  judul         String            @db.VarChar(160)
+  deskripsi     String?           @db.Text
+  fileUrl       String            @map("file_url") @db.VarChar(500)
+  kodeBahanAjar String?           @unique @map("kode_bahan_ajar") @db.VarChar(30)
+  edisi         String?           @db.VarChar(20)
+  jumlahModul   Int?              @map("jumlah_modul")
+  isbn          String?           @db.VarChar(30)
+  tinjauanUrl   String?           @map("tinjauan_url") @db.VarChar(500)
+  daftarIsiUrl  String?           @map("daftar_isi_url") @db.VarChar(500)
+  isPublished   Boolean           @default(true) @map("is_published")
+  createdById   String            @map("created_by_id") @db.Uuid
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
 
-  createdBy User @relation("PublicDocCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy   User                 @relation("PublicDocCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  mataKuliahs MataKuliahDocument[]
 
   @@index([kategori, isPublished])
+  @@index([createdById])
   @@map("public_documents")
+}
+
+model MataKuliahDocument {
+  id               String   @id @default(uuid()) @db.Uuid
+  mataKuliahId     String   @map("mata_kuliah_id") @db.Uuid
+  publicDocumentId String   @map("public_document_id") @db.Uuid
+  isPrimary        Boolean  @default(true) @map("is_primary")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  mataKuliah     MataKuliah     @relation(fields: [mataKuliahId], references: [id], onDelete: Cascade)
+  publicDocument PublicDocument @relation(fields: [publicDocumentId], references: [id], onDelete: Cascade)
+
+  @@unique([mataKuliahId, publicDocumentId])
+  @@index([publicDocumentId])
+  @@map("mata_kuliah_documents")
 }
 
 model CmsPost {
@@ -1207,6 +1403,7 @@ model CmsPost {
   createdBy User @relation("CmsPostCreator", fields: [createdById], references: [id], onDelete: Restrict)
 
   @@index([tipe, isPublished, publishedAt])
+  @@index([createdById])
   @@map("cms_posts")
 }
 
@@ -1295,6 +1492,8 @@ model MahasiswaDocument {
   verifiedBy User?            @relation("MahasiswaDocVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
 
   @@unique([mahasiswaId, jenisDokumen])
+  @@index([status])
+  @@index([verifiedById])
   @@map("mahasiswa_documents")
 }
 
@@ -1324,5 +1523,6 @@ model AcademicCalendarEvent {
   createdBy     User          @relation("CalendarEventCreator", fields: [createdById], references: [id], onDelete: Restrict)
 
   @@index([tahunAkademikId, tanggalMulai, tanggalSelesai])
+  @@index([createdById])
   @@map("academic_calendar_events")
 }

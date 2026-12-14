@@ -51,10 +51,12 @@ export async function trackTicketPublic(ticketNumber: string) {
   const ticket = await prisma.publicTicket.findUnique({
     where: { ticketNumber },
     select: {
+      id: true,
       ticketNumber: true,
       kategori: true,
       isAnonymous: true,
       subjek: true,
+      deskripsi: true,
       status: true,
       responseText: true,
       respondedAt: true,

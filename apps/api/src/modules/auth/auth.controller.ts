@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import {
   ERROR_CODES,
+  type ChangePasswordInput,
   type LoginInput,
   type RegisterPublicInput,
   type UpdatePublicProfileInput,
@@ -132,5 +133,20 @@ export async function updateMyAvatarController(req: Request, res: Response): Pro
   return sendSuccess(res, {
     message: 'Foto profil berhasil diperbarui',
     data: profile,
+  });
+}
+
+export async function changePasswordController(req: Request, res: Response): Promise<Response> {
+  if (!req.user) {
+    throw new AppError(401, ERROR_CODES.UNAUTHORIZED, 'Autentikasi diperlukan');
+  }
+  const result = await authService.changePassword(req.user.id, req.body as ChangePasswordInput, {
+    ipAddress: req.ip ?? null,
+    userAgent: req.get('user-agent') ?? null,
+  });
+  setRefreshCookie(res, result.refreshToken);
+  return sendSuccess(res, {
+    message: 'Password berhasil diperbarui',
+    data: { changed: result.changed, access_token: result.accessToken },
   });
 }

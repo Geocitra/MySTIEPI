@@ -105,7 +105,7 @@ export function StudentUjianSection() {
                 </div>
                 {isOpen ? (
                   <Link
-                    to={`/dashboard/exam/${ex.id}`}
+                    to={`/ujian/${ex.id}`}
                     className={`px-4 py-2.5 rounded-full font-mono text-xs font-bold uppercase shrink-0 ${
                       isTryout
                         ? 'bg-[#DC171F] text-white hover:bg-red-700'

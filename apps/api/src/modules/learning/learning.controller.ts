@@ -1,14 +1,17 @@
 import type { Request, Response } from 'express';
 import {
   ERROR_CODES,
+  type BulkImportPresensiInput,
   type ControlSesiAttendanceInput,
   type CreateBahanAjarInput,
   type CreateSesiKuliahInput,
   type CreateTugasInput,
   type GradeTugasInput,
+  type InitTutonTemplateInput,
   type RecordPresensiInput,
   type SaveBapInput,
   type SubmitTugasInput,
+  type SubmitTutorFeedbackInput,
 } from '@mystiepi/shared';
 import { AppError } from '../../shared/errors/AppError.js';
 import { sendSuccess } from '../../shared/utils/response.js';
@@ -22,8 +25,43 @@ function getActor(req: Request) {
 }
 
 export async function listSesiByKelasController(req: Request, res: Response): Promise<Response> {
-  const data = await learningService.listSesiByKelas(req.params.kelasId as string);
+  const actor = getActor(req);
+  const data = await learningService.listSesiByKelas(
+    req.params.kelasId as string,
+    actor.id,
+    actor.role
+  );
   return sendSuccess(res, { message: 'Daftar sesi kuliah', data });
+}
+
+export async function initTutonTemplateController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.initTutonTemplate(
+    req.params.kelasId as string,
+    actor.id,
+    actor.role,
+    req.body as InitTutonTemplateInput,
+    req.ip
+  );
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: 'Template Tuton (Sesi 0–8 & Forum Diskusi) diinisialisasi',
+    data,
+  });
+}
+
+export async function trackBahanAjarAccessController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.trackBahanAjarAccess(
+    req.params.id as string,
+    actor.id,
+    actor.role,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Akses bahan ajar tercatat', data });
 }
 
 export async function createSesiKuliahController(req: Request, res: Response): Promise<Response> {
@@ -97,6 +135,14 @@ export async function getSesiPresensiRosterController(
   return sendSuccess(res, { message: 'Daftar hadir sesi', data });
 }
 
+export async function getKelasPresensiMatrixController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const data = await learningService.getKelasAttendanceMatrix(req.params.kelasId as string);
+  return sendSuccess(res, { message: 'Matriks rekap kehadiran kelas', data });
+}
+
 export async function controlSesiAttendanceController(
   req: Request,
   res: Response
@@ -110,6 +156,21 @@ export async function controlSesiAttendanceController(
     req.ip
   );
   return sendSuccess(res, { message: 'Kontrol presensi sesi diperbarui', data });
+}
+
+export async function bulkImportSesiPresensiController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.bulkImportSesiPresensi(
+    req.params.id as string,
+    actor.id,
+    actor.role,
+    req.body as BulkImportPresensiInput,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Rekap presensi massal berhasil diproses', data });
 }
 
 export async function saveSesiBapController(req: Request, res: Response): Promise<Response> {
@@ -185,4 +246,35 @@ export async function getAdminBapRecapController(
 ): Promise<Response> {
   const data = await learningService.getAdminBapRecap();
   return sendSuccess(res, { message: 'Rekap BAP & pengajaran kelas', data });
+}
+
+export async function getTutorFeedbackController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.getTutorFeedbackSummary(
+    req.params.kelasId as string,
+    actor.id,
+    actor.role
+  );
+  return sendSuccess(res, { message: 'Status evaluasi tutor kelas', data });
+}
+
+export async function submitTutorFeedbackController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.submitAnonymousTutorFeedback(
+    req.params.kelasId as string,
+    actor.id,
+    req.body as SubmitTutorFeedbackInput,
+    req.ip
+  );
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: 'Evaluasi tutor anonim berhasil dikirim',
+    data,
+  });
 }

@@ -125,6 +125,7 @@ export const CreateBankSoalSchema = z.object({
 export const CreateExamSchema = z
   .object({
     kelas_id: z.string().uuid().optional(),
+    sesi_id: z.string().uuid().optional(),
     skema_id: z.string().uuid().optional(),
     pmb_period_id: z.string().uuid().optional(),
     jenis: z.enum(EXAM_TYPES),
@@ -160,8 +161,9 @@ export const GradeAssessorAttemptSchema = z.object({
 
 export const UpsertNilaiAkhirSchema = z.object({
   skor_presensi: z.coerce.number().min(0).max(100),
+  skor_diskusi: z.coerce.number().min(0).max(100).optional(),
   skor_tugas: z.coerce.number().min(0).max(100),
-  skor_uts: z.coerce.number().min(0).max(100),
+  skor_uts: z.coerce.number().min(0).max(100).optional(),
   skor_uas: z.coerce.number().min(0).max(100),
 });
 

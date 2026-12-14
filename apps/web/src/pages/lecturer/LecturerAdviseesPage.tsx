@@ -102,9 +102,28 @@ export function LecturerAdviseesPage() {
                     </h2>
                     <div className="text-xs text-zinc-500">{m.user.email}</div>
                   </div>
-                  <div className="px-4 py-2 rounded-xl bg-[#F7F5F0] font-mono text-xs">
-                    <GraduationCap className="w-3.5 h-3.5 inline mr-1.5 text-[#DC171F]" />
-                    Total SKS Diambil: <strong>{totalSks} SKS</strong>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {m.tuition_summary && (
+                      <span
+                        className={`px-3 py-2 rounded-xl font-mono text-[11px] font-bold ${
+                          m.tuition_summary.overdue_count > 0
+                            ? 'bg-red-50 text-red-700 border border-red-200'
+                            : m.tuition_summary.pending_count > 0
+                              ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        }`}
+                      >
+                        {m.tuition_summary.overdue_count > 0
+                          ? `SPP Jatuh Tempo (${m.tuition_summary.overdue_count})`
+                          : m.tuition_summary.pending_count > 0
+                            ? `SPP Pending (${m.tuition_summary.pending_count})`
+                            : 'SPP Lunas'}
+                      </span>
+                    )}
+                    <div className="px-4 py-2 rounded-xl bg-[#F7F5F0] font-mono text-xs">
+                      <GraduationCap className="w-3.5 h-3.5 inline mr-1.5 text-[#DC171F]" />
+                      Total SKS Diambil: <strong>{totalSks} SKS</strong>
+                    </div>
                   </div>
                 </div>
 

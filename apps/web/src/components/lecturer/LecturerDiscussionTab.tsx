@@ -3,16 +3,17 @@ import {
   CreateDiscussionSchema,
   SendChatMessageSchema,
 } from '@mystiepi/shared';
-import { Bell, MessageSquare, PlusCircle, Send } from 'lucide-react';
+import { Bell, MessageSquare, PlusCircle, Send, Star } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useDiscussionSocket } from '../../hooks/useDiscussionSocket';
-import { lecturerApi } from '../../lib/lecturerApi';
+import { lecturerApi, type TutorFeedbackLecturerSummary } from '../../lib/lecturerApi';
 import type {
   AnnouncementItem,
   ChatMessageItem,
   DiscussionRoomItem,
 } from '../../lib/studentApi';
 import { validateWithSchema } from '../../lib/validation';
+import { LecturerForumGradingPanel } from './LecturerForumGradingPanel';
 
 interface LecturerDiscussionTabProps {
   kelasId: string;
@@ -29,6 +30,7 @@ export function LecturerDiscussionTab({
   const [activeRoomId, setActiveRoomId] = useState('');
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
+  const [tutorFeedback, setTutorFeedback] = useState<TutorFeedbackLecturerSummary | null>(null);
 
   const [newRoomName, setNewRoomName] = useState('');
   const [chatText, setChatText] = useState('');
@@ -44,12 +46,14 @@ export function LecturerDiscussionTab({
 
   const loadData = useCallback(async () => {
     try {
-      const [dRes, aRes] = await Promise.all([
+      const [dRes, aRes, fbRes] = await Promise.all([
         lecturerApi.listDiscussionsByKelas(kelasId),
         lecturerApi.listAnnouncements(kelasId),
+        lecturerApi.getTutorFeedbackSummary(kelasId).catch(() => null),
       ]);
       setRooms(dRes.data);
       setAnnouncements(aRes.data);
+      if (fbRes) setTutorFeedback(fbRes.data);
       if (dRes.data.length > 0 && !activeRoomId) {
         setActiveRoomId(dRes.data[0].id);
       }
@@ -273,7 +277,37 @@ export function LecturerDiscussionTab({
             ))
           )}
         </div>
+
+        {tutorFeedback && tutorFeedback.total_respondents > 0 && (
+          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-amber-900">
+              <Star className="w-3.5 h-3.5" /> Rekap Evaluasi Tutor Anonim ({tutorFeedback.total_respondents} responden)
+            </div>
+            <div className="font-mono text-[11px] text-amber-900">
+              Materi: {tutorFeedback.avg_penguasaan}/5 • Respon: {tutorFeedback.avg_respon}/5 • Keaktifan: {tutorFeedback.avg_keaktifan}/5
+            </div>
+            {tutorFeedback.comments && tutorFeedback.comments.length > 0 && (
+              <ul className="pt-1.5 border-t border-amber-200 space-y-1 text-[11px] text-amber-950 list-disc pl-4">
+                {tutorFeedback.comments.map((cmt, idx) => (
+                  <li key={idx}>{cmt}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
+
+      {activeRoomId && (
+        <div className="lg:col-span-12">
+          <LecturerForumGradingPanel
+            kelasId={kelasId}
+            discussionId={activeRoomId}
+            onUpdated={loadData}
+            onError={onError}
+            onNotice={onNotice}
+          />
+        </div>
+      )}
     </div>
   );
 }

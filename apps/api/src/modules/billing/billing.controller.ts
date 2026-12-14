@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import {
   ERROR_CODES,
   type CreateCertificationCheckoutInput,
+  type CreateTuitionBillInput,
   type MidtransWebhookInput,
   type TransactionStatus,
 } from '@mystiepi/shared';
@@ -78,6 +79,7 @@ export async function confirmTransactionManualController(
   const data = await billingService.confirmTransactionManual(
     req.params.transactionId as string,
     actor.id,
+    actor.role,
     req.ip
   );
   return sendSuccess(res, { message: 'Pembayaran transaksi berhasil dikonfirmasi lunas', data });
@@ -91,9 +93,21 @@ export async function sandboxSettleTransactionController(
   const data = await billingService.sandboxSettleTransaction(
     req.params.transactionId as string,
     actor.id,
+    actor.role,
     req.ip
   );
   return sendSuccess(res, { message: 'Pembayaran sandbox berhasil diselesaikan', data });
+}
+
+export async function sandboxSettlePublicPmbController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const data = await billingService.sandboxSettlePublicPmbTransaction(
+    req.params.orderId as string,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Pembayaran pendaftaran PMB sandbox berhasil diselesaikan', data });
 }
 
 export async function getStudentBillingSummaryController(
@@ -103,4 +117,31 @@ export async function getStudentBillingSummaryController(
   const actor = getActor(req);
   const data = await billingService.getStudentBillingSummary(actor.id);
   return sendSuccess(res, { message: 'Ringkasan billing dan riwayat pembayaran', data });
+}
+
+export async function createTuitionBillsController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await billingService.createTuitionBills(
+    req.body as CreateTuitionBillInput,
+    actor.id,
+    req.ip
+  );
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: `Tagihan SPP berhasil dibuat (${data.created_count} diterbitkan, ${data.skipped_count} dilewati)`,
+    data,
+  });
+}
+
+export async function listAdminTuitionTransactionsController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const status =
+    typeof req.query.status === 'string' ? (req.query.status as TransactionStatus) : undefined;
+  const data = await billingService.listAdminTuitionTransactions(status);
+  return sendSuccess(res, { message: 'Daftar tagihan SPP (TUITION) mahasiswa', data });
 }

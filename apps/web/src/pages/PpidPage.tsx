@@ -38,6 +38,8 @@ export function PpidPage() {
   const [emailPelapor, setEmailPelapor] = useState('');
   const [subjek, setSubjek] = useState('');
   const [deskripsi, setDeskripsi] = useState('');
+  const [lampiranUrl, setLampiranUrl] = useState('');
+  const [uploadingFile, setUploadingFile] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdTicketNo, setCreatedTicketNo] = useState<string | null>(null);
@@ -57,6 +59,7 @@ export function PpidPage() {
         : {}),
       subjek,
       deskripsi,
+      ...(lampiranUrl.trim() ? { lampiran_url: lampiranUrl.trim() } : {}),
     });
     if ('message' in parsed) {
       setError(parsed.message);
@@ -71,6 +74,7 @@ export function PpidPage() {
       setTrackCode(res.data.ticketNumber);
       setSubjek('');
       setDeskripsi('');
+      setLampiranUrl('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengirim tiket PPID');
     } finally {
@@ -294,6 +298,36 @@ export function PpidPage() {
               placeholder="Jelaskan rincian informasi atau pengaduan Anda..."
               className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-zinc-300 text-sm"
             />
+          </div>
+
+          <div>
+            <label className="block font-mono text-[11px] font-bold uppercase text-zinc-600 mb-1.5">
+              Lampiran Pendukung (Opsional, PDF/Gambar)
+            </label>
+            <input
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png"
+              disabled={uploadingFile}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setUploadingFile(true);
+                setError(null);
+                publicApi
+                  .uploadPmbDocument(file)
+                  .then((res) => setLampiranUrl(res.data.file_url))
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : 'Gagal mengunggah lampiran')
+                  )
+                  .finally(() => setUploadingFile(false));
+              }}
+              className="w-full text-xs text-zinc-600"
+            />
+            {lampiranUrl && (
+              <div className="mt-1 font-mono text-[11px] text-emerald-700">
+                Lampiran siap dikirim.
+              </div>
+            )}
           </div>
 
           <button

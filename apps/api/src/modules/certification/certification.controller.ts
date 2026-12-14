@@ -288,3 +288,15 @@ export async function syncExternalCertificateController(
     data,
   });
 }
+
+export async function downloadCertificatePdfController(req: Request, res: Response): Promise<void> {
+  const actor = getActor(req);
+  const { filename, buffer } = await certService.getCertificatePdfForUser(
+    req.params.id as string,
+    actor.id,
+    actor.role
+  );
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(buffer);
+}

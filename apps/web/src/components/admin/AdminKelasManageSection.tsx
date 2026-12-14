@@ -1,11 +1,12 @@
 import { UpdateKelasKuliahSchema } from '@mystiepi/shared';
-import { CheckCircle2, Edit3, UserPlus, Users, X, XCircle } from 'lucide-react';
+import { Edit3, Users, X } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { adminApi, type AdminUserItem } from '../../lib/adminApi';
 import type { ProdiItem } from '../../lib/api';
 import { lecturerApi, type ClassEnrollmentItem } from '../../lib/lecturerApi';
 import type { KelasKuliahItem } from '../../lib/studentApi';
 import { validateWithSchema } from '../../lib/validation';
+import { AdminKelasRosterModal } from './AdminKelasRosterModal';
 
 interface AdminKelasManageSectionProps {
   prodis: ProdiItem[];
@@ -30,6 +31,12 @@ export function AdminKelasManageSection({
   const [editKuota, setEditKuota] = useState(40);
   const [editDosenId, setEditDosenId] = useState('');
   const [editIsActive, setEditIsActive] = useState(true);
+  const [editMetode, setEditMetode] = useState('Tuweb / Tuton');
+  const [editHari, setEditHari] = useState('');
+  const [editJamMulai, setEditJamMulai] = useState('');
+  const [editJamSelesai, setEditJamSelesai] = useState('');
+  const [editLokasi, setEditLokasi] = useState('');
+  const [editTanggalMulai, setEditTanggalMulai] = useState('');
 
   // Roster Modal state
   const [rosterKelas, setRosterKelas] = useState<KelasKuliahItem | null>(null);
@@ -60,6 +67,12 @@ export function AdminKelasManageSection({
     setEditKuota(k.kuota);
     setEditDosenId(k.dosen.id);
     setEditIsActive(k.isActive !== false);
+    setEditMetode(k.metodePembelajaran || 'Tuweb / Tuton');
+    setEditHari(k.hari || '');
+    setEditJamMulai(k.jamMulai || '');
+    setEditJamSelesai(k.jamSelesai || '');
+    setEditLokasi(k.lokasi || '');
+    setEditTanggalMulai(k.tanggalMulai ? k.tanggalMulai.slice(0, 10) : '');
   };
 
   const handleSaveEdit = async (e: FormEvent) => {
@@ -70,6 +83,12 @@ export function AdminKelasManageSection({
       kuota: editKuota,
       dosen_id: editDosenId,
       is_active: editIsActive,
+      metode_pembelajaran: editMetode.trim() || null,
+      hari: editHari.trim() || null,
+      jam_mulai: editJamMulai.trim() || null,
+      jam_selesai: editJamSelesai.trim() || null,
+      lokasi: editLokasi.trim() || null,
+      tanggal_mulai: editTanggalMulai.trim() || null,
     });
     if ('message' in parsed) {
       onError(parsed.message);
@@ -200,6 +219,11 @@ export function AdminKelasManageSection({
                   {k.tahunAkademik.nama} • Dosen: {k.dosen.user.namaLengkap} • Peserta:{' '}
                   {k._count?.enrollments ?? 0}/{k.kuota}
                 </div>
+                <div className="text-zinc-500 font-mono text-[10px]">
+                  {k.hari || 'Fleksibel'}{' '}
+                  {k.jamMulai && k.jamSelesai ? `(${k.jamMulai}–${k.jamSelesai})` : ''} •{' '}
+                  {k.metodePembelajaran || 'Tuweb / Tuton'} • {k.lokasi || 'LMS MySTIEPI'}
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -228,7 +252,7 @@ export function AdminKelasManageSection({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <form
             onSubmit={handleSaveEdit}
-            className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl text-xs"
+            className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl text-xs max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display font-bold text-base uppercase">
@@ -283,6 +307,79 @@ export function AdminKelasManageSection({
                 className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
               />
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                  Metode Pembelajaran
+                </label>
+                <input
+                  type="text"
+                  placeholder="Tuweb / Tuton / TTM"
+                  value={editMetode}
+                  onChange={(e) => setEditMetode(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                  Hari Kuliah
+                </label>
+                <input
+                  type="text"
+                  placeholder="cth. Senin"
+                  value={editHari}
+                  onChange={(e) => setEditHari(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                  Jam Mulai (HH:MM)
+                </label>
+                <input
+                  type="text"
+                  placeholder="08:00"
+                  value={editJamMulai}
+                  onChange={(e) => setEditJamMulai(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                  Jam Selesai (HH:MM)
+                </label>
+                <input
+                  type="text"
+                  placeholder="10:30"
+                  value={editJamSelesai}
+                  onChange={(e) => setEditJamSelesai(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                  Lokasi / Ruang
+                </label>
+                <input
+                  type="text"
+                  placeholder="LMS MySTIEPI / R.301"
+                  value={editLokasi}
+                  onChange={(e) => setEditLokasi(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                  Tanggal Mulai
+                </label>
+                <input
+                  type="date"
+                  value={editTanggalMulai}
+                  onChange={(e) => setEditTanggalMulai(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
+                />
+              </div>
+            </div>
             <label className="flex items-center gap-2 font-medium cursor-pointer">
               <input
                 type="checkbox"
@@ -310,93 +407,18 @@ export function AdminKelasManageSection({
         </div>
       )}
 
-      {/* Modal Kelola Peserta Kelas */}
       {rosterKelas && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-xl text-xs max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-display font-bold text-base uppercase">
-                  Peserta {rosterKelas.mataKuliah.namaMk} (Kelas {rosterKelas.namaKelas})
-                </h3>
-                <p className="text-zinc-500">
-                  Tambahkan mahasiswa secara langsung atau kelola status persetujuan KRS.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setRosterKelas(null)}
-                className="p-1 rounded-full hover:bg-zinc-100 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddStudent} className="flex flex-wrap gap-2">
-              <select
-                required
-                value={selectedStudentId}
-                onChange={(e) => setSelectedStudentId(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
-              >
-                <option value="">-- Pilih Mahasiswa untuk Ditempatkan --</option>
-                {availableStudents.map((s) => (
-                  <option key={s.id} value={s.mahasiswaProfile!.id}>
-                    {s.namaLengkap} ({s.mahasiswaProfile!.nim})
-                  </option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono font-bold uppercase cursor-pointer"
-              >
-                <UserPlus className="w-3.5 h-3.5" /> Tambah
-              </button>
-            </form>
-
-            {rosterLoading ? (
-              <p className="text-zinc-500 font-mono">Memuat peserta...</p>
-            ) : enrollments.length === 0 ? (
-              <p className="text-zinc-500">Belum ada mahasiswa di kelas ini.</p>
-            ) : (
-              <div className="divide-y divide-zinc-200 border-y border-zinc-200">
-                {enrollments.map((enr) => (
-                  <div
-                    key={enr.id}
-                    className="py-2.5 flex items-center justify-between gap-2"
-                  >
-                    <div>
-                      <div className="font-semibold">{enr.mahasiswa.user.namaLengkap}</div>
-                      <div className="font-mono text-[10px] text-zinc-500">
-                        NIM {enr.mahasiswa.nim} • Status: {enr.status.toUpperCase()}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {enr.status === 'draft' && (
-                        <button
-                          type="button"
-                          onClick={() => void handleToggleStatus(enr.id, 'approved')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-700 text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
-                        >
-                          <CheckCircle2 className="w-3 h-3" /> Setujui
-                        </button>
-                      )}
-                      {enr.status !== 'dropped' && (
-                        <button
-                          type="button"
-                          onClick={() => void handleToggleStatus(enr.id, 'dropped')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
-                        >
-                          <XCircle className="w-3 h-3" /> Keluarkan
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        <AdminKelasRosterModal
+          rosterKelas={rosterKelas}
+          selectedStudentId={selectedStudentId}
+          onSelectStudentId={setSelectedStudentId}
+          availableStudents={availableStudents}
+          rosterLoading={rosterLoading}
+          enrollments={enrollments}
+          onClose={() => setRosterKelas(null)}
+          onAddStudent={(e) => void handleAddStudent(e)}
+          onToggleStatus={(id, status) => void handleToggleStatus(id, status)}
+        />
       )}
     </div>
   );

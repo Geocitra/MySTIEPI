@@ -151,6 +151,30 @@ export async function reviewDispensasi(
 
   assertValidDispensationTransition(existing.status as DispensationStatus, input.status);
 
+  if (input.status === 'approved' && existing.targetType === 'tugas') {
+    if (!input.extended_deadline_at) {
+      throw new AppError(
+        400,
+        ERROR_CODES.VALIDATION_ERROR,
+        'Perpanjangan tenggat (extended_deadline_at) wajib diisi saat menyetujui dispensasi tugas'
+      );
+    }
+    const tugas = await prisma.tugas.findUnique({
+      where: { id: existing.targetId },
+      select: { id: true, deadlineAt: true },
+    });
+    if (!tugas) {
+      throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Tugas target dispensasi tidak ditemukan');
+    }
+    if (input.extended_deadline_at <= tugas.deadlineAt) {
+      throw new AppError(
+        400,
+        ERROR_CODES.VALIDATION_ERROR,
+        'Tanggal perpanjangan tenggat harus lebih akhir dari tenggat tugas asli'
+      );
+    }
+  }
+
   const updated = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const rev = await tx.izinDispensasi.update({
       where: { id: dispensasiId },
@@ -215,11 +239,46 @@ export async function listMyDispensations(actorUserId: string) {
 }
 
 export async function listDispensationsByKelas(kelasId: string) {
-  return prisma.izinDispensasi.findMany({
+  const rows = await prisma.izinDispensasi.findMany({
     where: { kelasId },
     include: {
       mahasiswa: { select: { id: true, nim: true, user: { select: { namaLengkap: true } } } },
     },
     orderBy: { createdAt: 'desc' },
+  });
+
+  const tugasIds = rows.filter((r) => r.targetType === 'tugas').map((r) => r.targetId);
+  const sesiIds = rows.filter((r) => r.targetType === 'sesi').map((r) => r.targetId);
+
+  const [tugasList, sesiList] = await Promise.all([
+    tugasIds.length > 0
+      ? prisma.tugas.findMany({
+          where: { id: { in: tugasIds } },
+          select: { id: true, judul: true, deadlineAt: true },
+        })
+      : Promise.resolve([]),
+    sesiIds.length > 0
+      ? prisma.sesiKuliah.findMany({
+          where: { id: { in: sesiIds } },
+          select: { id: true, pertemuanKe: true, judul: true },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  const tugasMap = new Map(tugasList.map((t) => [t.id, t]));
+  const sesiMap = new Map(sesiList.map((s) => [s.id, s]));
+
+  return rows.map((r) => {
+    const tugasTarget = r.targetType === 'tugas' ? tugasMap.get(r.targetId) : undefined;
+    const sesiTarget = r.targetType === 'sesi' ? sesiMap.get(r.targetId) : undefined;
+    return {
+      ...r,
+      target_judul: tugasTarget
+        ? tugasTarget.judul
+        : sesiTarget
+          ? `${sesiTarget.pertemuanKe === 0 ? 'Pendahuluan' : `Sesi ${sesiTarget.pertemuanKe}`}: ${sesiTarget.judul}`
+          : null,
+      target_deadline_at: tugasTarget ? tugasTarget.deadlineAt : null,
+    };
   });
 }

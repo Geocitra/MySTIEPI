@@ -78,7 +78,7 @@ export function LecturerClassesPage() {
               </div>
 
               <Link
-                to={`/dashboard/dosen/kelas/${k.id}`}
+                to={`/elearning/dosen/kelas/${k.id}`}
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase hover:bg-zinc-800"
               >
                 <span>Kelola Kelas</span>

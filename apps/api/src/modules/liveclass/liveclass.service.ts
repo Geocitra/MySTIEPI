@@ -44,6 +44,7 @@ export async function createLiveSession(
       judul: input.judul,
       roomName,
       scheduledAt: input.scheduled_at,
+      externalJoinUrl: input.external_join_url ?? null,
       status: 'scheduled',
       createdById: actorUserId,
     },
@@ -106,7 +107,12 @@ export async function joinLiveSession(
     }
     const enrolled = await prisma.enrollment.findUnique({
       where: { mahasiswaId_kelasId: { mahasiswaId: mhs.id, kelasId: session.kelas.id } },
-      select: { status: true },
+      select: {
+        status: true,
+        ikutTuton: true,
+        tutonActivatedAt: true,
+        tataTertibAcceptedAt: true,
+      },
     });
     if (!enrolled || enrolled.status !== 'approved') {
       throw new AppError(
@@ -116,7 +122,7 @@ export async function joinLiveSession(
       );
     }
 
-    // Auto-record attendance idempotently if LiveSession is linked to a SesiKuliah
+    // Auto-record attendance idempotently only if LiveSession is linked to an open SesiKuliah and Tuton gates are met
     if (session.sesiId) {
       const [sesi, policy] = await Promise.all([
         prisma.sesiKuliah.findUnique({
@@ -125,7 +131,11 @@ export async function joinLiveSession(
         }),
         prisma.academicPolicy.findFirst({
           where: { isDefault: true },
-          select: { attendanceOpenBeforeMin: true, attendanceToleranceMin: true },
+          select: {
+            attendanceOpenBeforeMin: true,
+            attendanceToleranceMin: true,
+            requireTutonActivation: true,
+          },
         }),
       ]);
       const evalWin = sesi
@@ -138,20 +148,27 @@ export async function joinLiveSession(
             toleranceMin: policy?.attendanceToleranceMin ?? 15,
           })
         : null;
-      const status = evalWin?.status ?? 'hadir';
-      const lateMinutes = evalWin?.lateMinutes ?? 0;
+      const tutonGateOk =
+        sesi?.deliveryMode !== 'ONLINE_ASYNC' ||
+        !policy?.requireTutonActivation ||
+        (enrolled.ikutTuton &&
+          Boolean(enrolled.tutonActivatedAt) &&
+          Boolean(enrolled.tataTertibAcceptedAt));
+      const windowOpen = evalWin?.state !== 'not_open' && evalWin?.state !== 'closed';
 
-      await prisma.presensi.upsert({
-        where: { sesiId_mahasiswaId: { sesiId: session.sesiId, mahasiswaId: mhs.id } },
-        update: {},
-        create: {
-          sesiId: session.sesiId,
-          mahasiswaId: mhs.id,
-          status,
-          sumber: 'live_session',
-          lateMinutes,
-        },
-      });
+      if (sesi && tutonGateOk && windowOpen && evalWin) {
+        await prisma.presensi.upsert({
+          where: { sesiId_mahasiswaId: { sesiId: session.sesiId, mahasiswaId: mhs.id } },
+          update: {},
+          create: {
+            sesiId: session.sesiId,
+            mahasiswaId: mhs.id,
+            status: evalWin.status,
+            sumber: 'live_session',
+            lateMinutes: evalWin.lateMinutes,
+          },
+        });
+      }
     }
   } else {
     throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Akses live session ditolak');
@@ -164,33 +181,38 @@ export async function joinLiveSession(
     });
   }
 
-  if (!env.LIVEKIT_API_KEY || !env.LIVEKIT_API_SECRET || !env.LIVEKIT_URL) {
+  const hasLiveKit = Boolean(env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET && env.LIVEKIT_URL);
+
+  if (!hasLiveKit && !session.externalJoinUrl) {
     throw new AppError(
       503,
       ERROR_CODES.INTERNAL_ERROR,
-      'Konfigurasi LiveKit server belum tersedia'
+      'Konfigurasi LiveKit server belum tersedia dan tautan meeting eksternal belum diatur dosen'
     );
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: actorUserId },
-    select: { namaLengkap: true },
-  });
+  let token: string | null = null;
+  if (hasLiveKit && env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET) {
+    const user = await prisma.user.findUnique({
+      where: { id: actorUserId },
+      select: { namaLengkap: true },
+    });
 
-  const at = new AccessToken(env.LIVEKIT_API_KEY, env.LIVEKIT_API_SECRET, {
-    identity: actorUserId,
-    name: user?.namaLengkap ?? 'Peserta',
-    ttl: '4h',
-  });
-  at.addGrant({
-    roomJoin: true,
-    room: session.roomName,
-    canPublish: true,
-    canSubscribe: true,
-    roomAdmin: isHost,
-  });
+    const at = new AccessToken(env.LIVEKIT_API_KEY, env.LIVEKIT_API_SECRET, {
+      identity: actorUserId,
+      name: user?.namaLengkap ?? 'Peserta',
+      ttl: '4h',
+    });
+    at.addGrant({
+      roomJoin: true,
+      room: session.roomName,
+      canPublish: true,
+      canSubscribe: true,
+      roomAdmin: isHost,
+    });
 
-  const token = await at.toJwt();
+    token = await at.toJwt();
+  }
 
   await recordActivityLog({
     userId: actorUserId,
@@ -201,9 +223,11 @@ export async function joinLiveSession(
   });
 
   return {
-    livekit_url: env.LIVEKIT_URL,
+    mode: hasLiveKit ? ('livekit' as const) : ('external' as const),
+    livekit_url: hasLiveKit ? env.LIVEKIT_URL : null,
     room_name: session.roomName,
     token,
+    external_join_url: session.externalJoinUrl,
     is_host: isHost,
   };
 }

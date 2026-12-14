@@ -4,6 +4,7 @@ import {
   type CreateDiscussionInput,
   type SendChatMessageInput,
   type SendPrivateChatInput,
+  type UpdateDiscussionInput,
 } from '@mystiepi/shared';
 import { AppError } from '../../shared/errors/AppError.js';
 import { sendSuccess } from '../../shared/utils/response.js';
@@ -33,6 +34,18 @@ export async function createDiscussionController(req: Request, res: Response): P
     req.ip
   );
   return sendSuccess(res, { statusCode: 201, message: 'Ruang diskusi dibuat', data });
+}
+
+export async function updateDiscussionController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await commService.updateDiscussion(
+    req.params.id as string,
+    req.body as UpdateDiscussionInput,
+    actor.id,
+    actor.role,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Pengaturan forum diskusi diperbarui', data });
 }
 
 export async function listChatMessagesController(req: Request, res: Response): Promise<Response> {

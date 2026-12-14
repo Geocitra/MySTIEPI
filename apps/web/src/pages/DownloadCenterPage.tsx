@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight, Download, FileText, Search } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Download, FileText, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CAMPUS_INFO } from '../data/campusData';
 import { publicApi, resolveDownloadUrl, type PublicDocumentItem } from '../lib/api';
 
@@ -75,11 +76,10 @@ export function DownloadCenterPage() {
                 key={c.key}
                 type="button"
                 onClick={() => setDocCategory(c.key)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
-                  docCategory === c.key
+                className={`px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors ${docCategory === c.key
                     ? 'bg-[#18181B] text-white'
                     : 'bg-[#F4F1EA] text-zinc-700 hover:bg-zinc-200'
-                }`}
+                  }`}
               >
                 {c.label}
               </button>
@@ -115,41 +115,47 @@ export function DownloadCenterPage() {
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {paginatedDocs.map((doc) => {
-              const downloadHref = resolveDownloadUrl(doc.fileUrl);
-              return (
-                <div
-                  key={doc.id}
-                  className="p-6 bg-[#F7F5F0] rounded-2xl flex flex-col justify-between gap-5 border border-zinc-200"
-                >
-                  <div>
-                    <div className="flex items-center justify-between font-mono text-[11px] mb-2">
-                      <span className="font-bold text-[#DC171F] uppercase">
-                        {doc.kategori.replace(/_/g, ' ')}
-                      </span>
-                      <span className="text-zinc-500">
-                        {new Date(doc.createdAt).toLocaleDateString('id-ID')}
-                      </span>
+                const downloadHref = resolveDownloadUrl(doc.fileUrl);
+                return (
+                  <div
+                    key={doc.id}
+                    className="p-6 bg-[#F7F5F0] rounded-2xl flex flex-col justify-between gap-5 border border-zinc-200"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between font-mono text-[11px] mb-2">
+                        <span className="font-bold text-[#DC171F] uppercase">
+                          {doc.kategori.replace(/_/g, ' ')}
+                        </span>
+                        <span className="text-zinc-500">
+                          {new Date(doc.createdAt).toLocaleDateString('id-ID')}
+                        </span>
+                      </div>
+                      <h2 className="font-sans font-bold text-base leading-snug">{doc.judul}</h2>
+                      {doc.deskripsi && (
+                        <p className="text-xs text-zinc-600 mt-2 leading-relaxed">{doc.deskripsi}</p>
+                      )}
                     </div>
-                    <h2 className="font-sans font-bold text-base leading-snug">{doc.judul}</h2>
-                    {doc.deskripsi && (
-                      <p className="text-xs text-zinc-600 mt-2 leading-relaxed">{doc.deskripsi}</p>
-                    )}
-                  </div>
 
-                  <div className="flex items-center gap-2 pt-3 border-t border-zinc-200">
-                    <a
-                      href={downloadHref}
-                      download
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-semibold hover:bg-zinc-800"
-                    >
-                      <Download className="w-3.5 h-3.5" /> Unduh PDF
-                    </a>
+                    <div className="flex items-center gap-2 pt-3 border-t border-zinc-200">
+                      <Link
+                        to={`/perpustakaan/baca/pubdoc-${doc.id}`}
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#DC171F] text-white text-xs font-semibold hover:bg-red-700"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" /> Baca Flipbook
+                      </Link>
+                      <a
+                        href={downloadHref}
+                        download
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-semibold hover:bg-zinc-800"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Unduh
+                      </a>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
             </div>
 
             {totalPages > 1 && (

@@ -5,7 +5,9 @@ import {
   type CreateDosenInput,
   type CreateInstrukturAsesorInput,
   type CreateMahasiswaInput,
+  type ListActivityLogsQuery,
   type ListUsersQuery,
+  type UpdateMahasiswaAcademicInput,
   type UpdateUserStatusInput,
 } from '@mystiepi/shared';
 import { AppError } from '../../shared/errors/AppError.js';
@@ -77,4 +79,32 @@ export async function createInstrukturAsesorController(
     req.ip
   );
   return sendSuccess(res, { statusCode: 201, message: 'Akun instruktur/asesor dibuat', data });
+}
+
+export async function updateMahasiswaAcademicController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await usersService.updateMahasiswaAcademic(
+    req.params.id as string,
+    req.body as UpdateMahasiswaAcademicInput,
+    actor.id,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Data akademik mahasiswa diperbarui', data });
+}
+
+export async function listActivityLogsController(req: Request, res: Response): Promise<Response> {
+  const result = await usersService.listActivityLogs(req.query as unknown as ListActivityLogsQuery);
+  return sendSuccess(res, {
+    message: 'Log aktivitas sistem',
+    data: result.items,
+    meta: {
+      page: result.page,
+      limit: result.limit,
+      total: result.total,
+      totalPages: Math.max(1, Math.ceil(result.total / result.limit)),
+    },
+  });
 }

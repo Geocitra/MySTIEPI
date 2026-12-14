@@ -9,9 +9,14 @@ import {
   type CreateTahunAkademikInput,
   type EnrollKrsInput,
   type SiadakImportKrsInput,
+  type UpdateAcademicPolicyInput,
   type UpdateEnrollmentStatusInput,
   type UpdateKelasKuliahInput,
+  type UpdateKrsPreferencesInput,
+  type UpdateMataKuliahInput,
   type UpdateProdiInput,
+  type UpdateTahunAkademikInput,
+  type UpdateTutonConsentInput,
 } from '@mystiepi/shared';
 import { AppError } from '../../shared/errors/AppError.js';
 import { sendSuccess } from '../../shared/utils/response.js';
@@ -71,6 +76,27 @@ export async function activateTahunAkademikController(req: Request, res: Respons
   return sendSuccess(res, { message: 'Tahun akademik diaktifkan', data });
 }
 
+export async function updateTahunAkademikController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.updateTahunAkademik(
+    req.params.id as string,
+    req.body as UpdateTahunAkademikInput,
+    actor.id,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Tahun akademik diperbarui', data });
+}
+
+export async function deleteTahunAkademikController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.deleteTahunAkademik(
+    req.params.id as string,
+    actor.id,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Tahun akademik dihapus', data });
+}
+
 export async function listMataKuliahsController(req: Request, res: Response): Promise<Response> {
   const prodiId = typeof req.query.prodi_id === 'string' ? req.query.prodi_id : undefined;
   const data = await academicService.listMataKuliahs(prodiId);
@@ -85,6 +111,42 @@ export async function createMataKuliahController(req: Request, res: Response): P
     req.ip
   );
   return sendSuccess(res, { statusCode: 201, message: 'Mata kuliah dibuat', data });
+}
+
+export async function updateMataKuliahController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.updateMataKuliah(
+    req.params.id as string,
+    req.body as UpdateMataKuliahInput,
+    actor.id,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Mata kuliah diperbarui', data });
+}
+
+export async function deleteMataKuliahController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.deleteMataKuliah(
+    req.params.id as string,
+    actor.id,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Mata kuliah diproses', data });
+}
+
+export async function getAcademicPolicyController(_req: Request, res: Response): Promise<Response> {
+  const data = await academicService.getDefaultAcademicPolicy();
+  return sendSuccess(res, { message: 'Kebijakan akademik aktif', data });
+}
+
+export async function updateAcademicPolicyController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.updateDefaultAcademicPolicy(
+    req.body as UpdateAcademicPolicyInput,
+    actor.id,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Kebijakan akademik diperbarui', data });
 }
 
 export async function listKelasKuliahsController(req: Request, res: Response): Promise<Response> {
@@ -164,7 +226,7 @@ export async function siadakImportKrsController(req: Request, res: Response): Pr
 export async function listAnnouncementsController(req: Request, res: Response): Promise<Response> {
   const actor = getActor(req);
   const kelasId = typeof req.query.kelas_id === 'string' ? req.query.kelas_id : undefined;
-  const data = await academicService.listAnnouncements(actor.role, kelasId);
+  const data = await academicService.listAnnouncements(actor.role, kelasId, actor.id);
   return sendSuccess(res, { message: 'Daftar pengumuman', data });
 }
 
@@ -231,6 +293,19 @@ export async function activateTutonController(req: Request, res: Response): Prom
   return sendSuccess(res, { message: 'Tutorial Online (Tuton) berhasil diaktivasi', data });
 }
 
+export async function acceptTataTertibController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.acceptTataTertibForEnrollment(
+    req.params.id as string,
+    actor.id,
+    req.ip
+  );
+  return sendSuccess(res, {
+    message: 'Tata Tertib Tuton berhasil disetujui',
+    data,
+  });
+}
+
 export async function listCalendarEventsController(req: Request, res: Response): Promise<Response> {
   const tahunAkademikId =
     typeof req.query.tahun_akademik_id === 'string' ? req.query.tahun_akademik_id : undefined;
@@ -266,4 +341,65 @@ export async function getStudentScheduleController(req: Request, res: Response):
     typeof req.query.tahun_akademik_id === 'string' ? req.query.tahun_akademik_id : undefined;
   const data = await academicService.getStudentSchedule(actor.id, tahunAkademikId);
   return sendSuccess(res, { message: 'Jadwal TTM / Tuweb / Praktik mahasiswa', data });
+}
+
+export async function getDosenOverviewController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.getDosenOverview(actor.id);
+  return sendSuccess(res, { message: 'Ringkasan aktivitas & antrean tugas dosen', data });
+}
+
+export async function downloadStudentKtpuPdfController(req: Request, res: Response): Promise<void> {
+  const actor = getActor(req);
+  const { filename, buffer } = await academicService.getStudentKtpuPdfBuffer(actor.id);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(buffer);
+}
+
+export async function getKrsWorkspaceMetaController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.getKrsWorkspaceMeta(actor.id);
+  return sendSuccess(res, { message: 'Metadata workspace registrasi KRS', data });
+}
+
+export async function updateKrsPreferencesController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.updateKrsPreferences(
+    actor.id,
+    req.body as UpdateKrsPreferencesInput,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Preferensi wilayah & skema ujian disimpan', data });
+}
+
+export async function generateKrsRegistrationBillingController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.generateKrsRegistrationBilling(actor.id, req.ip);
+  return sendSuccess(res, {
+    statusCode: data.idempotent ? 200 : 201,
+    message: data.idempotent
+      ? 'Billing registrasi KRS aktif sudah tersedia'
+      : 'Billing registrasi KRS berhasil diterbitkan',
+    data,
+  });
+}
+
+export async function getTutonConsentListController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.getTutonConsentList(actor.id);
+  return sendSuccess(res, { message: 'Daftar kesediaan Tutorial Online (Tuton)', data });
+}
+
+export async function updateTutonConsentController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await academicService.updateTutonConsent(
+    actor.id,
+    req.body as UpdateTutonConsentInput,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Kesediaan mengikuti Tuton berhasil diperbarui', data });
 }

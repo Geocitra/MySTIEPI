@@ -183,6 +183,11 @@ export function StudentDispensasiSection() {
                   </span>
                 </div>
                 <p className="text-zinc-700">{d.alasan}</p>
+                {d.status === 'approved' && d.extendedDeadlineAt && (
+                  <div className="font-mono text-[11px] font-bold text-emerald-700">
+                    Perpanjangan Tenggat: {new Date(d.extendedDeadlineAt).toLocaleString('id-ID')}
+                  </div>
+                )}
                 {d.catatanReviewer && (
                   <div className="text-[11px] text-zinc-500">
                     Catatan Dosen: {d.catatanReviewer}

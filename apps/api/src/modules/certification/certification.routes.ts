@@ -18,6 +18,7 @@ import { validateRequest } from '../../shared/middlewares/validate.middleware.js
 import {
   assignSkemaAssessorController,
   createSkemaController,
+  downloadCertificatePdfController,
   enrollSertifikasiController,
   getAcademyOverviewController,
   getAssessorOverviewController,
@@ -65,6 +66,12 @@ router.post(
 router.use(requireAuth);
 
 router.get('/me', listMyCertificatesController);
+
+router.get(
+  '/:id/pdf',
+  validateRequest({ params: UuidParamSchema }),
+  downloadCertificatePdfController
+);
 
 router.get(
   '/enrollments/me',

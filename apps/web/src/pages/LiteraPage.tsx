@@ -1,14 +1,29 @@
 import { ArrowRight, ArrowUpRight, Award, BookOpen, Users } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { publicApi } from '../lib/api';
+
+type PublicSkemaListItem = NonNullable<Awaited<ReturnType<typeof publicApi.listSkemas>>>['data'][number];
 
 const contactHref = (subject: string) =>
   `mailto:info@stiepi.ac.id?subject=${encodeURIComponent(subject)}`;
 
 export function LiteraPage() {
+  const [skemas, setSkemas] = useState<PublicSkemaListItem[]>([]);
+
   useEffect(() => {
     const previousTitle = document.title;
     document.title = 'LITERA | Pelatihan & Sertifikasi Umum';
+    let active = true;
+    publicApi
+      .listSkemas()
+      .then((res) => {
+        if (active && res && Array.isArray(res.data)) {
+          setSkemas(res.data.slice(0, 4));
+        }
+      })
+      .catch(() => null);
     return () => {
+      active = false;
       document.title = previousTitle;
     };
   }, []);
@@ -104,12 +119,18 @@ export function LiteraPage() {
               className="aspect-[4/3] w-full rounded-[2rem] object-cover"
             />
             <div className="absolute -bottom-4 right-3 max-w-[18rem] rounded-2xl bg-white p-4 text-[#18181B] shadow-xl sm:right-6 sm:p-5">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#DC171F]">
-                Katalog sedang disiapkan
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                Katalog aktif · {skemas.length > 0 ? `${skemas.length}+ Program` : 'Terintegrasi'}
               </span>
               <p className="mt-1 text-sm font-semibold leading-snug">
-                Pilihan program publik akan hadir di halaman ini.
+                Daftar langsung ke pelatihan &amp; sertifikasi resmi di portal Academy STIEPI.
               </p>
+              <a
+                href="/lsp"
+                className="mt-2 inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-[#DC171F] hover:underline"
+              >
+                Buka Katalog Lengkap <ArrowRight className="h-3 w-3" />
+              </a>
             </div>
           </div>
         </div>

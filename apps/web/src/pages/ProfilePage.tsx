@@ -21,6 +21,7 @@ import {
   type StudentProfileDetailDto,
 } from '../lib/api';
 import { validateWithSchema } from '../lib/validation';
+import { ChangePasswordCard } from './profile/ChangePasswordCard';
 import { DataChangeRequestModal } from './profile/DataChangeRequestModal';
 import { ProfileHeaderCard } from './profile/ProfileHeaderCard';
 import { TabAlamatBahanAjar } from './profile/tabs/TabAlamatBahanAjar';
@@ -256,6 +257,8 @@ export function ProfilePage() {
               {activeTab === 'berkas' && (
                 <TabBerkasTerunggah detail={detail} onRefresh={loadStudentData} />
               )}
+
+              <ChangePasswordCard />
             </div>
 
             <DataChangeRequestModal
@@ -288,27 +291,36 @@ export function ProfilePage() {
             </label>
           </div>
 
-          {isPesertaUmum ? (
-            <form onSubmit={handleSavePublicProfile} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-zinc-600 mb-1">Nama Lengkap</label>
-                <input
-                  type="text"
-                  value={pubNama}
-                  onChange={(e) => setPubNama(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-zinc-600 mb-1">No. Handphone</label>
-                <input
-                  type="text"
-                  value={pubNoHp}
-                  onChange={(e) => setPubNoHp(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs"
-                />
-              </div>
+          <form onSubmit={handleSavePublicProfile} className="space-y-4">
+            <div className="text-xs text-zinc-500">
+              <span className="font-bold text-[#18181B]">Role:</span> {user.primary_role}
+              {user.dosenProfile && (
+                <>
+                  {' '}• <span className="font-bold">NIDN:</span> {user.dosenProfile.nidn} (
+                  {user.dosenProfile.prodi?.namaProdi})
+                </>
+              )}
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-zinc-600 mb-1">Nama Lengkap</label>
+              <input
+                type="text"
+                value={pubNama}
+                onChange={(e) => setPubNama(e.target.value)}
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-zinc-600 mb-1">No. Handphone</label>
+              <input
+                type="text"
+                value={pubNoHp}
+                onChange={(e) => setPubNoHp(e.target.value)}
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs"
+              />
+            </div>
+            {isPesertaUmum && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-zinc-600 mb-1">Instansi</label>
@@ -329,30 +341,21 @@ export function ProfilePage() {
                   />
                 </div>
               </div>
-              <button
-                type="submit"
-                disabled={pubSaving}
-                className="rounded-full bg-[#DC171F] hover:bg-red-700 text-white px-5 py-2 text-xs font-bold cursor-pointer"
-              >
-                {pubSaving ? 'Menyimpan...' : 'Simpan Profil'}
-              </button>
-            </form>
-          ) : (
-            <div className="text-xs text-zinc-600 space-y-1.5">
-              <div>
-                <span className="font-bold">Role:</span> {user.primary_role}
-              </div>
-              {user.dosenProfile && (
-                <div>
-                  <span className="font-bold">NIDN:</span> {user.dosenProfile.nidn} •{' '}
-                  {user.dosenProfile.prodi?.namaProdi}
-                </div>
-              )}
-              <div>
-                <span className="font-bold">No. HP:</span> {user.no_hp || '-'}
-              </div>
-            </div>
-          )}
+            )}
+            <button
+              type="submit"
+              disabled={pubSaving}
+              className="rounded-full bg-[#DC171F] hover:bg-red-700 text-white px-5 py-2 text-xs font-bold cursor-pointer"
+            >
+              {pubSaving ? 'Menyimpan...' : 'Simpan Profil'}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {!isMahasiswa && (
+        <div className="max-w-2xl">
+          <ChangePasswordCard />
         </div>
       )}
     </div>

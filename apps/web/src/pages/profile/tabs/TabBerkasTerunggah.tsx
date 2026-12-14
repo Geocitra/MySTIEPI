@@ -2,6 +2,7 @@ import type { MahasiswaDocType } from '@mystiepi/shared';
 import { CheckCircle2, Clock, ExternalLink, FileUp, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import {
+  downloadAuthenticatedFile,
   publicApi,
   studentProfileApi,
   type MahasiswaDocumentDto,
@@ -111,19 +112,31 @@ export function TabBerkasTerunggah({ detail, onRefresh }: TabBerkasTerunggahProp
                           <Clock className="w-3 h-3" /> Menunggu Verifikasi
                         </span>
                       )}
-                      <a
-                        href={doc.fileUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#DC171F] hover:underline"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void downloadAuthenticatedFile(doc.fileUrl, `${item.type.toLowerCase()}.pdf`)
+                        }
+                        className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#DC171F] hover:underline cursor-pointer"
                       >
                         Lihat Berkas <ExternalLink className="w-3 h-3" />
-                      </a>
+                      </button>
                     </>
                   ) : (
                     <span className="font-mono text-[10px] text-zinc-400">Belum diunggah</span>
                   )}
                 </div>
+                {doc?.catatan && (
+                  <div
+                    className={`text-[11px] mt-1 ${
+                      doc.status === 'revision_needed'
+                        ? 'text-red-700 font-medium'
+                        : 'text-zinc-600'
+                    }`}
+                  >
+                    Catatan Verifikator: {doc.catatan}
+                  </div>
+                )}
               </div>
 
               <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 text-[11px] font-bold text-[#18181B] cursor-pointer shrink-0 self-start sm:self-center">

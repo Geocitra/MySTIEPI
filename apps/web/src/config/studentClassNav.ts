@@ -1,4 +1,5 @@
 import {
+  Award,
   Bot,
   CalendarCheck,
   ClipboardList,
@@ -58,5 +59,11 @@ export const STUDENT_CLASS_NAV_ITEMS: readonly StudentClassNavItem[] = [
     label: 'Ujian Online',
     helper: 'Ikuti kuis, UTS, atau UAS sesuai jadwal yang ditentukan.',
     icon: Timer,
+  },
+  {
+    slug: 'nilai',
+    label: 'Nilai & Progres',
+    helper: 'Pantau bobot penilaian, progres Tuton, dan nilai berjalan kelas.',
+    icon: Award,
   },
 ];

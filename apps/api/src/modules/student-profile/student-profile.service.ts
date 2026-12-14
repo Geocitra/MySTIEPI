@@ -1,6 +1,8 @@
 import type { Prisma } from '@prisma/client';
 import {
   ERROR_CODES,
+  type MahasiswaDocStatus,
+  type ReviewMahasiswaDocumentInput,
   type UpdateMahasiswaSelfServiceInput,
   type UpsertMahasiswaDocumentInput,
 } from '@mystiepi/shared';
@@ -170,4 +172,71 @@ export async function upsertMyStudentDocument(
   });
 
   return doc;
+}
+
+export async function listMahasiswaDocumentsForAdmin(statusFilter?: MahasiswaDocStatus) {
+  return prisma.mahasiswaDocument.findMany({
+    where: statusFilter ? { status: statusFilter } : undefined,
+    include: {
+      mahasiswa: {
+        select: {
+          id: true,
+          nim: true,
+          user: { select: { namaLengkap: true, email: true } },
+          prodi: { select: { kodeProdi: true, namaProdi: true, jenjang: true } },
+        },
+      },
+      verifiedBy: { select: { id: true, namaLengkap: true } },
+    },
+    orderBy: [{ status: 'asc' }, { updatedAt: 'desc' }],
+    take: 200,
+  });
+}
+
+export async function reviewMahasiswaDocument(
+  docId: string,
+  input: ReviewMahasiswaDocumentInput,
+  actorUserId: string,
+  ip?: string
+) {
+  const existing = await prisma.mahasiswaDocument.findUnique({ where: { id: docId } });
+  if (!existing) {
+    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Berkas mahasiswa tidak ditemukan');
+  }
+
+  const updated = await prisma.mahasiswaDocument.update({
+    where: { id: docId },
+    data: {
+      status: input.status,
+      catatan: input.catatan ?? null,
+      verifiedById: actorUserId,
+      verifiedAt: new Date(),
+    },
+    include: {
+      mahasiswa: {
+        select: {
+          id: true,
+          nim: true,
+          user: { select: { namaLengkap: true, email: true } },
+          prodi: { select: { kodeProdi: true, namaProdi: true, jenjang: true } },
+        },
+      },
+      verifiedBy: { select: { id: true, namaLengkap: true } },
+    },
+  });
+
+  await recordActivityLog({
+    userId: actorUserId,
+    action: `STUDENT_DOCUMENT_${input.status.toUpperCase()}`,
+    entityType: 'mahasiswa_documents',
+    entityId: updated.id,
+    metadata: {
+      mahasiswaId: updated.mahasiswaId,
+      jenisDokumen: updated.jenisDokumen,
+      status: updated.status,
+    },
+    ipAddress: ip,
+  });
+
+  return updated;
 }

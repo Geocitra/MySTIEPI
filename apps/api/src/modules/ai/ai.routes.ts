@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { AiStudyQuerySchema, ERROR_CODES, type AiStudyQueryInput } from '@mystiepi/shared';
 import { AppError } from '../../shared/errors/AppError.js';
 import { requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
+import { publicChatRateLimiter } from '../../shared/middlewares/rateLimit.middleware.js';
 import { validateRequest } from '../../shared/middlewares/validate.middleware.js';
 import { sendSuccess } from '../../shared/utils/response.js';
 import { askPublicCampusBot, askStudyAssistant } from './ai.service.js';
@@ -15,6 +16,7 @@ const PublicChatSchema = z.object({
 
 router.post(
   '/public-chat',
+  publicChatRateLimiter,
   validateRequest({ body: PublicChatSchema }),
   async (req: Request, res: Response): Promise<Response> => {
     const body = req.body as { message: string };

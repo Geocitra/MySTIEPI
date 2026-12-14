@@ -2,6 +2,7 @@ import http from 'node:http';
 import { env } from './config/env.js';
 import { prisma } from './config/prisma.js';
 import { createApp } from './app.js';
+import { logEvent } from './shared/utils/logger.js';
 import { initSocketServer } from './sockets/socket.server.js';
 
 async function bootstrap() {
@@ -12,11 +13,15 @@ async function bootstrap() {
   const io = initSocketServer(server);
 
   server.listen(env.PORT, () => {
-    console.log(`🚀 MySTIEPI API berjalan di http://localhost:${env.PORT} (${env.NODE_ENV})`);
+    logEvent('info', 'api', 'server_listening', {
+      port: env.PORT,
+      env: env.NODE_ENV,
+      storageProvider: env.STORAGE_PROVIDER,
+    });
   });
 
   const shutdown = async () => {
-    console.log('Mematikan server MySTIEPI API...');
+    logEvent('info', 'api', 'server_stopping');
     io.close();
     server.close(async () => {
       await prisma.$disconnect();
@@ -29,6 +34,8 @@ async function bootstrap() {
 }
 
 bootstrap().catch((err) => {
-  console.error('❌ Gagal menjalankan MySTIEPI API:', err);
+  logEvent('error', 'api', 'bootstrap_failed', {
+    error: err instanceof Error ? err.message : String(err),
+  });
   process.exit(1);
 });

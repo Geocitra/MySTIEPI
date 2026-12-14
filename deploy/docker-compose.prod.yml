@@ -98,6 +98,7 @@ services:
       - ../.env.production
     environment:
       NODE_ENV: production
+      WORKER_HEARTBEAT_FILE: /tmp/mystiepi-worker-heartbeat
     command:
       - npm
       - --workspace=@mystiepi/worker
@@ -110,6 +111,18 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "const fs=require('fs');const t=fs.statSync('/tmp/mystiepi-worker-heartbeat').mtimeMs;process.exit(Date.now()-t<180000?0:1);",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
     restart: unless-stopped
     logging: *default-logging
 

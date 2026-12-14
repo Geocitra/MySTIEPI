@@ -1,6 +1,7 @@
 import { SendChatMessageSchema } from '@mystiepi/shared';
-import { Send } from 'lucide-react';
+import { Lock, Send } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useDiscussionSocket } from '../../../hooks/useDiscussionSocket';
 import {
   studentApi,
@@ -11,7 +12,9 @@ import { validateWithSchema } from '../../../lib/validation';
 import { useStudentClassContext } from '../StudentClassLayout';
 
 export function StudentDiskusiSection() {
-  const { kelasId, setError } = useStudentClassContext();
+  const { kelasId, refreshClassData, setError } = useStudentClassContext();
+  const [searchParams] = useSearchParams();
+  const requestedDiscussionId = searchParams.get('discussionId');
   const [rooms, setRooms] = useState<DiscussionRoomItem[]>([]);
   const [activeRoomId, setActiveRoomId] = useState('');
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
@@ -29,12 +32,18 @@ export function StudentDiskusiSection() {
       .listDiscussionsByKelas(kelasId)
       .then((res) => {
         setRooms(res.data);
-        if (res.data.length > 0 && !activeRoomId) {
-          setActiveRoomId(res.data[0].id);
-        }
+        setActiveRoomId((prev) => {
+          if (requestedDiscussionId && res.data.some((r) => r.id === requestedDiscussionId)) {
+            return requestedDiscussionId;
+          }
+          if (prev && res.data.some((r) => r.id === prev)) {
+            return prev;
+          }
+          return res.data[0]?.id ?? '';
+        });
       })
       .catch((err) => setError(err instanceof Error ? err.message : 'Gagal memuat forum diskusi'));
-  }, [kelasId, activeRoomId, setError]);
+  }, [kelasId, requestedDiscussionId, setError]);
 
   useEffect(() => {
     if (!activeRoomId) return;
@@ -61,10 +70,16 @@ export function StudentDiskusiSection() {
         setMessages(mRes.data);
       }
       setChatText('');
+      void refreshClassData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengirim pesan diskusi');
     }
   };
+
+  const activeRoom = rooms.find((r) => r.id === activeRoomId) ?? null;
+  const isRoomLocked = Boolean(
+    activeRoom?.lockAt && new Date(activeRoom.lockAt).getTime() < Date.now()
+  );
 
   return (
     <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
@@ -83,14 +98,37 @@ export function StudentDiskusiSection() {
             </button>
           ))}
         </div>
-        <span
-          className={`font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-full ${
-            socketConnected ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100 text-zinc-500'
+        <div className="flex items-center gap-2">
+          {activeRoom?.isGraded && (
+            <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
+              Dinilai Dosen
+            </span>
+          )}
+          <span
+            className={`font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-full ${
+              socketConnected ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100 text-zinc-500'
+            }`}
+          >
+            {socketConnected ? '● Real-time Aktif' : 'Mode HTTP'}
+          </span>
+        </div>
+      </div>
+      {activeRoom?.lockAt && (
+        <div
+          className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
+            isRoomLocked
+              ? 'bg-red-50 border-red-200 text-red-700'
+              : 'bg-amber-50 border-amber-200 text-amber-900'
           }`}
         >
-          {socketConnected ? '● Real-time Aktif' : 'Mode HTTP'}
-        </span>
-      </div>
+          <Lock className="w-3.5 h-3.5 shrink-0" />
+          <span>
+            {isRoomLocked
+              ? `Forum ini terkunci sejak ${new Date(activeRoom.lockAt).toLocaleString('id-ID')}.`
+              : `Batas waktu balasan forum: ${new Date(activeRoom.lockAt).toLocaleString('id-ID')}.`}
+          </span>
+        </div>
+      )}
       <div className="max-h-72 overflow-y-auto space-y-2 p-3 rounded-xl bg-[#F7F5F0]">
         {messages.length === 0 ? (
           <p className="text-xs text-zinc-500">Belum ada pesan di forum ini.</p>
@@ -108,7 +146,7 @@ export function StudentDiskusiSection() {
           ))
         )}
       </div>
-      {activeRoomId && (
+      {activeRoomId && !isRoomLocked && (
         <form onSubmit={handleSendChat} className="flex gap-2">
           <input
             type="text"

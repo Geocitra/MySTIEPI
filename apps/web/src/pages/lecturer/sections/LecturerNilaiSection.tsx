@@ -5,20 +5,33 @@ import { validateWithSchema } from '../../../lib/validation';
 import { useLecturerClassContext } from '../LecturerClassLayout';
 
 export function LecturerNilaiSection() {
-  const { enrollments, refreshBaseData, setError, setNotice } = useLecturerClassContext();
+  const { kelas, enrollments, refreshBaseData, setError, setNotice } = useLecturerClassContext();
+  const isUtTuton = kelas?.gradingMode === 'UT_TUTON';
 
   const [nilaiInputs, setNilaiInputs] = useState<
-    Record<string, { presensi: string; tugas: string; uts: string; uas: string }>
+    Record<string, { presensi: string; diskusi: string; tugas: string; uts: string; uas: string }>
+  >({});
+  const [activityRefs, setActivityRefs] = useState<
+    Record<
+      string,
+      {
+        forum_sesi_replied: number;
+        forum_sesi_total: number;
+        materials_accessed: number;
+        materials_total: number;
+      }
+    >
   >({});
 
   useEffect(() => {
     const nextNilai: Record<
       string,
-      { presensi: string; tugas: string; uts: string; uas: string }
+      { presensi: string; diskusi: string; tugas: string; uts: string; uas: string }
     > = {};
     for (const enr of enrollments) {
       nextNilai[enr.id] = {
         presensi: enr.nilaiAkhir?.skorPresensi ?? '0',
+        diskusi: enr.nilaiAkhir?.skorDiskusi ?? '0',
         tugas: enr.nilaiAkhir?.skorTugas ?? '0',
         uts: enr.nilaiAkhir?.skorUts ?? '0',
         uas: enr.nilaiAkhir?.skorUas ?? '0',
@@ -35,11 +48,15 @@ export function LecturerNilaiSection() {
         ...prev,
         [enrollmentId]: {
           presensi: String(res.data.skor_presensi),
+          diskusi: String(res.data.skor_diskusi ?? 0),
           tugas: String(res.data.skor_tugas),
           uts: String(res.data.skor_uts),
           uas: String(res.data.skor_uas),
         },
       }));
+      if (res.data.aktivitas_summary) {
+        setActivityRefs((prev) => ({ ...prev, [enrollmentId]: res.data.aktivitas_summary! }));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menghitung nilai rekomendasi');
     }
@@ -50,6 +67,7 @@ export function LecturerNilaiSection() {
     if (!cur) return;
     const parsed = validateWithSchema(UpsertNilaiAkhirSchema, {
       skor_presensi: cur.presensi,
+      skor_diskusi: cur.diskusi,
       skor_tugas: cur.tugas,
       skor_uts: cur.uts,
       skor_uas: cur.uas,
@@ -82,15 +100,26 @@ export function LecturerNilaiSection() {
   };
 
   const approvedEnrollments = enrollments.filter((e) => e.status === 'approved');
+  const fields = isUtTuton
+    ? (['presensi', 'diskusi', 'tugas', 'uas'] as const)
+    : (['presensi', 'tugas', 'uts', 'uas'] as const);
 
   return (
     <div className="space-y-3">
+      {isUtTuton && (
+        <div className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-900 font-mono">
+          Mode Penilaian Kelas: <strong>UT_TUTON</strong> — 20% Presensi + 30% Diskusi + 50% Tugas
+          (Kontribusi {kelas?.tutonContributionPercent ?? 30}% jika UAS ≥{' '}
+          {kelas?.minUasForTuton ?? 30}).
+        </div>
+      )}
       {approvedEnrollments.length === 0 ? (
         <p className="text-sm text-zinc-500">Belum ada mahasiswa terdaftar aktif di kelas ini.</p>
       ) : (
         approvedEnrollments.map((enr) => {
           const vals = nilaiInputs[enr.id] ?? {
             presensi: '0',
+            diskusi: '0',
             tugas: '0',
             uts: '0',
             uas: '0',
@@ -106,16 +135,31 @@ export function LecturerNilaiSection() {
                   <strong className="text-sm">{enr.mahasiswa.user.namaLengkap}</strong> (
                   {enr.mahasiswa.nim})
                 </div>
-                {enr.nilaiAkhir && (
-                  <span className="font-mono font-bold px-3 py-1 rounded-full bg-[#F7F5F0]">
-                    Total: {enr.nilaiAkhir.skorTotal} ({enr.nilaiAkhir.nilaiHuruf}) •{' '}
-                    {locked ? 'TERKUNCI (FINAL)' : 'DRAF'}
-                  </span>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {activityRefs[enr.id] && (
+                    <span className="font-mono text-[10px] px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                      Diskusi Sesi: {activityRefs[enr.id].forum_sesi_replied}/
+                      {activityRefs[enr.id].forum_sesi_total} • Materi:{' '}
+                      {activityRefs[enr.id].materials_accessed}/
+                      {activityRefs[enr.id].materials_total}
+                    </span>
+                  )}
+                  {isUtTuton && enr.nilaiAkhir?.skorTuton && (
+                    <span className="font-mono text-[10px] px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      Tuton: {enr.nilaiAkhir.skorTuton}
+                    </span>
+                  )}
+                  {enr.nilaiAkhir && (
+                    <span className="font-mono font-bold px-3 py-1 rounded-full bg-[#F7F5F0]">
+                      Total: {enr.nilaiAkhir.skorTotal} ({enr.nilaiAkhir.nilaiHuruf}) •{' '}
+                      {locked ? 'TERKUNCI (FINAL)' : 'DRAF'}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center">
-                {(['presensi', 'tugas', 'uts', 'uas'] as const).map((field) => (
+                {fields.map((field) => (
                   <div key={field}>
                     <label className="block font-mono text-[10px] uppercase text-zinc-500">
                       {field}

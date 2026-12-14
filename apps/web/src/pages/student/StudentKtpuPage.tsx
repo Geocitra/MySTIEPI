@@ -1,7 +1,8 @@
-import { Award, CheckCircle2, CreditCard, IdCard, Printer, ShieldAlert, Timer } from 'lucide-react';
+import { Award, CheckCircle2, CreditCard, Download, IdCard, Printer, ShieldAlert, Timer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { downloadAuthenticatedFile } from '../../lib/api';
 import { studentApi, type StudentOverviewResponse } from '../../lib/studentApi';
 
 export function StudentKtpuPage() {
@@ -34,13 +35,27 @@ export function StudentKtpuPage() {
             Identitas resmi mahasiswa STIEPI dan jadwal ujian (Quiz, UTS, UAS) lintas mata kuliah.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase hover:bg-zinc-800 cursor-pointer print:hidden"
-        >
-          <Printer className="w-3.5 h-3.5" /> Cetak KTPU / e-KTM
-        </button>
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <button
+            type="button"
+            onClick={() =>
+              void downloadAuthenticatedFile(
+                '/api/v1/academic/student/ktpu/pdf',
+                `KTPU-${user.mahasiswaProfile?.nim ?? 'mahasiswa'}.pdf`
+              )
+            }
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" /> Unduh PDF Resmi
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase hover:bg-zinc-800 cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5" /> Cetak KTPU / e-KTM
+          </button>
+        </div>
       </div>
 
       {/* Info Banner ala MyUT */}
@@ -90,6 +105,21 @@ export function StudentKtpuPage() {
       {error && (
         <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700">
           {error}
+        </div>
+      )}
+
+      {overview && (overview.draft_krs_count ?? 0) > 0 && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900">
+          <span>
+            Anda memiliki <strong>{overview.draft_krs_count} mata kuliah berstatus draft</strong> yang
+            belum disetujui Dosen PA. Mata kuliah draft belum masuk ke daftar ujian KTPU.
+          </span>
+          <Link
+            to="/dashboard/krs"
+            className="px-3.5 py-1.5 rounded-full bg-amber-800 text-white font-mono text-[10px] font-bold uppercase shrink-0"
+          >
+            Cek Status KRS
+          </Link>
         </div>
       )}
 
@@ -187,6 +217,12 @@ export function StudentKtpuPage() {
                         <div className="font-mono font-bold text-[#18181B]">
                           {ex.attendance_percent}%
                         </div>
+                        {typeof ex.running_sessions_count === 'number' &&
+                          typeof ex.total_sessions_count === 'number' && (
+                            <div className="font-mono text-[10px] text-zinc-500">
+                              {ex.running_sessions_count}/{ex.total_sessions_count} sesi terbuka
+                            </div>
+                          )}
                         {ex.eligible_by_attendance ? (
                           <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-emerald-700">
                             <CheckCircle2 className="w-3 h-3" /> Layak
@@ -211,7 +247,7 @@ export function StudentKtpuPage() {
                           </div>
                         ) : isOpen ? (
                           <Link
-                            to={`/dashboard/exam/${ex.id}`}
+                            to={`/ujian/${ex.id}`}
                             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#DC171F] text-white font-mono text-[11px] font-bold uppercase hover:bg-red-700"
                           >
                             <Timer className="w-3.5 h-3.5" /> Mulai Ujian

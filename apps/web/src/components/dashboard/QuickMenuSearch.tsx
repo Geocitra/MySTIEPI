@@ -44,7 +44,7 @@ export function QuickMenuSearch({ activeCourses }: QuickMenuSearchProps) {
     const courseItems: QuickMenuItem[] = activeCourses.map((c) => ({
       label: `${c.kelas.mataKuliah.kodeMk} — ${c.kelas.mataKuliah.namaMk}`,
       category: 'Ruang Tutorial Online',
-      to: `/dashboard/kelas/${c.kelas.id}`,
+      to: `/elearning/kelas/${c.kelas.id}`,
     }));
     return [...STUDENT_SEARCH_MENUS, ...courseItems];
   }, [activeCourses]);

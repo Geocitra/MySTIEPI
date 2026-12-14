@@ -6,7 +6,9 @@ import {
   type CreateDosenInput,
   type CreateInstrukturAsesorInput,
   type CreateMahasiswaInput,
+  type ListActivityLogsQuery,
   type ListUsersQuery,
+  type UpdateMahasiswaAcademicInput,
   type UpdateUserStatusInput,
 } from '@mystiepi/shared';
 import { prisma } from '../../config/prisma.js';
@@ -175,6 +177,14 @@ export async function updateUserStatus(
   actorUserId: string,
   ip?: string
 ) {
+  if (targetUserId === actorUserId && input.is_active === false) {
+    throw new AppError(
+      409,
+      ERROR_CODES.CONFLICT,
+      'Anda tidak dapat menonaktifkan akun Anda sendiri'
+    );
+  }
+
   const updated = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const user = await tx.user.update({
       where: { id: targetUserId },
@@ -183,6 +193,13 @@ export async function updateUserStatus(
       },
       select: { id: true, email: true, namaLengkap: true, primaryRole: true, isActive: true },
     });
+
+    if (input.is_active === false) {
+      await tx.refreshToken.updateMany({
+        where: { userId: targetUserId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+    }
 
     if (input.status_akademik !== undefined) {
       await tx.mahasiswaProfile.updateMany({
@@ -280,4 +297,71 @@ export async function createInstrukturAsesor(
   });
 
   return user;
+}
+
+export async function updateMahasiswaAcademic(
+  mahasiswaId: string,
+  input: UpdateMahasiswaAcademicInput,
+  actorUserId: string,
+  ip?: string
+) {
+  const mhs = await prisma.mahasiswaProfile.findUnique({
+    where: { id: mahasiswaId },
+    select: { id: true, userId: true },
+  });
+  if (!mhs) {
+    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Profil mahasiswa tidak ditemukan');
+  }
+  if (input.prodi_id) {
+    const prodi = await prisma.programStudi.findUnique({ where: { id: input.prodi_id }, select: { id: true } });
+    if (!prodi) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Program studi tidak ditemukan');
+  }
+  const updated = await prisma.mahasiswaProfile.update({
+    where: { id: mahasiswaId },
+    data: {
+      ...(input.prodi_id !== undefined ? { prodiId: input.prodi_id } : {}),
+      ...(input.sks_maksimal !== undefined ? { sksMaksimal: input.sks_maksimal } : {}),
+      ...(input.sks_alih_kredit !== undefined ? { sksAlihKredit: input.sks_alih_kredit } : {}),
+      ...(input.layanan_studi !== undefined ? { layananStudi: input.layanan_studi } : {}),
+      ...(input.skema_layanan !== undefined ? { skemaLayanan: input.skema_layanan } : {}),
+      ...(input.status_akademik !== undefined ? { statusAkademik: input.status_akademik } : {}),
+    },
+    include: {
+      prodi: { select: { id: true, kodeProdi: true, namaProdi: true } },
+    },
+  });
+  await recordActivityLog({
+    userId: actorUserId,
+    action: 'MAHASISWA_ACADEMIC_UPDATED',
+    entityType: 'mahasiswa_profiles',
+    entityId: updated.id,
+    metadata: input,
+    ipAddress: ip,
+  });
+  return updated;
+}
+
+export async function listActivityLogs(query: ListActivityLogsQuery) {
+  const page = Math.max(1, Number(query.page ?? 1) || 1);
+  const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20) || 20));
+  const where: Prisma.ActivityLogWhereInput = {
+    ...(query.action ? { action: { contains: query.action, mode: 'insensitive' } } : {}),
+    ...(query.entity_type ? { entityType: { contains: query.entity_type, mode: 'insensitive' } } : {}),
+    ...(query.user_id ? { userId: query.user_id } : {}),
+  };
+
+  const [items, total] = await Promise.all([
+    prisma.activityLog.findMany({
+      where,
+      include: {
+        user: { select: { id: true, namaLengkap: true, email: true, primaryRole: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.activityLog.count({ where }),
+  ]);
+
+  return { items, total, page, limit };
 }

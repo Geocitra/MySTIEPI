@@ -81,6 +81,21 @@ export function StudentPenjadwalanPage() {
         </div>
       )}
 
+      {data && (data.draft_krs_count ?? 0) > 0 && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900">
+          <span>
+            Terdapat <strong>{data.draft_krs_count} KRS berstatus draft</strong> menunggu persetujuan
+            Dosen PA. Jadwal hanya menampilkan kelas KRS yang sudah disetujui.
+          </span>
+          <Link
+            to="/dashboard/krs"
+            className="px-3.5 py-1.5 rounded-full bg-amber-800 text-white font-mono text-[10px] font-bold uppercase shrink-0"
+          >
+            Buka Halaman KRS
+          </Link>
+        </div>
+      )}
+
       <div className="bg-white border border-zinc-200 rounded-2xl shadow-xs overflow-hidden">
         {/* Toolbar Filter */}
         <div className="p-4 sm:p-5 border-b border-zinc-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-zinc-50/60">
@@ -213,7 +228,7 @@ export function StudentPenjadwalanPage() {
                       <td className="py-4 pl-4 pr-5 align-middle text-right whitespace-nowrap">
                         <div className="inline-flex flex-col items-end gap-1.5">
                           <Link
-                            to={`/dashboard/kelas/${row.kelas_id}/sesi`}
+                            to={`/elearning/kelas/${row.kelas_id}/sesi`}
                             className="inline-flex items-center gap-1.5 rounded-full bg-[#DC171F] hover:bg-red-700 text-white px-3.5 py-1.5 text-[11px] font-bold transition-colors"
                           >
                             Buka Ruang <ArrowUpRight className="w-3.5 h-3.5" />
@@ -279,7 +294,7 @@ export function StudentPenjadwalanPage() {
                   <div className="pt-1 flex items-center justify-between">
                     <span className="font-mono text-[10px] text-zinc-400">{row.unit_kampus}</span>
                     <Link
-                      to={`/dashboard/kelas/${row.kelas_id}/sesi`}
+                      to={`/elearning/kelas/${row.kelas_id}/sesi`}
                       className="inline-flex items-center gap-1 rounded-full bg-[#DC171F] text-white px-3.5 py-1.5 text-[11px] font-bold"
                     >
                       Buka Ruang <ArrowUpRight className="w-3.5 h-3.5" />

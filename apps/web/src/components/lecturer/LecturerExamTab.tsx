@@ -5,11 +5,12 @@ import {
   type ExamType,
   type SoalType,
 } from '@mystiepi/shared';
-import { CheckCircle2, FileQuestion, PlusCircle, Timer } from 'lucide-react';
+import { FileQuestion, PlusCircle, Timer } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { lecturerApi, type ExamAttemptAdminItem } from '../../lib/lecturerApi';
+import { lecturerApi, type ExamAttemptAdminItem, type LecturerBankSoalItem } from '../../lib/lecturerApi';
 import type { ExamItem } from '../../lib/studentApi';
 import { validateWithSchema } from '../../lib/validation';
+import { LecturerExamResultsSection } from './LecturerExamResultsSection';
 
 interface LecturerExamTabProps {
   kelasId: string;
@@ -25,6 +26,7 @@ export function LecturerExamTab({
   onNotice,
 }: LecturerExamTabProps) {
   const [exams, setExams] = useState<ExamItem[]>([]);
+  const [bankSoals, setBankSoals] = useState<LecturerBankSoalItem[]>([]);
   const [selectedExamId, setSelectedExamId] = useState('');
   const [attempts, setAttempts] = useState<ExamAttemptAdminItem[]>([]);
   const [scoreInputs, setScoreInputs] = useState<Record<string, { score: string; note: string }>>(
@@ -52,15 +54,19 @@ export function LecturerExamTab({
 
   const loadExams = useCallback(async () => {
     try {
-      const res = await lecturerApi.listExamsByKelas(kelasId);
+      const [res, soalRes] = await Promise.all([
+        lecturerApi.listExamsByKelas(kelasId),
+        mataKuliahId ? lecturerApi.listBankSoalsByMk(mataKuliahId) : Promise.resolve({ data: [] as LecturerBankSoalItem[] }),
+      ]);
       setExams(res.data);
+      setBankSoals(soalRes.data);
       if (res.data.length > 0 && !selectedExamId) {
         setSelectedExamId(res.data[0].id);
       }
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal memuat daftar ujian kelas');
     }
-  }, [kelasId, selectedExamId, onError]);
+  }, [kelasId, mataKuliahId, selectedExamId, onError]);
 
   useEffect(() => {
     void loadExams();
@@ -105,8 +111,25 @@ export function LecturerExamTab({
       setOpsiB('');
       setOpsiC('');
       setOpsiD('');
+      await loadExams();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal menambah soal');
+    }
+  };
+
+  const handleDeleteSoal = async (soalId: string) => {
+    onError(null);
+    onNotice(null);
+    try {
+      const res = await lecturerApi.deleteBankSoal(soalId);
+      onNotice(
+        res.data.archived
+          ? 'Soal sudah terpakai di riwayat ujian sehingga diarsipkan (soft-archive) dari bank soal aktif.'
+          : 'Soal berhasil dihapus permanen dari Bank Soal.'
+      );
+      await loadExams();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Gagal menghapus soal');
     }
   };
 
@@ -381,90 +404,19 @@ export function LecturerExamTab({
         </form>
       </div>
 
-      {/* Daftar Ujian & Koreksi Attempt */}
-      <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display font-extrabold text-lg uppercase">
-            Daftar Ujian &amp; Koreksi Jawaban Mahasiswa
-          </h2>
-          {exams.length > 0 && (
-            <select
-              value={selectedExamId}
-              onChange={(e) => setSelectedExamId(e.target.value)}
-              className="px-3.5 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs font-medium"
-            >
-              {exams.map((ex) => (
-                <option key={ex.id} value={ex.id}>
-                  [{ex.jenis.toUpperCase()}] {ex.judul}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-
-        {exams.length === 0 ? (
-          <p className="text-xs text-zinc-500">Belum ada ujian terjadwal di kelas ini.</p>
-        ) : attempts.length === 0 ? (
-          <p className="text-xs text-zinc-500">Belum ada mahasiswa yang mengerjakan ujian ini.</p>
-        ) : (
-          <div className="space-y-3">
-            {attempts.map((a) => {
-              const cur = scoreInputs[a.id] ?? { score: '', note: a.catatanAsesor ?? '' };
-              return (
-                <div
-                  key={a.id}
-                  className="p-4 rounded-xl bg-[#F7F5F0] border border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
-                >
-                  <div>
-                    <div className="font-bold text-[#18181B]">
-                      {a.user.namaLengkap} ({a.user.email})
-                    </div>
-                    <div className="font-mono text-[11px] text-zinc-500 mt-0.5">
-                      Status: <strong className="uppercase">{a.status}</strong> • Skor Saat Ini:{' '}
-                      <strong>{a.skorAkhir ?? '-'}</strong>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      type="number"
-                      min={0}
-                      max={1000}
-                      value={cur.score}
-                      onChange={(e) =>
-                        setScoreInputs((prev) => ({
-                          ...prev,
-                          [a.id]: { ...cur, score: e.target.value },
-                        }))
-                      }
-                      placeholder="Poin esai"
-                      className="w-24 px-3 py-1.5 rounded-lg bg-white border border-zinc-300"
-                    />
-                    <input
-                      type="text"
-                      value={cur.note}
-                      onChange={(e) =>
-                        setScoreInputs((prev) => ({
-                          ...prev,
-                          [a.id]: { ...cur, note: e.target.value },
-                        }))
-                      }
-                      placeholder="Catatan koreksi..."
-                      className="px-3 py-1.5 rounded-lg bg-white border border-zinc-300"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => void handleReviewAttempt(a.id)}
-                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#18181B] text-white font-mono text-[11px] font-bold uppercase cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Simpan Nilai
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <LecturerExamResultsSection
+        bankSoals={bankSoals}
+        exams={exams}
+        selectedExamId={selectedExamId}
+        attempts={attempts}
+        scoreInputs={scoreInputs}
+        onDeleteSoal={(id) => void handleDeleteSoal(id)}
+        onSelectExamId={setSelectedExamId}
+        onScoreInputChange={(id, next) =>
+          setScoreInputs((prev) => ({ ...prev, [id]: next }))
+        }
+        onReviewAttempt={(id) => void handleReviewAttempt(id)}
+      />
     </div>
   );
 }

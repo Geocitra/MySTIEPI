@@ -45,7 +45,7 @@ export function requireKelasAccess(paramKey = 'kelasId') {
             status: 'approved',
             mahasiswa: { userId: req.user.id },
           },
-          select: { id: true },
+          select: { id: true, ikutTuton: true, tutonActivatedAt: true },
         });
         if (!enrollment) {
           next(
@@ -56,6 +56,37 @@ export function requireKelasAccess(paramKey = 'kelasId') {
             )
           );
           return;
+        }
+        if (!enrollment.ikutTuton) {
+          next(
+            new AppError(
+              403,
+              ERROR_CODES.TUTON_ACTIVATION_REQUIRED,
+              'Anda memilih tidak mengikuti Tutorial Online (Tuton) pada mata kuliah ini. Ubah di menu Update Tuton untuk mengakses kelas.'
+            )
+          );
+          return;
+        }
+        if (!enrollment.tutonActivatedAt) {
+          const policy = await prisma.academicPolicy.findFirst({
+            where: { isDefault: true },
+            select: { requireTutonActivation: true },
+          });
+          if (policy?.requireTutonActivation) {
+            const hasAsyncTuton = await prisma.sesiKuliah.count({
+              where: { kelasId, deliveryMode: 'ONLINE_ASYNC' },
+            });
+            if (hasAsyncTuton > 0) {
+              next(
+                new AppError(
+                  403,
+                  ERROR_CODES.TUTON_ACTIVATION_REQUIRED,
+                  'Anda wajib menyetujui Aktivasi Tuton sebelum mengakses kelas daring ini'
+                )
+              );
+              return;
+            }
+          }
         }
         next();
         return;

@@ -1,92 +1,31 @@
-import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import jwt, { type SignOptions } from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 import type { Prisma } from '@prisma/client';
 import {
   ERROR_CODES,
   type AuthUserDto,
   type LoginInput,
   type RegisterPublicInput,
-  type UpdatePublicProfileInput,
   type UserRole,
 } from '@mystiepi/shared';
 import { env } from '../../config/env.js';
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { recordActivityLog } from '../../shared/utils/audit.js';
+import {
+  hashToken,
+  signTokenPair,
+  toAuthUserDto,
+  type RefreshTokenPayload,
+  type RequestMeta,
+} from './auth.helpers.js';
 
-interface RequestMeta {
-  ipAddress?: string | null;
-  userAgent?: string | null;
-}
-
-interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
-}
-
-interface RefreshTokenPayload {
-  sub: string;
-  jti: string;
-  type: 'refresh';
-  exp?: number;
-}
-
-function hashToken(rawToken: string): string {
-  return crypto.createHash('sha256').update(rawToken).digest('hex');
-}
-
-function toAuthUserDto(user: {
-  id: string;
-  email: string;
-  namaLengkap: string;
-  noHp: string | null;
-  avatarUrl: string | null;
-  primaryRole: string;
-  isActive: boolean;
-}): AuthUserDto {
-  return {
-    id: user.id,
-    email: user.email,
-    nama_lengkap: user.namaLengkap,
-    no_hp: user.noHp,
-    avatar_url: user.avatarUrl,
-    primary_role: user.primaryRole as UserRole,
-    is_active: user.isActive,
-  };
-}
-
-function signTokenPair(userId: string, role: UserRole): {
-  pair: TokenPair;
-  refreshExpiresAt: Date;
-} {
-  const accessOpts: SignOptions = {
-    expiresIn: env.JWT_ACCESS_EXPIRES_IN as SignOptions['expiresIn'],
-  };
-  const refreshOpts: SignOptions = {
-    expiresIn: env.JWT_REFRESH_EXPIRES_IN as SignOptions['expiresIn'],
-  };
-
-  const accessToken = jwt.sign(
-    { sub: userId, role, type: 'access' },
-    env.JWT_ACCESS_SECRET,
-    accessOpts
-  );
-
-  const jti = crypto.randomUUID();
-  const refreshToken = jwt.sign(
-    { sub: userId, jti, type: 'refresh' },
-    env.JWT_REFRESH_SECRET,
-    refreshOpts
-  );
-
-  const decoded = jwt.decode(refreshToken) as RefreshTokenPayload | null;
-  const refreshExpiresAt = decoded?.exp
-    ? new Date(decoded.exp * 1000)
-    : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-
-  return { pair: { accessToken, refreshToken }, refreshExpiresAt };
-}
+export {
+  changePassword,
+  getMe,
+  updateMyAvatar,
+  updateMyProfile,
+} from './auth.profile.service.js';
 
 export async function login(
   input: LoginInput,
@@ -294,132 +233,4 @@ export async function logout(rawRefreshToken?: string): Promise<void> {
     where: { tokenHash, revokedAt: null },
     data: { revokedAt: new Date() },
   });
-}
-
-export async function getMe(userId: string) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      id: true,
-      email: true,
-      namaLengkap: true,
-      noHp: true,
-      avatarUrl: true,
-      primaryRole: true,
-      isActive: true,
-      mahasiswaProfile: {
-        select: {
-          id: true,
-          nim: true,
-          angkatan: true,
-          statusAkademik: true,
-          prodi: { select: { id: true, kodeProdi: true, namaProdi: true, jenjang: true } },
-        },
-      },
-      dosenProfile: {
-        select: {
-          id: true,
-          nidn: true,
-          jabatanAkademik: true,
-          spesialisasi: true,
-          isAsesor: true,
-          prodi: { select: { id: true, kodeProdi: true, namaProdi: true, jenjang: true } },
-        },
-      },
-      publicParticipantProfile: {
-        select: {
-          id: true,
-          instansi: true,
-          jabatan: true,
-        },
-      },
-    },
-  });
-
-  if (!user) {
-    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Pengguna tidak ditemukan');
-  }
-
-  return {
-    ...toAuthUserDto(user),
-    mahasiswa_profile: user.mahasiswaProfile,
-    dosen_profile: user.dosenProfile,
-    public_profile: user.publicParticipantProfile,
-  };
-}
-
-export async function updateMyProfile(
-  userId: string,
-  input: UpdatePublicProfileInput,
-  ip?: string
-) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, primaryRole: true },
-  });
-  if (!user) {
-    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Pengguna tidak ditemukan');
-  }
-
-  await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-    if (input.nama_lengkap !== undefined || input.no_hp !== undefined) {
-      await tx.user.update({
-        where: { id: userId },
-        data: {
-          ...(input.nama_lengkap !== undefined ? { namaLengkap: input.nama_lengkap } : {}),
-          ...(input.no_hp !== undefined ? { noHp: input.no_hp } : {}),
-        },
-      });
-    }
-
-    if (
-      user.primaryRole === 'peserta_umum' &&
-      (input.instansi !== undefined || input.jabatan !== undefined)
-    ) {
-      await tx.publicParticipantProfile.upsert({
-        where: { userId },
-        update: {
-          ...(input.instansi !== undefined ? { instansi: input.instansi } : {}),
-          ...(input.jabatan !== undefined ? { jabatan: input.jabatan } : {}),
-        },
-        create: {
-          userId,
-          instansi: input.instansi ?? null,
-          jabatan: input.jabatan ?? null,
-        },
-      });
-    }
-  });
-
-  await recordActivityLog({
-    userId,
-    action: 'PROFILE_SELF_UPDATED',
-    entityType: 'users',
-    entityId: userId,
-    ipAddress: ip,
-  });
-
-  return getMe(userId);
-}
-
-export async function updateMyAvatar(
-  userId: string,
-  avatarUrl: string,
-  ip?: string
-) {
-  await prisma.user.update({
-    where: { id: userId },
-    data: { avatarUrl },
-  });
-
-  await recordActivityLog({
-    userId,
-    action: 'AVATAR_UPDATED',
-    entityType: 'users',
-    entityId: userId,
-    metadata: { avatarUrl },
-    ipAddress: ip,
-  });
-
-  return getMe(userId);
 }
