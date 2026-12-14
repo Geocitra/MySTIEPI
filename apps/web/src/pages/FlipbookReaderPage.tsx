@@ -14,6 +14,8 @@ import {
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FlipbookCanvasViewer } from '../components/library/FlipbookCanvasViewer';
+import { DrmViolationModal } from '../components/library/DrmViolationModal';
+import { useReaderDrmGuard } from '../components/library/useReaderDrmGuard';
 import { resolveBookForFlipbook } from '../components/library/libraryResolver';
 import type { UnifiedLibraryBook } from '../components/library/libraryTypes';
 import { useOptionalAuth } from '../context/AuthContext';
@@ -41,15 +43,9 @@ export function FlipbookReaderPage() {
       : user.nama_lengkap
     : 'RBV Terproteksi';
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && ['p', 's'].includes(e.key.toLowerCase())) {
-        e.preventDefault();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  const { violation: drmViolation, dismissViolation } = useReaderDrmGuard(
+    !locked && !error && Boolean(pdfData)
+  );
 
   useEffect(() => {
     if (!bookId) {
@@ -284,23 +280,27 @@ export function FlipbookReaderPage() {
         pdfData &&
         book &&
         bookId && (
-          <FlipbookCanvasViewer
-            bookKey={bookId}
-            pdfData={pdfData}
-            title={book.title}
-            nightMode={nightMode}
-            zoomScale={zoomScale}
-            onZoomChange={setZoomScale}
-            showPageList={showPageList}
-            onTogglePageList={() => setShowPageList((p) => !p)}
-            showNotebook={showNotebook}
-            onToggleNotebook={() => setShowNotebook((p) => !p)}
-            protectedMode={true}
-            watermarkLabel={isProtectedRbv ? watermarkLabel : undefined}
-            isLoggedIn={Boolean(user)}
-          />
+          <div className={`flex flex-1 min-h-0 flex-col transition-all ${drmViolation ? 'blur-md pointer-events-none select-none' : ''}`}>
+            <FlipbookCanvasViewer
+              bookKey={bookId}
+              pdfData={pdfData}
+              title={book.title}
+              nightMode={nightMode}
+              zoomScale={zoomScale}
+              onZoomChange={setZoomScale}
+              showPageList={showPageList}
+              onTogglePageList={() => setShowPageList((p) => !p)}
+              showNotebook={showNotebook}
+              onToggleNotebook={() => setShowNotebook((p) => !p)}
+              protectedMode={true}
+              watermarkLabel={isProtectedRbv ? watermarkLabel : undefined}
+              isLoggedIn={Boolean(user)}
+            />
+          </div>
         )
       )}
+
+      <DrmViolationModal violation={drmViolation} onDismiss={dismissViolation} />
     </div>
   );
 }

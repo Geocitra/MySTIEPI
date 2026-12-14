@@ -3,6 +3,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
 import { clearAuthTokens, setAuthTokens } from '../lib/api';
+import { DrmViolationModal } from '../components/library/DrmViolationModal';
+import { useReaderDrmGuard } from '../components/library/useReaderDrmGuard';
 import { PerpustakaanPage } from '../pages/PerpustakaanPage';
 
 function jsonResponse(payload: unknown, status = 200): Response {
@@ -185,5 +187,44 @@ describe('PHASE-B PerpustakaanPage Prodi RBAC, Semester Filter & URL Sync', () =
     });
     expect(screen.getByText('BMP Auditing Lanjutan')).toBeInTheDocument();
     expect(screen.queryByText('BMP Akuntansi Biaya')).not.toBeInTheDocument();
+  });
+
+  it('shows DRM violation popup on Ctrl+Shift+I, F12, Ctrl+P, and contextmenu', () => {
+    function DrmHarness() {
+      const { violation, dismissViolation } = useReaderDrmGuard(true);
+      return (
+        <div>
+          <div data-testid="reader-body" className={violation ? 'blur-md' : ''}>
+            Konten Flipbook
+          </div>
+          <DrmViolationModal violation={violation} onDismiss={dismissViolation} />
+        </div>
+      );
+    }
+
+    render(
+      <MemoryRouter>
+        <DrmHarness />
+      </MemoryRouter>
+    );
+
+    fireEvent.keyDown(window, { key: 'I', ctrlKey: true, shiftKey: true });
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(screen.getByText('Aktivitas Pengembang Terdeteksi')).toBeInTheDocument();
+    expect(screen.getByTestId('reader-body')).toHaveClass('blur-md');
+
+    fireEvent.click(screen.getByRole('button', { name: /Lanjutkan Baca/i }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'F12' });
+    expect(screen.getByText('Aktivitas Pengembang Terdeteksi')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Lanjutkan Baca/i }));
+
+    fireEvent.keyDown(window, { key: 'p', ctrlKey: true });
+    expect(screen.getByText('Aksi Cetak & Simpan Dilarang')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Lanjutkan Baca/i }));
+
+    fireEvent.contextMenu(window);
+    expect(screen.getByText('Menu Konteks Dinonaktifkan')).toBeInTheDocument();
   });
 });
