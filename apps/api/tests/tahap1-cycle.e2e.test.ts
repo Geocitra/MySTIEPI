@@ -28,6 +28,7 @@ describe('Tahap 1 - Live E2E Cycle (Schedule, TUITION SPP, KRS PA, History & Tut
   const createdTxIds: string[] = [];
 
   let dosenProfileId = '';
+  let dosenBProfileId = '';
   let mhsUserId = '';
   let mhsProfileId = '';
   let taActiveId = '';
@@ -113,6 +114,30 @@ describe('Tahap 1 - Live E2E Cycle (Schedule, TUITION SPP, KRS PA, History & Tut
       };
       createdUserIds.push(dosenBody.data.user.id);
       dosenProfileId = dosenBody.data.profile.id;
+
+      const dosenBRes = await fetch(`${baseUrl}/api/v1/users/dosen`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          nama_lengkap: `Dosen B T1 ${runId}`,
+          email: `dosenb.t1.${runId}@qa.mystiepi.test`,
+          password: 'Password123!',
+          nidn: `NIDNT1B-${runId}`,
+          prodi_id: prodiMnjId,
+          is_asesor: false,
+          primary_role: 'dosen',
+        }),
+      });
+      const dosenBRaw = await dosenBRes.text();
+      assert.equal(dosenBRes.status, 201, `dosenBRes: ${dosenBRaw}`);
+      const dosenBBody = JSON.parse(dosenBRaw) as {
+        data: { user: { id: string }; profile: { id: string } };
+      };
+      createdUserIds.push(dosenBBody.data.user.id);
+      dosenBProfileId = dosenBBody.data.profile.id;
 
       const mhsRes = await fetch(`${baseUrl}/api/v1/users/mahasiswa`, {
         method: 'POST',
@@ -357,7 +382,7 @@ describe('Tahap 1 - Live E2E Cycle (Schedule, TUITION SPP, KRS PA, History & Tut
       body: JSON.stringify({
         mata_kuliah_id: mkBId,
         tahun_akademik_id: taActiveId,
-        dosen_id: dosenProfileId,
+        dosen_id: dosenBProfileId,
         nama_kelas: 'A',
         kuota: 30,
         bobot_presensi: 15,

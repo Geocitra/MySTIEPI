@@ -1,6 +1,6 @@
 import type { PresensiStatus } from '@mystiepi/shared';
 import { Download, FileUp, Users } from 'lucide-react';
-import type { ChangeEvent } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import type { SesiAttendanceRosterResult } from '../../lib/lecturerApi';
 
 const STATUS_BUTTONS: ReadonlyArray<{ value: PresensiStatus; label: string; activeClass: string }> = [
@@ -17,7 +17,7 @@ interface LecturerAttendanceRosterCardProps {
   bulkUploading: boolean;
   onDownloadCsvTemplate: () => void;
   onUploadCsv: (e: ChangeEvent<HTMLInputElement>) => void;
-  onManualStatus: (mahasiswaId: string, status: PresensiStatus) => void;
+  onManualStatus: (mahasiswaId: string, status: PresensiStatus, overrideReason?: string) => void;
 }
 
 export function LecturerAttendanceRosterCard({
@@ -28,6 +28,7 @@ export function LecturerAttendanceRosterCard({
   onUploadCsv,
   onManualStatus,
 }: LecturerAttendanceRosterCardProps) {
+  const [overrideReason, setOverrideReason] = useState('');
   return (
     <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -118,7 +119,24 @@ export function LecturerAttendanceRosterCard({
       ) : !rosterData || rosterData.roster.length === 0 ? (
         <p className="text-xs text-zinc-500">Belum ada mahasiswa berstatus KRS approved.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 rounded-xl border border-zinc-200 bg-[#F7F5F0] px-3.5 py-2.5 text-xs">
+            <label
+              htmlFor="manual-override-reason"
+              className="font-mono text-[10px] font-bold uppercase text-zinc-600 shrink-0"
+            >
+              Alasan Override Manual:
+            </label>
+            <input
+              id="manual-override-reason"
+              type="text"
+              value={overrideReason}
+              onChange={(e) => setOverrideReason(e.target.value)}
+              placeholder="Mis. Hadir fisik di kelas, HP bermasalah (tercatat di audit log)..."
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs"
+            />
+          </div>
+          <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-zinc-200 font-mono text-[11px] uppercase text-zinc-500">
@@ -150,6 +168,11 @@ export function LecturerAttendanceRosterCard({
                             })}{' '}
                             • {p.sumber}
                           </div>
+                          {p.overrideReason && (
+                            <div className="font-mono text-[10px] text-amber-700">
+                              Catatan: {p.overrideReason}
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <span className="font-mono text-[11px] text-zinc-400">Belum Absen</span>
@@ -161,7 +184,13 @@ export function LecturerAttendanceRosterCard({
                           <button
                             key={btn.value}
                             type="button"
-                            onClick={() => onManualStatus(row.mahasiswa_id, btn.value)}
+                            onClick={() =>
+                              onManualStatus(
+                                row.mahasiswa_id,
+                                btn.value,
+                                overrideReason.trim() || undefined
+                              )
+                            }
                             className={`px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase cursor-pointer transition-colors ${
                               p?.status === btn.value
                                 ? btn.activeClass
@@ -178,6 +207,7 @@ export function LecturerAttendanceRosterCard({
               })}
             </tbody>
           </table>
+        </div>
         </div>
       )}
     </div>

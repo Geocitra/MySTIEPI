@@ -4,6 +4,7 @@ import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import { PrismaClient, type PublicDocCategory } from '@prisma/client';
 import { seedPhase5UtCurriculum } from './seed-phase5';
+import { seedTutorialExtras } from './seed-tutorial-extras';
 
 const prisma = new PrismaClient();
 
@@ -1531,6 +1532,13 @@ async function main() {
     mhs2UserId: mhsProfiles[1].user.id,
     publicDocsDir,
     buildMinimalPdf,
+  });
+
+  await seedTutorialExtras(prisma, {
+    demoPassHash,
+    mhs1UserId: mhsProfiles[0].user.id,
+    mhs1Id: mhsProfiles[0].profile.id,
+    dosen1UserId: dosenProfiles[0].user.id,
   });
 
   console.log(

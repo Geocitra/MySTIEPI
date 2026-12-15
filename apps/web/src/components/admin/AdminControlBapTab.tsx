@@ -4,9 +4,13 @@ import {
   USER_ROLES,
   type UserRole,
 } from '@mystiepi/shared';
-import { Bell, ClipboardCheck, RotateCcw } from 'lucide-react';
+import { Bell, CalendarClock, ClipboardCheck, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { adminApi, type AdminBapRecapItem } from '../../lib/adminApi';
+import {
+  adminApi,
+  type AdminBapRecapItem,
+  type AdminRescheduledSesiItem,
+} from '../../lib/adminApi';
 import type { ClassEnrollmentItem } from '../../lib/lecturerApi';
 import type { AnnouncementItem, KelasKuliahItem } from '../../lib/studentApi';
 import { validateWithSchema } from '../../lib/validation';
@@ -19,6 +23,7 @@ interface AdminControlBapTabProps {
 export function AdminControlBapTab({ onError, onNotice }: AdminControlBapTabProps) {
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [bapRecap, setBapRecap] = useState<AdminBapRecapItem[]>([]);
+  const [rescheduledList, setRescheduledList] = useState<AdminRescheduledSesiItem[]>([]);
   const [kelasList, setKelasList] = useState<KelasKuliahItem[]>([]);
   const [selectedKelasId, setSelectedKelasId] = useState('');
   const [enrollments, setEnrollments] = useState<ClassEnrollmentItem[]>([]);
@@ -33,14 +38,16 @@ export function AdminControlBapTab({ onError, onNotice }: AdminControlBapTabProp
 
   const loadInitial = useCallback(async () => {
     try {
-      const [aRes, bRes, kRes] = await Promise.all([
+      const [aRes, bRes, kRes, rRes] = await Promise.all([
         adminApi.listAnnouncements(),
         adminApi.getAdminBapRecap(),
         adminApi.listKelas(),
+        adminApi.listAdminRescheduledSessions(),
       ]);
       setAnnouncements(aRes.data);
       setBapRecap(bRes.data);
       setKelasList(kRes.data);
+      setRescheduledList(rRes.data);
       if (kRes.data.length > 0 && !selectedKelasId) {
         setSelectedKelasId(kRes.data[0].id);
       }
@@ -296,6 +303,55 @@ export function AdminControlBapTab({ onError, onNotice }: AdminControlBapTabProp
                         <span className="text-zinc-400">Belum ada BAP tercatat</span>
                       )}
                     </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Monitoring Riwayat Pindah Jadwal Dosen */}
+      <div className="bg-white border border-zinc-200 rounded-2xl p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <CalendarClock className="w-5 h-5 text-amber-700" />
+          <h2 className="font-display font-extrabold text-xl uppercase">
+            Monitoring Pindah Jadwal Sesi Dosen
+          </h2>
+        </div>
+        {rescheduledList.length === 0 ? (
+          <p className="text-xs text-zinc-500">Belum ada riwayat perubahan jadwal sesi.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-zinc-200 font-mono text-[11px] uppercase text-zinc-500">
+                  <th className="py-2.5 pr-4">Kelas &amp; Sesi</th>
+                  <th className="py-2.5 pr-4">Dosen</th>
+                  <th className="py-2.5 pr-4">Jadwal Baru</th>
+                  <th className="py-2.5">Alasan Perubahan</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {rescheduledList.map((item) => (
+                  <tr key={item.id} className="align-top">
+                    <td className="py-3 pr-4">
+                      <div className="font-mono font-bold text-[#DC171F]">
+                        {item.kelas.mataKuliah.kodeMk} ({item.kelas.namaKelas}) • P{item.pertemuanKe}
+                      </div>
+                      <div className="font-bold text-[#18181B]">{item.judul}</div>
+                    </td>
+                    <td className="py-3 pr-4">
+                      <div className="font-medium text-[#18181B]">{item.kelas.dosen.user.namaLengkap}</div>
+                      <div className="font-mono text-[10px] text-zinc-500">
+                        NIDN {item.kelas.dosen.nidn}
+                      </div>
+                    </td>
+                    <td className="py-3 pr-4 font-mono text-[11px]">
+                      {item.unlockAt ? new Date(item.unlockAt).toLocaleString('id-ID') : '-'}
+                      <div className="text-[10px] text-zinc-500">{item.deliveryMode}</div>
+                    </td>
+                    <td className="py-3 text-zinc-700">{item.rescheduleReason ?? '-'}</td>
                   </tr>
                 ))}
               </tbody>

@@ -7,6 +7,7 @@ export {
   assertValidSubmissionTransition,
 } from './learning.shared.js';
 export * from './learning.session.service.js';
+export * from './learning.session-manage.service.js';
 export * from './learning.tugas.service.js';
 export * from './learning.attendance.service.js';
 export * from './learning.attendance-admin.service.js';

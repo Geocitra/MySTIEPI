@@ -83,7 +83,7 @@ export const STORAGE_POLICIES: Record<StorageCategory, StorageCategoryPolicy> = 
   },
 };
 
-const ALLOWED_MIMES: Record<string, { ext: string; magic?: number[] }> = {
+const ALLOWED_MIMES: Record<string, { ext: string; magic?: number[]; magicOffset?: number }> = {
   'application/pdf': { ext: 'pdf', magic: [0x25, 0x50, 0x44, 0x46] },
   'image/png': { ext: 'png', magic: [0x89, 0x50, 0x4e, 0x47] },
   'image/jpeg': { ext: 'jpg', magic: [0xff, 0xd8, 0xff] },
@@ -95,6 +95,19 @@ const ALLOWED_MIMES: Record<string, { ext: string; magic?: number[] }> = {
     ext: 'xlsx',
     magic: [0x50, 0x4b, 0x03, 0x04],
   },
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': {
+    ext: 'pptx',
+    magic: [0x50, 0x4b, 0x03, 0x04],
+  },
+  'video/mp4': {
+    ext: 'mp4',
+    magic: [0x66, 0x74, 0x79, 0x70], // 'ftyp' at byte offset 4
+    magicOffset: 4,
+  },
+  'video/webm': {
+    ext: 'webm',
+    magic: [0x1a, 0x45, 0xdf, 0xa3],
+  },
 };
 
 const EXT_TO_CONTENT_TYPE: Record<string, string> = {
@@ -104,7 +117,13 @@ const EXT_TO_CONTENT_TYPE: Record<string, string> = {
   '.jpeg': 'image/jpeg',
   '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
 };
+
+const DEFAULT_MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+const VIDEO_MAX_UPLOAD_BYTES = 75 * 1024 * 1024;
 
 export function assertValidStorageCategory(raw: string): StorageCategory {
   if (!ALLOWED_STORAGE_CATEGORIES.includes(raw as StorageCategory)) {
@@ -117,8 +136,9 @@ export function validateFileMagicBytes(buffer: Buffer, mimeType: string): boolea
   const spec = ALLOWED_MIMES[mimeType];
   if (!spec) return false;
   if (!spec.magic) return true;
-  if (buffer.length < spec.magic.length) return false;
-  return spec.magic.every((byte, idx) => buffer[idx] === byte);
+  const offset = spec.magicOffset ?? 0;
+  if (buffer.length < offset + spec.magic.length) return false;
+  return spec.magic.every((byte, idx) => buffer[offset + idx] === byte);
 }
 
 export function getContentTypeForFilename(filename: string): string {
@@ -141,7 +161,25 @@ export async function saveUploadedBuffer(params: {
     throw new AppError(
       400,
       ERROR_CODES.VALIDATION_ERROR,
-      `Tipe file tidak diizinkan (${mimeType || 'unknown'}). Gunakan PDF, PNG, JPG, DOCX, atau XLSX`
+      `Tipe file tidak diizinkan (${mimeType || 'unknown'}). Gunakan PDF, PNG, JPG, DOCX, XLSX, PPTX, MP4, atau WebM`
+    );
+  }
+
+  const isVideo = mimeType === 'video/mp4' || mimeType === 'video/webm';
+  if (isVideo && category !== 'bahan-ajar') {
+    throw new AppError(
+      400,
+      ERROR_CODES.VALIDATION_ERROR,
+      'Upload video (MP4/WebM) hanya diizinkan pada kategori bahan-ajar'
+    );
+  }
+
+  const maxBytes = isVideo ? VIDEO_MAX_UPLOAD_BYTES : DEFAULT_MAX_UPLOAD_BYTES;
+  if (params.buffer.length > maxBytes) {
+    throw new AppError(
+      413,
+      ERROR_CODES.VALIDATION_ERROR,
+      `Ukuran file melebihi batas maksimal ${Math.round(maxBytes / (1024 * 1024))} MB`
     );
   }
 

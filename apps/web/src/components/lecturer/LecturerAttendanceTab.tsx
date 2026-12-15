@@ -117,7 +117,11 @@ export function LecturerAttendanceTab({
     }
   };
 
-  const handleManualStatus = async (mahasiswaId: string, status: PresensiStatus) => {
+  const handleManualStatus = async (
+    mahasiswaId: string,
+    status: PresensiStatus,
+    overrideReason?: string
+  ) => {
     if (!selectedSesiId) return;
     onError(null);
     try {
@@ -125,6 +129,7 @@ export function LecturerAttendanceTab({
         sesi_id: selectedSesiId,
         mahasiswa_id: mahasiswaId,
         status,
+        ...(overrideReason ? { override_reason: overrideReason } : {}),
       });
       onNotice(`Status kehadiran diperbarui menjadi ${status.toUpperCase()}.`);
       await loadRosterAndLive();

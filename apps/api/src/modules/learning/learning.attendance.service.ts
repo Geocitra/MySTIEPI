@@ -24,6 +24,7 @@ export async function recordPresensi(
       select: {
         id: true,
         deliveryMode: true,
+        attendanceGateMode: true,
         unlockAt: true,
         lockAt: true,
         attendancePin: true,
@@ -54,6 +55,7 @@ export async function recordPresensi(
     const evalWin = evaluateAttendanceWindow({
       now: new Date(),
       deliveryMode: sesi.deliveryMode,
+      attendanceGateMode: sesi.attendanceGateMode,
       unlockAt: sesi.unlockAt,
       lockAt: sesi.lockAt,
       openBeforeMin: policy?.attendanceOpenBeforeMin ?? 15,
@@ -111,6 +113,14 @@ export async function recordPresensi(
     );
   }
 
+  const overrideMeta =
+    actorRole === 'mahasiswa'
+      ? {}
+      : {
+          overrideReason: input.override_reason ?? null,
+          overriddenById: actorUserId,
+        };
+
   const presensi = await prisma.presensi.upsert({
     where: {
       sesiId_mahasiswaId: {
@@ -118,13 +128,14 @@ export async function recordPresensi(
         mahasiswaId: targetMahasiswaId,
       },
     },
-    update: actorRole === 'mahasiswa' ? {} : { status, sumber, lateMinutes },
+    update: actorRole === 'mahasiswa' ? {} : { status, sumber, lateMinutes, ...overrideMeta },
     create: {
       sesiId: sesi.id,
       mahasiswaId: targetMahasiswaId,
       status,
       sumber,
       lateMinutes,
+      ...overrideMeta,
     },
   });
 
@@ -133,7 +144,12 @@ export async function recordPresensi(
     action: 'PRESENSI_RECORDED',
     entityType: 'presensis',
     entityId: presensi.id,
-    metadata: { status: presensi.status, sumber: presensi.sumber, lateMinutes: presensi.lateMinutes },
+    metadata: {
+      status: presensi.status,
+      sumber: presensi.sumber,
+      lateMinutes: presensi.lateMinutes,
+      ...(input.override_reason ? { overrideReason: input.override_reason } : {}),
+    },
     ipAddress: ip,
   });
 
@@ -147,6 +163,7 @@ export async function autoMarkAlphaForExpiredSessions(kelasId?: string): Promise
     where: {
       lockAt: { lt: now },
       pertemuanKe: { gte: 1 },
+      attendanceGateMode: { not: 'lecturer_manual' },
       ...(kelasId ? { kelasId } : {}),
     },
     select: { id: true, kelasId: true },

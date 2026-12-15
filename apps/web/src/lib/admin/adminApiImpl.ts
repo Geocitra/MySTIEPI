@@ -50,6 +50,7 @@ import type {
   AdminExamAttemptItem,
   AdminMahasiswaDocumentItem,
   AdminOverviewResponse,
+  AdminRescheduledSesiItem,
   AdminSkemaItem,
   AdminTicketItem,
   AdminTuitionCreatePayload,
@@ -87,6 +88,8 @@ export const adminApi = {
     apiRequest<AdminOverviewResponse>('/academic/admin/overview', { auth: true }),
   getAdminBapRecap: () =>
     apiRequest<AdminBapRecapItem[]>('/learning/admin/bap-recap', { auth: true }),
+  listAdminRescheduledSessions: () =>
+    apiRequest<AdminRescheduledSesiItem[]>('/learning/admin/rescheduled-sessions', { auth: true }),
   listAnnouncements: () =>
     apiRequest<AnnouncementItem[]>('/academic/announcements', { auth: true }),
   createAnnouncement: (payload: CreateAnnouncementInput) =>

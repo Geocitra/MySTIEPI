@@ -469,6 +469,7 @@ model AcademicPolicy {
   examGracePeriodSec      Int                   @default(60) @map("exam_grace_period_sec")
   requireTutonActivation       Boolean               @default(false) @map("require_tuton_activation")
   enforceSessionAttendanceGate Boolean               @default(false) @map("enforce_session_attendance_gate")
+  lateToAlphaRatio             Int                   @default(0) @map("late_to_alpha_ratio")
   gradingScaleJson             Json                  @map("grading_scale_json")
   isDefault             Boolean               @default(false) @map("is_default")
   createdAt             DateTime              @default(now()) @map("created_at")
@@ -640,9 +641,14 @@ model SesiKuliah {
   judul        String       @db.VarChar(160)
   deskripsi    String?      @db.Text
   deliveryMode DeliveryMode @default(ONLINE_ASYNC) @map("delivery_mode")
-  unlockAt      DateTime?    @map("unlock_at")
-  lockAt        DateTime?    @map("lock_at")
-  attendancePin String?      @map("attendance_pin") @db.VarChar(10)
+  unlockAt           DateTime?    @map("unlock_at")
+  lockAt             DateTime?    @map("lock_at")
+  originalUnlockAt   DateTime?    @map("original_unlock_at")
+  rescheduledAt      DateTime?    @map("rescheduled_at")
+  rescheduleReason   String?      @map("reschedule_reason") @db.Text
+  isRescheduled      Boolean      @default(false) @map("is_rescheduled")
+  attendanceGateMode String       @default("scheduled_auto") @map("attendance_gate_mode") @db.VarChar(30)
+  attendancePin      String?      @map("attendance_pin") @db.VarChar(10)
   bapSummary    String?      @map("bap_summary") @db.Text
   bapRecordedAt DateTime?    @map("bap_recorded_at")
   createdAt     DateTime     @default(now()) @map("created_at")
@@ -705,8 +711,10 @@ model Presensi {
   mahasiswaId String         @map("mahasiswa_id") @db.Uuid
   status      PresensiStatus
   sumber      PresensiSource
-  lateMinutes Int            @default(0) @map("late_minutes")
-  recordedAt  DateTime       @default(now()) @map("recorded_at")
+  lateMinutes    Int            @default(0) @map("late_minutes")
+  overrideReason String?        @map("override_reason") @db.VarChar(255)
+  overriddenById String?        @map("overridden_by_id") @db.Uuid
+  recordedAt     DateTime       @default(now()) @map("recorded_at")
   updatedAt   DateTime       @updatedAt @map("updated_at")
 
   sesi      SesiKuliah       @relation(fields: [sesiId], references: [id], onDelete: Restrict)

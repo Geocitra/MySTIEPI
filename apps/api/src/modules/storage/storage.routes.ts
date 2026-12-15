@@ -73,11 +73,32 @@ router.get(
     }
     const { filename, buffer, contentType } = await readStoredObjectBuffer(category, rawFilename);
 
+    res.setHeader('Accept-Ranges', 'bytes');
     res.setHeader('Content-Type', contentType);
     res.setHeader(
       'Content-Disposition',
       `${req.query.download === '1' ? 'attachment' : 'inline'}; filename="${filename}"`
     );
+
+    const rangeHeader = req.headers.range;
+    if (rangeHeader && /^bytes=\d*-\d*$/i.test(rangeHeader.trim())) {
+      const [rawStart, rawEnd] = rangeHeader.replace(/^bytes=/i, '').split('-');
+      const total = buffer.length;
+      const start = rawStart ? Number(rawStart) : 0;
+      const end = rawEnd ? Math.min(Number(rawEnd), total - 1) : total - 1;
+      if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= total) {
+        res.status(416).setHeader('Content-Range', `bytes */${total}`).end();
+        return;
+      }
+      const chunk = buffer.subarray(start, end + 1);
+      res.status(206);
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
+      res.setHeader('Content-Length', String(chunk.length));
+      res.send(chunk);
+      return;
+    }
+
+    res.setHeader('Content-Length', String(buffer.length));
     res.send(buffer);
   }
 );
@@ -133,7 +154,7 @@ router.post(
   publicUploadRateLimiter,
   authorizeStorageAction('upload'),
   express.raw({
-    limit: '15mb',
+    limit: '76mb',
     type: () => true,
   }),
   async (req: Request, res: Response): Promise<Response> => {

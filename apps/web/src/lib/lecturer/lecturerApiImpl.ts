@@ -15,11 +15,14 @@ import type {
   InitTutonTemplateInput,
   PresensiStatus,
   RecordTrainingAttendanceInput,
+  RescheduleSesiKuliahInput,
   ReviewDispensasiInput,
   ReviewPraAsesmenInput,
   SaveBapInput,
   SendChatMessageInput,
   UpdateDiscussionInput,
+  UpdateBahanAjarInput,
+  UpdateSesiKuliahInput,
   UpsertNilaiAkhirInput,
 } from '@mystiepi/shared';
 import { apiRequest } from '../api';
@@ -89,6 +92,26 @@ export const lecturerApi = {
         delivery_mode: payload?.delivery_mode ?? 'ONLINE_ASYNC',
       }),
     }),
+  updateSesi: (sesiId: string, payload: UpdateSesiKuliahInput) =>
+    apiRequest<SesiKuliahItem>(`/learning/sesi/${sesiId}`, {
+      method: 'PATCH',
+      auth: true,
+      body: JSON.stringify(payload),
+    }),
+  deleteSesi: (sesiId: string) =>
+    apiRequest<{ deleted_id: string }>(`/learning/sesi/${sesiId}`, {
+      method: 'DELETE',
+      auth: true,
+    }),
+  rescheduleSesi: (sesiId: string, payload: RescheduleSesiKuliahInput) =>
+    apiRequest<{ sesi: SesiKuliahItem; cleared_presensi_count: number }>(
+      `/learning/sesi/${sesiId}/reschedule`,
+      {
+        method: 'POST',
+        auth: true,
+        body: JSON.stringify(payload),
+      }
+    ),
   getSesiPresensiRoster: (sesiId: string) =>
     apiRequest<SesiAttendanceRosterResult>(`/learning/sesi/${sesiId}/presensi`, { auth: true }),
   getKelasPresensiMatrix: (kelasId: string) =>
@@ -109,7 +132,7 @@ export const lecturerApi = {
     }),
   recordPresensiManual: (
     kelasId: string,
-    payload: { sesi_id: string; mahasiswa_id: string; status: PresensiStatus }
+    payload: { sesi_id: string; mahasiswa_id: string; status: PresensiStatus; override_reason?: string }
   ) =>
     apiRequest<unknown>(`/learning/kelas/${kelasId}/presensi`, {
       method: 'POST',
@@ -206,6 +229,17 @@ export const lecturerApi = {
       method: 'POST',
       auth: true,
       body: JSON.stringify(payload),
+    }),
+  updateBahanAjar: (bahanId: string, payload: UpdateBahanAjarInput) =>
+    apiRequest<unknown>(`/learning/bahan-ajar/${bahanId}`, {
+      method: 'PATCH',
+      auth: true,
+      body: JSON.stringify(payload),
+    }),
+  deleteBahanAjar: (bahanId: string) =>
+    apiRequest<{ deleted_id: string }>(`/learning/bahan-ajar/${bahanId}`, {
+      method: 'DELETE',
+      auth: true,
     }),
 
   // Tugas & Submissions

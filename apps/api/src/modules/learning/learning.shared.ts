@@ -23,12 +23,23 @@ export interface AttendanceWindowEvaluation {
 export function evaluateAttendanceWindow(params: {
   now: Date;
   deliveryMode: 'ONLINE_ASYNC' | 'ONLINE_SYNC' | 'OFFLINE_CAMPUS';
+  attendanceGateMode?: string;
   unlockAt: Date | null;
   lockAt: Date | null;
   openBeforeMin: number;
   toleranceMin: number;
 }): AttendanceWindowEvaluation {
-  const { now, deliveryMode, unlockAt, lockAt, openBeforeMin, toleranceMin } = params;
+  const { now, deliveryMode, attendanceGateMode, unlockAt, lockAt, openBeforeMin, toleranceMin } = params;
+  if (attendanceGateMode === 'lecturer_manual') {
+    return {
+      state: 'not_open',
+      status: 'hadir',
+      lateMinutes: 0,
+      opensAt: null,
+      lateAfterAt: null,
+      closesAt: lockAt,
+    };
+  }
   if (!unlockAt && !lockAt) {
     return {
       state: 'unscheduled',

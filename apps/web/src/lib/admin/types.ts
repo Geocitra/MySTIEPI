@@ -269,3 +269,21 @@ export interface AdminTuitionCreatePayload {
   prodi_id?: string;
   angkatan?: number;
 }
+
+export interface AdminRescheduledSesiItem {
+  id: string;
+  kelasId: string;
+  pertemuanKe: number;
+  judul: string;
+  deliveryMode: string;
+  originalUnlockAt: string | null;
+  unlockAt: string | null;
+  lockAt: string | null;
+  rescheduledAt: string | null;
+  rescheduleReason: string | null;
+  kelas: {
+    namaKelas: string;
+    mataKuliah: { kodeMk: string; namaMk: string };
+    dosen: { nidn: string; user: { namaLengkap: string } };
+  };
+}

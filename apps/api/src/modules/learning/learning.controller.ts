@@ -9,9 +9,12 @@ import {
   type GradeTugasInput,
   type InitTutonTemplateInput,
   type RecordPresensiInput,
+  type RescheduleSesiKuliahInput,
   type SaveBapInput,
   type SubmitTugasInput,
   type SubmitTutorFeedbackInput,
+  type UpdateBahanAjarInput,
+  type UpdateSesiKuliahInput,
 } from '@mystiepi/shared';
 import { AppError } from '../../shared/errors/AppError.js';
 import { sendSuccess } from '../../shared/utils/response.js';
@@ -277,4 +280,73 @@ export async function submitTutorFeedbackController(
     message: 'Evaluasi tutor anonim berhasil dikirim',
     data,
   });
+}
+
+export async function updateSesiKuliahController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.updateSesiKuliah(
+    req.params.id as string,
+    req.body as UpdateSesiKuliahInput,
+    actor.id,
+    actor.role,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Sesi kuliah diperbarui', data });
+}
+
+export async function deleteSesiKuliahController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.deleteSesiKuliah(
+    req.params.id as string,
+    actor.id,
+    actor.role,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Sesi kuliah dihapus', data });
+}
+
+export async function rescheduleSesiKuliahController(
+  req: Request,
+  res: Response
+): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.rescheduleSesiKuliah(
+    req.params.id as string,
+    req.body as RescheduleSesiKuliahInput,
+    actor.id,
+    actor.role,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Jadwal sesi dipindahkan & mahasiswa diberitahu', data });
+}
+
+export async function updateBahanAjarController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.updateBahanAjar(
+    req.params.id as string,
+    req.body as UpdateBahanAjarInput,
+    actor.id,
+    actor.role,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Bahan ajar diperbarui', data });
+}
+
+export async function deleteBahanAjarController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.deleteBahanAjar(
+    req.params.id as string,
+    actor.id,
+    actor.role,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Bahan ajar dihapus', data });
+}
+
+export async function listAdminRescheduledSessionsController(
+  _req: Request,
+  res: Response
+): Promise<Response> {
+  const data = await learningService.listAdminRescheduledSessions();
+  return sendSuccess(res, { message: 'Daftar riwayat pindah jadwal sesi', data });
 }

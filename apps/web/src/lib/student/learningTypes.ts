@@ -6,8 +6,13 @@ export interface SesiKuliahItem {
   judul: string;
   deskripsi: string | null;
   deliveryMode: 'ONLINE_ASYNC' | 'ONLINE_SYNC' | 'OFFLINE_CAMPUS';
+  attendanceGateMode?: 'scheduled_auto' | 'lecturer_manual' | string;
   unlockAt: string | null;
   lockAt: string | null;
+  originalUnlockAt?: string | null;
+  rescheduledAt?: string | null;
+  rescheduleReason?: string | null;
+  isRescheduled?: boolean;
   requires_pin?: boolean;
   bahanAjars?: Array<{
     id: string;

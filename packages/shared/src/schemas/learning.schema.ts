@@ -3,6 +3,29 @@ import { z } from 'zod';
 export const DELIVERY_MODES = ['ONLINE_ASYNC', 'ONLINE_SYNC', 'OFFLINE_CAMPUS'] as const;
 export type DeliveryMode = (typeof DELIVERY_MODES)[number];
 
+export const ATTENDANCE_GATE_MODES = ['scheduled_auto', 'lecturer_manual'] as const;
+export type AttendanceGateMode = (typeof ATTENDANCE_GATE_MODES)[number];
+
+export const ALLOWED_VIDEO_EMBED_HOSTS = [
+  'youtube.com',
+  'www.youtube.com',
+  'youtu.be',
+  'vimeo.com',
+  'player.vimeo.com',
+  'drive.google.com',
+] as const;
+
+export function isAllowedVideoEmbedUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (ALLOWED_VIDEO_EMBED_HOSTS as readonly string[]).includes(host);
+  } catch {
+    return false;
+  }
+}
+
 export const BAHAN_AJAR_TYPES = ['pdf', 'video', 'slide', 'link'] as const;
 export type BahanAjarType = (typeof BAHAN_AJAR_TYPES)[number];
 
@@ -35,6 +58,7 @@ export const CreateSesiKuliahSchema = z
     judul: z.string().trim().min(3).max(160),
     deskripsi: z.string().trim().max(2000).optional(),
     delivery_mode: z.enum(DELIVERY_MODES).default('ONLINE_ASYNC'),
+    attendance_gate_mode: z.enum(ATTENDANCE_GATE_MODES).default('scheduled_auto'),
     unlock_at: z.coerce.date().optional(),
     lock_at: z.coerce.date().optional(),
   })
@@ -43,13 +67,61 @@ export const CreateSesiKuliahSchema = z
     path: ['lock_at'],
   });
 
-export const CreateBahanAjarSchema = z.object({
-  mata_kuliah_id: z.string().uuid(),
-  sesi_id: z.string().uuid().optional(),
-  judul: z.string().trim().min(3).max(160),
-  tipe: z.enum(BAHAN_AJAR_TYPES),
-  file_url: z.string().trim().min(1).max(500),
-  is_library_master: z.boolean().default(false),
+export const UpdateSesiKuliahSchema = z
+  .object({
+    judul: z.string().trim().min(3).max(160).optional(),
+    deskripsi: z.string().trim().max(2000).nullable().optional(),
+    delivery_mode: z.enum(DELIVERY_MODES).optional(),
+    attendance_gate_mode: z.enum(ATTENDANCE_GATE_MODES).optional(),
+    unlock_at: z.coerce.date().nullable().optional(),
+    lock_at: z.coerce.date().nullable().optional(),
+  })
+  .refine((d) => !d.unlock_at || !d.lock_at || d.lock_at > d.unlock_at, {
+    message: 'lock_at harus lebih lambat dari unlock_at',
+    path: ['lock_at'],
+  });
+
+export const RescheduleSesiKuliahSchema = z
+  .object({
+    reason: z.string().trim().min(5, 'Alasan pindah jadwal minimal 5 karakter').max(1000),
+    action: z.enum(['move_schedule', 'convert_async']),
+    new_delivery_mode: z.enum(DELIVERY_MODES).optional(),
+    new_unlock_at: z.coerce.date(),
+    new_lock_at: z.coerce.date(),
+    preserve_present_records: z.boolean().default(true),
+    reset_late_and_alpha: z.boolean().default(true),
+  })
+  .refine((d) => d.new_lock_at > d.new_unlock_at, {
+    message: 'Waktu selesai pengganti harus lebih lambat dari waktu mulai pengganti',
+    path: ['new_lock_at'],
+  });
+
+export const CreateBahanAjarSchema = z
+  .object({
+    mata_kuliah_id: z.string().uuid(),
+    sesi_id: z.string().uuid().optional(),
+    judul: z.string().trim().min(3).max(160),
+    tipe: z.enum(BAHAN_AJAR_TYPES),
+    file_url: z.string().trim().min(1).max(500),
+    is_library_master: z.boolean().default(false),
+  })
+  .refine(
+    (d) =>
+      d.tipe !== 'video' ||
+      d.file_url.startsWith('/api/v1/storage/files/') ||
+      isAllowedVideoEmbedUrl(d.file_url),
+    {
+      message: 'URL video harus berupa file storage internal atau tautan HTTPS YouTube/Vimeo/Google Drive',
+      path: ['file_url'],
+    }
+  );
+
+export const UpdateBahanAjarSchema = z.object({
+  judul: z.string().trim().min(3).max(160).optional(),
+  tipe: z.enum(BAHAN_AJAR_TYPES).optional(),
+  file_url: z.string().trim().min(1).max(500).optional(),
+  is_library_master: z.boolean().optional(),
+  sesi_id: z.string().uuid().nullable().optional(),
 });
 
 export const RecordPresensiSchema = z.object({
@@ -58,6 +130,7 @@ export const RecordPresensiSchema = z.object({
   status: z.enum(PRESENSI_STATUSES).default('hadir'),
   sumber: z.enum(PRESENSI_SOURCES).default('akses_materi'),
   pin: z.string().trim().min(4).max(10).optional(),
+  override_reason: z.string().trim().min(3).max(255).optional(),
 });
 
 export const ControlSesiAttendanceSchema = z.object({
@@ -171,7 +244,10 @@ export type InitTutonTemplateInput = z.infer<typeof InitTutonTemplateSchema>;
 export type SubmitTutorFeedbackInput = z.infer<typeof SubmitTutorFeedbackSchema>;
 
 export type CreateSesiKuliahInput = z.infer<typeof CreateSesiKuliahSchema>;
+export type UpdateSesiKuliahInput = z.infer<typeof UpdateSesiKuliahSchema>;
+export type RescheduleSesiKuliahInput = z.infer<typeof RescheduleSesiKuliahSchema>;
 export type CreateBahanAjarInput = z.infer<typeof CreateBahanAjarSchema>;
+export type UpdateBahanAjarInput = z.infer<typeof UpdateBahanAjarSchema>;
 export type RecordPresensiInput = z.infer<typeof RecordPresensiSchema>;
 export type BulkPresensiRowInput = z.infer<typeof BulkPresensiRowSchema>;
 export type BulkImportPresensiInput = z.infer<typeof BulkImportPresensiSchema>;

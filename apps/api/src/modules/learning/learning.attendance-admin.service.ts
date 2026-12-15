@@ -37,6 +37,7 @@ export async function getSesiAttendanceRoster(
         status: true,
         sumber: true,
         lateMinutes: true,
+        overrideReason: true,
         recordedAt: true,
       },
     }),
@@ -114,6 +115,7 @@ export async function controlSesiAttendance(
       data: {
         unlockAt: now,
         lockAt: null,
+        attendanceGateMode: 'scheduled_auto',
         attendancePin: input.pin ?? null,
       },
     });
@@ -260,7 +262,7 @@ export async function getKelasAttendanceMatrix(kelasId: string) {
   const [policy, sessions, enrollments, presensis] = await Promise.all([
     prisma.academicPolicy.findFirst({
       where: { isDefault: true },
-      select: { minAttendancePercent: true },
+      select: { minAttendancePercent: true, lateToAlphaRatio: true },
     }),
     prisma.sesiKuliah.findMany({
       where: { kelasId, pertemuanKe: { gte: 1 } },
@@ -288,6 +290,7 @@ export async function getKelasAttendanceMatrix(kelasId: string) {
 
   const nowMs = Date.now();
   const minThreshold = policy?.minAttendancePercent ?? 75;
+  const lateToAlphaRatio = policy?.lateToAlphaRatio ?? 0;
   const totalSesi = sessions.length;
   const runningSessions = sessions.filter((s) => !s.unlockAt || s.unlockAt.getTime() <= nowMs);
   const runningSesiIds = new Set(runningSessions.map((s) => s.id));
@@ -325,11 +328,19 @@ export async function getKelasAttendanceMatrix(kelasId: string) {
       }
     }
 
-    const countedPresent = hadirCount + terlambatCount + izinSakitCount;
+    const latePenaltyAlpha =
+      lateToAlphaRatio > 0 ? Math.floor(terlambatCount / lateToAlphaRatio) : 0;
+    const countedPresent = Math.max(
+      0,
+      hadirCount + terlambatCount + izinSakitCount - latePenaltyAlpha
+    );
+    const effectiveRunningPresent = Math.max(0, runningPresentCount - latePenaltyAlpha);
     const attendancePercent =
       totalSesi > 0 ? Number(((countedPresent / totalSesi) * 100).toFixed(2)) : 100;
     const runningAttendancePercent =
-      runningSesiCount > 0 ? Number(((runningPresentCount / runningSesiCount) * 100).toFixed(2)) : 100;
+      runningSesiCount > 0
+        ? Number(((effectiveRunningPresent / runningSesiCount) * 100).toFixed(2))
+        : 100;
     const eligibleUas = runningSesiCount === 0 || runningAttendancePercent >= minThreshold;
 
     totalPctSum += runningAttendancePercent;
@@ -356,6 +367,7 @@ export async function getKelasAttendanceMatrix(kelasId: string) {
 
   return {
     min_attendance_percent: minThreshold,
+    late_to_alpha_ratio: lateToAlphaRatio,
     sessions: sessions.map((s) => ({
       id: s.id,
       pertemuan_ke: s.pertemuanKe,
@@ -371,5 +383,32 @@ export async function getKelasAttendanceMatrix(kelasId: string) {
     },
     students,
   };
+}
+
+export async function listAdminRescheduledSessions() {
+  return prisma.sesiKuliah.findMany({
+    where: { isRescheduled: true },
+    orderBy: { rescheduledAt: 'desc' },
+    take: 50,
+    select: {
+      id: true,
+      kelasId: true,
+      pertemuanKe: true,
+      judul: true,
+      deliveryMode: true,
+      originalUnlockAt: true,
+      unlockAt: true,
+      lockAt: true,
+      rescheduledAt: true,
+      rescheduleReason: true,
+      kelas: {
+        select: {
+          namaKelas: true,
+          mataKuliah: { select: { kodeMk: true, namaMk: true } },
+          dosen: { select: { nidn: true, user: { select: { namaLengkap: true } } } },
+        },
+      },
+    },
+  });
 }
 

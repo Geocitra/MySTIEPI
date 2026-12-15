@@ -6,8 +6,10 @@ import {
 } from '@mystiepi/shared';
 export {
   createBahanAjar,
+  deleteBahanAjar,
   listRbvBahanAjar,
   trackBahanAjarAccess,
+  updateBahanAjar,
 } from './learning.material.service.js';
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
@@ -294,12 +296,66 @@ export async function initTutonTemplate(
   return summary;
 }
 
+export async function assertNoSesiScheduleConflict(params: {
+  kelasId: string;
+  excludeSesiId?: string;
+  deliveryMode: string;
+  unlockAt?: Date | null;
+  lockAt?: Date | null;
+}) {
+  const { kelasId, excludeSesiId, deliveryMode, unlockAt, lockAt } = params;
+  if (deliveryMode === 'ONLINE_ASYNC' || !unlockAt || !lockAt) return;
+
+  const kelas = await prisma.kelasKuliah.findUnique({
+    where: { id: kelasId },
+    select: { dosenId: true, tahunAkademikId: true },
+  });
+  if (!kelas) return;
+
+  const conflicts = await prisma.sesiKuliah.findMany({
+    where: {
+      ...(excludeSesiId ? { id: { not: excludeSesiId } } : {}),
+      deliveryMode: { not: 'ONLINE_ASYNC' },
+      unlockAt: { lt: lockAt },
+      lockAt: { gt: unlockAt },
+      kelas: {
+        dosenId: kelas.dosenId,
+        tahunAkademikId: kelas.tahunAkademikId,
+        isActive: true,
+      },
+    },
+    select: {
+      id: true,
+      pertemuanKe: true,
+      judul: true,
+      kelas: { select: { namaKelas: true, mataKuliah: { select: { kodeMk: true } } } },
+    },
+    take: 1,
+  });
+
+  if (conflicts.length > 0) {
+    const c = conflicts[0];
+    throw new AppError(
+      409,
+      ERROR_CODES.CONFLICT,
+      `Bentrok jadwal sesi dengan ${c.kelas.mataKuliah.kodeMk} (${c.kelas.namaKelas}) Pertemuan ${c.pertemuanKe}: ${c.judul}`
+    );
+  }
+}
+
 export async function createSesiKuliah(
   kelasId: string,
   input: CreateSesiKuliahInput,
   actorUserId: string,
   ip?: string
 ) {
+  await assertNoSesiScheduleConflict({
+    kelasId,
+    deliveryMode: input.delivery_mode,
+    unlockAt: input.unlock_at ?? null,
+    lockAt: input.lock_at ?? null,
+  });
+
   const sesi = await prisma.sesiKuliah.create({
     data: {
       kelasId,
@@ -307,6 +363,7 @@ export async function createSesiKuliah(
       judul: input.judul,
       deskripsi: input.deskripsi ?? null,
       deliveryMode: input.delivery_mode,
+      attendanceGateMode: input.attendance_gate_mode ?? 'scheduled_auto',
       unlockAt: input.unlock_at ?? null,
       lockAt: input.lock_at ?? null,
     },

@@ -167,6 +167,7 @@ export interface SesiAttendanceRosterResult {
       status: PresensiStatus;
       sumber: string;
       lateMinutes: number;
+      overrideReason?: string | null;
       recordedAt: string;
     } | null;
   }>;

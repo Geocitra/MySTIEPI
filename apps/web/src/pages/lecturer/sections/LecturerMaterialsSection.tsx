@@ -1,7 +1,10 @@
-import { CreateBahanAjarSchema, CreateSesiKuliahSchema } from '@mystiepi/shared';
-import { BookOpen, FileUp, Sparkles } from 'lucide-react';
+import { CreateSesiKuliahSchema } from '@mystiepi/shared';
+import { CalendarClock, Edit3, Sparkles, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { LecturerBahanAjarCard } from '../../../components/lecturer/LecturerBahanAjarCard';
+import { LecturerSesiManageModal } from '../../../components/lecturer/LecturerSesiManageModal';
 import { lecturerApi } from '../../../lib/lecturerApi';
+import type { SesiKuliahItem } from '../../../lib/studentApi';
 import { validateWithSchema } from '../../../lib/validation';
 import { useLecturerClassContext } from '../LecturerClassLayout';
 
@@ -14,16 +17,16 @@ export function LecturerMaterialsSection() {
   const [sesiMode, setSesiMode] = useState<'ONLINE_ASYNC' | 'ONLINE_SYNC' | 'OFFLINE_CAMPUS'>(
     'ONLINE_ASYNC'
   );
+  const [sesiGateMode, setSesiGateMode] = useState<'scheduled_auto' | 'lecturer_manual'>(
+    'scheduled_auto'
+  );
   const [sesiUnlockAt, setSesiUnlockAt] = useState('');
   const [sesiLockAt, setSesiLockAt] = useState('');
   const [initializingTuton, setInitializingTuton] = useState(false);
-
-  const [bahanSesiId, setBahanSesiId] = useState('');
-  const [bahanJudul, setBahanJudul] = useState('');
-  const [bahanTipe, setBahanTipe] = useState<'pdf' | 'video' | 'slide' | 'link'>('pdf');
-  const [bahanFileUrl, setBahanFileUrl] = useState('');
-  const [bahanIsLibraryMaster, setBahanIsLibraryMaster] = useState(false);
-  const [uploadingBahan, setUploadingBahan] = useState(false);
+  const [manageModal, setManageModal] = useState<{
+    sesi: SesiKuliahItem;
+    mode: 'edit' | 'reschedule';
+  } | null>(null);
 
   const handleInitTutonTemplate = async () => {
     setError(null);
@@ -52,6 +55,7 @@ export function LecturerMaterialsSection() {
       pertemuan_ke: pertemuanKe,
       judul: sesiJudul,
       delivery_mode: sesiMode,
+      attendance_gate_mode: sesiGateMode,
       ...(sesiUnlockAt ? { unlock_at: new Date(sesiUnlockAt).toISOString() } : {}),
       ...(sesiLockAt ? { lock_at: new Date(sesiLockAt).toISOString() } : {}),
     });
@@ -74,49 +78,15 @@ export function LecturerMaterialsSection() {
     }
   };
 
-  const handleUploadBahan = async (file: File | undefined) => {
-    if (!file) return;
-    setUploadingBahan(true);
-    setError(null);
-    try {
-      const res = await lecturerApi.uploadBahanAjarFile(file);
-      setBahanFileUrl(res.data.file_url);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal mengunggah bahan ajar');
-    } finally {
-      setUploadingBahan(false);
-    }
-  };
-
-  const handleCreateBahan = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!kelas) return;
-    const parsed = validateWithSchema(CreateBahanAjarSchema, {
-      mata_kuliah_id: kelas.mataKuliah.id,
-      ...(bahanSesiId ? { sesi_id: bahanSesiId } : {}),
-      judul: bahanJudul,
-      tipe: bahanTipe,
-      file_url: bahanFileUrl,
-      is_library_master: bahanIsLibraryMaster || !bahanSesiId,
-    });
-    if ('message' in parsed) {
-      setError(parsed.message);
-      return;
-    }
+  const handleDeleteSesi = async (sesi: SesiKuliahItem) => {
     setError(null);
     setNotice(null);
     try {
-      await lecturerApi.createBahanAjar(parsed.data);
-      setNotice(
-        bahanSesiId
-          ? 'Bahan ajar berhasil diunggah dan ditautkan ke sesi perkuliahan.'
-          : 'Bahan ajar berhasil ditambahkan ke Ruang Baca Virtual.'
-      );
-      setBahanJudul('');
-      setBahanFileUrl('');
+      await lecturerApi.deleteSesi(sesi.id);
+      setNotice(`Pertemuan ${sesi.pertemuanKe} berhasil dihapus.`);
       await refreshBaseData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menyimpan bahan ajar');
+      setError(err instanceof Error ? err.message : 'Gagal menghapus pertemuan');
     }
   };
 
@@ -160,9 +130,11 @@ export function LecturerMaterialsSection() {
             />
             <select
               value={sesiMode}
-              onChange={(e) =>
-                setSesiMode(e.target.value as 'ONLINE_ASYNC' | 'ONLINE_SYNC' | 'OFFLINE_CAMPUS')
-              }
+              onChange={(e) => {
+                const mode = e.target.value as 'ONLINE_ASYNC' | 'ONLINE_SYNC' | 'OFFLINE_CAMPUS';
+                setSesiMode(mode);
+                setSesiGateMode(mode === 'ONLINE_ASYNC' ? 'scheduled_auto' : 'lecturer_manual');
+              }}
               className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
             >
               <option value="ONLINE_ASYNC">Daring Mandiri (Asinkron)</option>
@@ -170,6 +142,17 @@ export function LecturerMaterialsSection() {
               <option value="OFFLINE_CAMPUS">Tatap Muka Kampus</option>
             </select>
           </div>
+          <select
+            aria-label="Mode Pembukaan Presensi"
+            value={sesiGateMode}
+            onChange={(e) =>
+              setSesiGateMode(e.target.value as 'scheduled_auto' | 'lecturer_manual')
+            }
+            className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+          >
+            <option value="scheduled_auto">Presensi: Buka Otomatis Sesuai Jadwal</option>
+            <option value="lecturer_manual">Presensi: Dibuka Manual oleh Dosen (Anti-Bocor)</option>
+          </select>
           <input
             type="text"
             required
@@ -216,12 +199,22 @@ export function LecturerMaterialsSection() {
               key={s.id}
               className="bg-white border border-zinc-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-2 text-xs"
             >
-              <div>
-                <div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono font-bold">
                     {s.pertemuanKe === 0 ? 'Pendahuluan:' : `Pertemuan ${s.pertemuanKe}:`}
                   </span>{' '}
-                  {s.judul}
+                  <span>{s.judul}</span>
+                  {s.isRescheduled && (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-800">
+                      Jadwal Pengganti
+                    </span>
+                  )}
+                  {s.attendanceGateMode === 'lecturer_manual' && (
+                    <span className="rounded-full bg-zinc-100 px-2 py-0.5 font-mono text-[10px] font-bold text-zinc-700">
+                      Buka Manual
+                    </span>
+                  )}
                 </div>
                 {(s.unlockAt || s.lockAt) && (
                   <div className="font-mono text-[10px] text-zinc-500 mt-0.5">
@@ -232,85 +225,65 @@ export function LecturerMaterialsSection() {
                   </div>
                 )}
               </div>
-              <span className="font-mono text-[11px] text-[#DC171F]">{s.deliveryMode}</span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="font-mono text-[11px] text-[#DC171F] mr-1">{s.deliveryMode}</span>
+                <button
+                  type="button"
+                  onClick={() => setManageModal({ sesi: s, mode: 'edit' })}
+                  title="Edit Sesi"
+                  aria-label={`Edit Pertemuan ${s.pertemuanKe}`}
+                  className="rounded-lg border border-zinc-200 p-1.5 text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+                >
+                  <Edit3 className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setManageModal({ sesi: s, mode: 'reschedule' })}
+                  title="Pindah Jadwal"
+                  aria-label={`Pindah Jadwal Pertemuan ${s.pertemuanKe}`}
+                  className="rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-800 hover:bg-amber-100 cursor-pointer"
+                >
+                  <CalendarClock className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteSesi(s)}
+                  title="Hapus Sesi"
+                  aria-label={`Hapus Pertemuan ${s.pertemuanKe}`}
+                  className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 hover:bg-red-100 cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
       </div>
 
       <div className="lg:col-span-6">
-        <form
-          onSubmit={handleCreateBahan}
-          className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3"
-        >
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[#DC171F]" />
-            <h2 className="font-display font-extrabold text-lg uppercase">
-              Unggah Bahan Ajar
-            </h2>
-          </div>
-          <select
-            aria-label="Pilih Sesi Perkuliahan"
-            value={bahanSesiId}
-            onChange={(e) => setBahanSesiId(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-          >
-            <option value="">Semua Kelas / Ruang Baca Virtual (Umum)</option>
-            {sesiList.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.pertemuanKe === 0 ? 'Pendahuluan (Sesi 0)' : `Sesi ${s.pertemuanKe}`} — {s.judul}
-              </option>
-            ))}
-          </select>
-          <input
-            type="text"
-            required
-            value={bahanJudul}
-            onChange={(e) => setBahanJudul(e.target.value)}
-            placeholder="Judul modul / slide..."
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+        {kelas && (
+          <LecturerBahanAjarCard
+            mataKuliahId={kelas.mataKuliah.id}
+            sesiList={sesiList}
+            onRefresh={refreshBaseData}
+            onError={setError}
+            onNotice={setNotice}
           />
-          <select
-            value={bahanTipe}
-            onChange={(e) => setBahanTipe(e.target.value as 'pdf' | 'video' | 'slide' | 'link')}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-          >
-            <option value="pdf">PDF</option>
-            <option value="slide">Slide Presentasi</option>
-            <option value="video">Video Pembelajaran</option>
-            <option value="link">Tautan Referensi</option>
-          </select>
-          <label className="flex items-center gap-2 text-xs text-zinc-700 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={bahanIsLibraryMaster || !bahanSesiId}
-              onChange={(e) => setBahanIsLibraryMaster(e.target.checked)}
-            />
-            <span>Tampilkan juga sebagai Master Ruang Baca Virtual (RBV)</span>
-          </label>
-          <label className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-dashed border-zinc-400 cursor-pointer text-xs">
-            <span className="truncate">
-              {uploadingBahan
-                ? 'Mengunggah...'
-                : bahanFileUrl || 'Pilih berkas bahan ajar (PDF/Slide)'}
-            </span>
-            <FileUp className="w-4 h-4 shrink-0" />
-            <input
-              type="file"
-              accept=".pdf,.ppt,.pptx"
-              className="hidden"
-              onChange={(e) => void handleUploadBahan(e.target.files?.[0])}
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={uploadingBahan}
-            className="px-5 py-2.5 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase cursor-pointer"
-          >
-            Simpan Bahan Ajar
-          </button>
-        </form>
+        )}
       </div>
+
+      {manageModal && (
+        <LecturerSesiManageModal
+          sesi={manageModal.sesi}
+          mode={manageModal.mode}
+          onClose={() => setManageModal(null)}
+          onError={setError}
+          onSuccess={async (msg) => {
+            setNotice(msg);
+            await refreshBaseData();
+          }}
+        />
+      )}
     </div>
   );
 }

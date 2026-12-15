@@ -4,24 +4,15 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PendahuluanSection } from '../../../components/student/sesi/PendahuluanSection';
 import { SessionContentCard } from '../../../components/student/sesi/SessionContentCard';
 import { SessionGateBanner } from '../../../components/student/sesi/SessionGateBanner';
+import {
+  computeSessionWindow,
+  formatCountdown,
+  getTabLabel,
+} from '../../../components/student/sesi/sesiWindow';
+import { VideoPlayerModal } from '../../../components/student/sesi/VideoPlayerModal';
 import { downloadAuthenticatedFile } from '../../../lib/api';
 import { studentApi, type SesiKuliahItem } from '../../../lib/studentApi';
 import { useStudentClassContext } from '../StudentClassLayout';
-
-function formatCountdown(diffMs: number): string {
-  if (diffMs <= 0) return '00d';
-  const totalSec = Math.floor(diffMs / 1000);
-  const hrs = Math.floor(totalSec / 3600);
-  const mins = Math.floor((totalSec % 3600) / 60);
-  const secs = totalSec % 60;
-  if (hrs > 0) return `${hrs}j ${mins}m ${secs}d`;
-  if (mins > 0) return `${mins}m ${secs}d`;
-  return `${secs}d`;
-}
-
-function getTabLabel(pertemuanKe: number): string {
-  return pertemuanKe === 0 ? 'Pendahuluan' : `Sesi ${pertemuanKe}`;
-}
 
 export function StudentSesiSection() {
   const { kelasId, sesiList, presensi, refreshClassData, setPresensi, setError, setNotice } =
@@ -45,6 +36,7 @@ export function StudentSesiSection() {
   );
   const [pinBySesi, setPinBySesi] = useState<Record<string, string>>({});
   const [acceptingTataTertib, setAcceptingTataTertib] = useState(false);
+  const [videoModal, setVideoModal] = useState<{ title: string; fileUrl: string } | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
@@ -101,29 +93,13 @@ export function StudentSesiSection() {
     return total === 0 ? 0 : Math.min(100, Math.round((done / total) * 100));
   }, [sesiList, recordedSesiSet]);
 
-  const getSessionWindow = (s: SesiKuliahItem) => {
-    const openBeforeMin = presensi?.policy?.attendance_open_before_min ?? 15;
-    const toleranceMin = presensi?.policy?.attendance_tolerance_min ?? 15;
-    const unlockMs = s.unlockAt ? new Date(s.unlockAt).getTime() : null;
-    const lockMs = s.lockAt ? new Date(s.lockAt).getTime() : null;
-    if (!unlockMs && !lockMs) {
-      return { state: 'unscheduled' as const, opensAt: null, lateAfterAt: null, closesAt: null };
-    }
-    const isSync = s.deliveryMode !== 'ONLINE_ASYNC';
-    const opensAt = unlockMs ? new Date(unlockMs - (isSync ? openBeforeMin * 60_000 : 0)) : null;
-    const lateAfterAt = unlockMs && isSync ? new Date(unlockMs + toleranceMin * 60_000) : null;
-    const closesAt = lockMs ? new Date(lockMs) : null;
-    if (opensAt && nowMs < opensAt.getTime()) {
-      return { state: 'not_open' as const, opensAt, lateAfterAt, closesAt };
-    }
-    if (lockMs && nowMs > lockMs) {
-      return { state: 'closed' as const, opensAt, lateAfterAt, closesAt };
-    }
-    if (lateAfterAt && nowMs > lateAfterAt.getTime()) {
-      return { state: 'open_late' as const, opensAt, lateAfterAt, closesAt };
-    }
-    return { state: 'open_ontime' as const, opensAt, lateAfterAt, closesAt };
-  };
+  const getSessionWindow = (s: SesiKuliahItem) =>
+    computeSessionWindow(
+      s,
+      nowMs,
+      presensi?.policy?.attendance_open_before_min ?? 15,
+      presensi?.policy?.attendance_tolerance_min ?? 15
+    );
 
   const handlePresensi = async (sesiId: string) => {
     setError(null);
@@ -143,7 +119,14 @@ export function StudentSesiSection() {
     setError(null);
     try {
       await studentApi.trackBahanAjarAccess(bahanId);
-      await downloadAuthenticatedFile(fileUrl, judul);
+      const isVideoUrl =
+        /\.(mp4|webm)(\?.*)?$/i.test(fileUrl) ||
+        /(youtube\.com|youtu\.be|vimeo\.com|drive\.google\.com)/i.test(fileUrl);
+      if (isVideoUrl) {
+        setVideoModal({ title: judul, fileUrl });
+      } else {
+        await downloadAuthenticatedFile(fileUrl, judul);
+      }
       await refreshClassData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal membuka materi');
@@ -265,6 +248,11 @@ export function StudentSesiSection() {
                       <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-[#DC171F]">
                         {s.deliveryMode}
                       </span>
+                      {s.isRescheduled && (
+                        <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                          Jadwal Pengganti
+                        </span>
+                      )}
                       {!rec && win.state === 'open_late' && (
                         <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
                           Jendela Terlambat
@@ -278,6 +266,11 @@ export function StudentSesiSection() {
                     </div>
                     <h3 className="font-display font-bold text-base sm:text-lg">{s.judul}</h3>
                     {s.deskripsi && <p className="text-xs text-zinc-600">{s.deskripsi}</p>}
+                    {s.isRescheduled && s.rescheduleReason && (
+                      <p className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[11px] text-amber-900">
+                        <strong>Pindah Jadwal:</strong> {s.rescheduleReason}
+                      </p>
+                    )}
                   </div>
 
                   <div className="shrink-0">
@@ -319,7 +312,9 @@ export function StudentSesiSection() {
                         disabled
                         className="px-4 py-2 rounded-full bg-zinc-200 text-zinc-500 font-mono text-xs font-bold uppercase cursor-not-allowed"
                       >
-                        Belum Dibuka
+                        {s.attendanceGateMode === 'lecturer_manual'
+                          ? 'Menunggu Dosen Membuka'
+                          : 'Belum Dibuka'}
                       </button>
                     ) : win.state === 'closed' ? (
                       <button
@@ -390,12 +385,17 @@ export function StudentSesiSection() {
                     }
                     onOpenMaterial={handleOpenMaterial}
                   />
+                ) : pendahuluanSesi && pendahuluanSesi.student_progress?.tata_tertib_accepted === false ? (
+                  <SessionGateBanner
+                    reason="Setujui Tata Tertib pada Sesi 0 (Pendahuluan) terlebih dahulu untuk membuka materi, diskusi, dan presensi sesi ini."
+                    onGoToPendahuluan={() => handleSelectSesi(pendahuluanSesi)}
+                  />
                 ) : (
                   <>
                     <SessionGateBanner
                       reason={sp?.gate_status?.reason ?? null}
                       onGoToPendahuluan={
-                        pendahuluanSesi ? () => setActiveSesiId(pendahuluanSesi.id) : undefined
+                        pendahuluanSesi ? () => handleSelectSesi(pendahuluanSesi) : undefined
                       }
                     />
                     <SessionContentCard
@@ -422,6 +422,14 @@ export function StudentSesiSection() {
               </div>
             );
           })
+      )}
+
+      {videoModal && (
+        <VideoPlayerModal
+          title={videoModal.title}
+          fileUrl={videoModal.fileUrl}
+          onClose={() => setVideoModal(null)}
+        />
       )}
     </div>
   );

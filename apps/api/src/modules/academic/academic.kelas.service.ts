@@ -56,6 +56,9 @@ export async function updateDefaultAcademicPolicy(
       ...(input.enforce_session_attendance_gate !== undefined
         ? { enforceSessionAttendanceGate: input.enforce_session_attendance_gate }
         : {}),
+      ...(input.late_to_alpha_ratio !== undefined
+        ? { lateToAlphaRatio: input.late_to_alpha_ratio }
+        : {}),
     },
   });
   await recordActivityLog({
@@ -139,6 +142,74 @@ export async function listKelasKuliahs(options?: {
   }));
 }
 
+function timeToMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map((n) => Number(n));
+  return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+}
+
+async function assertNoKelasScheduleConflict(params: {
+  excludeKelasId?: string;
+  tahunAkademikId: string;
+  dosenId: string;
+  hari?: string | null;
+  jamMulai?: string | null;
+  jamSelesai?: string | null;
+  lokasi?: string | null;
+}) {
+  const { excludeKelasId, tahunAkademikId, dosenId, hari, jamMulai, jamSelesai, lokasi } = params;
+  if (!hari || !jamMulai || !jamSelesai) return;
+
+  const startMin = timeToMinutes(jamMulai);
+  const endMin = timeToMinutes(jamSelesai);
+  if (endMin <= startMin) return;
+
+  const normalizedRoom = lokasi?.trim().toLowerCase() ?? '';
+  const checkRoom =
+    Boolean(normalizedRoom) &&
+    !['online', 'daring', 'tuton', 'elearning'].includes(normalizedRoom);
+
+  const candidates = await prisma.kelasKuliah.findMany({
+    where: {
+      tahunAkademikId,
+      isActive: true,
+      hari,
+      ...(excludeKelasId ? { id: { not: excludeKelasId } } : {}),
+      jamMulai: { not: null },
+      jamSelesai: { not: null },
+      OR: [
+        { dosenId },
+        ...(checkRoom && lokasi ? [{ lokasi: { equals: lokasi.trim(), mode: 'insensitive' as const } }] : []),
+      ],
+    },
+    select: {
+      id: true,
+      namaKelas: true,
+      dosenId: true,
+      lokasi: true,
+      jamMulai: true,
+      jamSelesai: true,
+      mataKuliah: { select: { kodeMk: true, namaMk: true } },
+    },
+  });
+
+  for (const c of candidates) {
+    if (!c.jamMulai || !c.jamSelesai) continue;
+    const cStart = timeToMinutes(c.jamMulai);
+    const cEnd = timeToMinutes(c.jamSelesai);
+    if (startMin < cEnd && endMin > cStart) {
+      const reason =
+        c.dosenId === dosenId
+          ? `Dosen sudah terjadwal mengajar ${c.mataKuliah.kodeMk} (${c.namaKelas})`
+          : `Ruang ${c.lokasi ?? lokasi} sudah digunakan oleh ${c.mataKuliah.kodeMk} (${c.namaKelas})`;
+      throw new AppError(
+        409,
+        ERROR_CODES.CONFLICT,
+        `Bentrok jadwal hari ${hari} (${c.jamMulai}-${c.jamSelesai}): ${reason}`
+      );
+    }
+  }
+}
+
 export async function createKelasKuliah(
   input: CreateKelasKuliahInput,
   actorUserId: string,
@@ -166,6 +237,15 @@ export async function createKelasKuliah(
   if (!mk) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Mata kuliah tidak ditemukan');
   if (!ta) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Tahun akademik tidak ditemukan');
   if (!dosen) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Dosen tidak ditemukan');
+
+  await assertNoKelasScheduleConflict({
+    tahunAkademikId: input.tahun_akademik_id,
+    dosenId: input.dosen_id,
+    hari: input.hari,
+    jamMulai: input.jam_mulai,
+    jamSelesai: input.jam_selesai,
+    lokasi: input.lokasi,
+  });
 
   const kelas = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const createdKelas = await tx.kelasKuliah.create({
@@ -259,6 +339,19 @@ export async function updateKelasKuliah(
     if (!dosen) {
       throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Dosen tidak ditemukan');
     }
+  }
+
+  const nextIsActive = input.is_active ?? existing.isActive;
+  if (nextIsActive) {
+    await assertNoKelasScheduleConflict({
+      excludeKelasId: kelasId,
+      tahunAkademikId: existing.tahunAkademikId,
+      dosenId: input.dosen_id ?? existing.dosenId,
+      hari: input.hari !== undefined ? input.hari : existing.hari,
+      jamMulai: input.jam_mulai !== undefined ? input.jam_mulai : existing.jamMulai,
+      jamSelesai: input.jam_selesai !== undefined ? input.jam_selesai : existing.jamSelesai,
+      lokasi: input.lokasi !== undefined ? input.lokasi : existing.lokasi,
+    });
   }
 
   const updated = await prisma.kelasKuliah.update({

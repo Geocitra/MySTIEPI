@@ -1,4 +1,10 @@
-import { ERROR_CODES, type CreateBahanAjarInput, type UserRole } from '@mystiepi/shared';
+import {
+  ERROR_CODES,
+  isAllowedVideoEmbedUrl,
+  type CreateBahanAjarInput,
+  type UpdateBahanAjarInput,
+  type UserRole,
+} from '@mystiepi/shared';
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { recordActivityLog } from '../../shared/utils/audit.js';
@@ -201,4 +207,92 @@ export async function createBahanAjar(
   });
 
   return bahan;
+}
+
+async function assertBahanAjarManageAccess(
+  bahanId: string,
+  actorUserId: string,
+  actorRole: UserRole
+) {
+  const bahan = await prisma.bahanAjar.findUnique({
+    where: { id: bahanId },
+    include: { sesi: { select: { kelas: { select: { dosen: { select: { userId: true } } } } } } },
+  });
+  if (!bahan) {
+    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Bahan ajar tidak ditemukan');
+  }
+  if (actorRole === 'dosen') {
+    const isUploader = bahan.uploadedById === actorUserId;
+    const isClassLecturer = bahan.sesi?.kelas?.dosen?.userId === actorUserId;
+    if (!isUploader && !isClassLecturer) {
+      throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Anda tidak berhak mengubah bahan ajar ini');
+    }
+  }
+  return bahan;
+}
+
+export async function updateBahanAjar(
+  bahanId: string,
+  input: UpdateBahanAjarInput,
+  actorUserId: string,
+  actorRole: UserRole,
+  ip?: string
+) {
+  const existing = await assertBahanAjarManageAccess(bahanId, actorUserId, actorRole);
+  const nextTipe = input.tipe ?? existing.tipe;
+  const nextUrl = input.file_url ?? existing.fileUrl;
+  if (
+    nextTipe === 'video' &&
+    !nextUrl.startsWith('/api/v1/storage/files/') &&
+    !isAllowedVideoEmbedUrl(nextUrl)
+  ) {
+    throw new AppError(
+      400,
+      ERROR_CODES.VALIDATION_ERROR,
+      'URL video harus berupa file storage internal atau tautan HTTPS YouTube/Vimeo/Google Drive'
+    );
+  }
+
+  const updated = await prisma.bahanAjar.update({
+    where: { id: bahanId },
+    data: {
+      ...(input.judul !== undefined ? { judul: input.judul } : {}),
+      ...(input.tipe !== undefined ? { tipe: input.tipe } : {}),
+      ...(input.file_url !== undefined ? { fileUrl: input.file_url } : {}),
+      ...(input.is_library_master !== undefined
+        ? { isLibraryMaster: input.is_library_master }
+        : {}),
+      ...(input.sesi_id !== undefined ? { sesiId: input.sesi_id } : {}),
+    },
+  });
+
+  await recordActivityLog({
+    userId: actorUserId,
+    action: 'BAHAN_AJAR_UPDATED',
+    entityType: 'bahan_ajars',
+    entityId: bahanId,
+    ipAddress: ip,
+  });
+
+  return updated;
+}
+
+export async function deleteBahanAjar(
+  bahanId: string,
+  actorUserId: string,
+  actorRole: UserRole,
+  ip?: string
+) {
+  await assertBahanAjarManageAccess(bahanId, actorUserId, actorRole);
+  await prisma.bahanAjar.delete({ where: { id: bahanId } });
+
+  await recordActivityLog({
+    userId: actorUserId,
+    action: 'BAHAN_AJAR_DELETED',
+    entityType: 'bahan_ajars',
+    entityId: bahanId,
+    ipAddress: ip,
+  });
+
+  return { deleted_id: bahanId };
 }

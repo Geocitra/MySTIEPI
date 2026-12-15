@@ -9,9 +9,12 @@ import {
   GradeTugasSchema,
   InitTutonTemplateSchema,
   RecordPresensiSchema,
+  RescheduleSesiKuliahSchema,
   SaveBapSchema,
   SubmitTugasSchema,
   SubmitTutorFeedbackSchema,
+  UpdateBahanAjarSchema,
+  UpdateSesiKuliahSchema,
   UuidParamSchema,
 } from '@mystiepi/shared';
 import { requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
@@ -23,6 +26,8 @@ import {
   createBahanAjarController,
   createSesiKuliahController,
   createTugasController,
+  deleteBahanAjarController,
+  deleteSesiKuliahController,
   getAdminBapRecapController,
   getKelasPresensiMatrixController,
   getMyPresensiSummaryController,
@@ -31,15 +36,19 @@ import {
   gradeTugasController,
   getTutorFeedbackController,
   initTutonTemplateController,
+  listAdminRescheduledSessionsController,
   listRbvBahanAjarController,
   listSesiByKelasController,
   listSubmissionsByTugasController,
   listTugasByKelasController,
   recordPresensiController,
+  rescheduleSesiKuliahController,
   saveSesiBapController,
   submitTugasController,
   submitTutorFeedbackController,
   trackBahanAjarAccessController,
+  updateBahanAjarController,
+  updateSesiKuliahController,
 } from './learning.controller.js';
 
 const router = Router();
@@ -51,6 +60,11 @@ router.get(
   '/admin/bap-recap',
   requireRole(['admin_akademik']),
   getAdminBapRecapController
+);
+router.get(
+  '/admin/rescheduled-sessions',
+  requireRole(['admin_akademik']),
+  listAdminRescheduledSessionsController
 );
 
 // Ruang Baca Virtual (RBV) - Terbatas untuk sivitas akademik STIEPI
@@ -64,6 +78,18 @@ router.post(
   requireRole(['admin_akademik', 'dosen']),
   validateRequest({ body: CreateBahanAjarSchema }),
   createBahanAjarController
+);
+router.patch(
+  '/bahan-ajar/:id',
+  requireRole(['admin_akademik', 'dosen']),
+  validateRequest({ params: UuidParamSchema, body: UpdateBahanAjarSchema }),
+  updateBahanAjarController
+);
+router.delete(
+  '/bahan-ajar/:id',
+  requireRole(['admin_akademik', 'dosen']),
+  validateRequest({ params: UuidParamSchema }),
+  deleteBahanAjarController
 );
 router.post(
   '/bahan-ajar/:id/track-access',
@@ -92,6 +118,24 @@ router.post(
   validateRequest({ params: KelasIdParamSchema, body: CreateSesiKuliahSchema }),
   requireKelasAccess('kelasId'),
   createSesiKuliahController
+);
+router.patch(
+  '/sesi/:id',
+  requireRole(['admin_akademik', 'dosen']),
+  validateRequest({ params: UuidParamSchema, body: UpdateSesiKuliahSchema }),
+  updateSesiKuliahController
+);
+router.delete(
+  '/sesi/:id',
+  requireRole(['admin_akademik', 'dosen']),
+  validateRequest({ params: UuidParamSchema }),
+  deleteSesiKuliahController
+);
+router.post(
+  '/sesi/:id/reschedule',
+  requireRole(['admin_akademik', 'dosen']),
+  validateRequest({ params: UuidParamSchema, body: RescheduleSesiKuliahSchema }),
+  rescheduleSesiKuliahController
 );
 
 // Presensi
