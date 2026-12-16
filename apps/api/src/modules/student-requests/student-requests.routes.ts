@@ -3,6 +3,7 @@ import {
   CreateDataChangeRequestSchema,
   ERROR_CODES,
   ReviewDataChangeRequestSchema,
+  ROLE_GROUPS,
   UuidParamSchema,
   type CreateDataChangeRequestInput,
   type DataChangeStatus,
@@ -18,7 +19,7 @@ const router = Router();
 
 router.use(requireAuth);
 
-router.get('/', requireRole(['admin_akademik']), async (req: Request, res: Response) => {
+router.get('/', requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]), async (req: Request, res: Response) => {
   const status = typeof req.query.status === 'string' ? (req.query.status as DataChangeStatus) : undefined;
   const data = await studentReqService.listAllDataChangeRequests(status);
   return sendSuccess(res, { message: 'Daftar pengajuan perubahan data mahasiswa', data });
@@ -47,7 +48,7 @@ router.post(
 
 router.patch(
   '/:id/review',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: ReviewDataChangeRequestSchema }),
   async (req: Request, res: Response) => {
     if (!req.user) throw new AppError(401, ERROR_CODES.UNAUTHORIZED, 'Autentikasi diperlukan');

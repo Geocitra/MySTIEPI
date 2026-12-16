@@ -11,7 +11,7 @@ import {
   type TrainingDeliveryMode,
 } from '@mystiepi/shared';
 import { PlusCircle, X } from 'lucide-react';
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import type { AdminSkemaItem } from '../../lib/adminApi';
 
 interface AdminAcademySkemaFormCardProps {
@@ -111,9 +111,20 @@ export function AdminAcademySkemaFormCard({
   onResetForm,
   onSubmit,
 }: AdminAcademySkemaFormCardProps) {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleFormSubmit = async (e: FormEvent) => {
+    setSubmitting(true);
+    try {
+      await Promise.resolve(onSubmit(e));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <form
-      onSubmit={onSubmit}
+      onSubmit={(e) => void handleFormSubmit(e)}
       className="lg:col-span-5 bg-white border border-zinc-200 rounded-3xl p-6 space-y-3 text-xs"
     >
       <div className="flex items-center justify-between gap-2">
@@ -356,9 +367,14 @@ export function AdminAcademySkemaFormCard({
 
       <button
         type="submit"
-        className="w-full py-2.5 rounded-full bg-[#18181B] text-white font-mono font-bold uppercase cursor-pointer"
+        disabled={submitting}
+        className="w-full py-2.5 rounded-full bg-[#18181B] text-white font-mono font-bold uppercase cursor-pointer disabled:opacity-50"
       >
-        {editingSkemaId ? 'Simpan Perubahan Skema' : 'Simpan Skema'}
+        {submitting
+          ? 'Menyimpan...'
+          : editingSkemaId
+            ? 'Simpan Perubahan Skema'
+            : 'Simpan Skema'}
       </button>
     </form>
   );

@@ -24,6 +24,7 @@ export function AssessorTrainingTab({
   onNotice,
 }: AssessorTrainingTabProps) {
   const [trainingNote, setTrainingNote] = useState<Record<string, string>>({});
+  const [busyEnrollmentId, setBusyEnrollmentId] = useState<string | null>(null);
 
   const handleMarkAttendance = async (
     enrollmentId: string,
@@ -40,6 +41,7 @@ export function AssessorTrainingTab({
     }
     onError(null);
     onNotice(null);
+    setBusyEnrollmentId(enrollmentId);
     try {
       await lecturerApi.recordTrainingAttendance(enrollmentId, parsed.data);
       onNotice(
@@ -50,6 +52,8 @@ export function AssessorTrainingTab({
       await onRefresh();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal mencatat kehadiran pelatihan');
+    } finally {
+      setBusyEnrollmentId(null);
     }
   };
 
@@ -115,24 +119,28 @@ export function AssessorTrainingTab({
                 />
                 <button
                   type="button"
+                  disabled={busyEnrollmentId === enr.id}
                   onClick={() => void handleMarkAttendance(enr.id, 'attending')}
-                  className="px-3.5 py-2 rounded-full bg-[#F7F5F0] font-mono font-bold uppercase hover:bg-zinc-200 cursor-pointer"
+                  className="px-3.5 py-2 rounded-full bg-[#F7F5F0] font-mono font-bold uppercase hover:bg-zinc-200 cursor-pointer disabled:opacity-50"
                 >
                   Hadir
                 </button>
                 <button
                   type="button"
+                  disabled={busyEnrollmentId === enr.id}
                   onClick={() => void handleMarkAttendance(enr.id, 'failed')}
-                  className="px-3.5 py-2 rounded-full bg-red-50 text-red-700 border border-red-200 font-mono font-bold uppercase hover:bg-red-100 cursor-pointer"
+                  className="px-3.5 py-2 rounded-full bg-red-50 text-red-700 border border-red-200 font-mono font-bold uppercase hover:bg-red-100 cursor-pointer disabled:opacity-50"
                 >
                   Tidak Hadir / Gagal
                 </button>
                 <button
                   type="button"
+                  disabled={busyEnrollmentId === enr.id}
                   onClick={() => void handleMarkAttendance(enr.id, 'completed')}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-emerald-700 text-white font-mono font-bold uppercase cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-emerald-700 text-white font-mono font-bold uppercase cursor-pointer disabled:opacity-50"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Lulus &amp; Terbit Sertifikat
+                  <CheckCircle2 className="w-3.5 h-3.5" />{' '}
+                  {busyEnrollmentId === enr.id ? 'Memproses...' : 'Lulus & Terbit Sertifikat'}
                 </button>
               </div>
             </div>

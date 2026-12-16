@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { LECTURER_CLASS_NAV_ITEMS } from '../../config/lecturerClassNav';
+import { useOptionalAuth } from '../../context/AuthContext';
 import { lecturerApi, type ClassEnrollmentItem } from '../../lib/lecturerApi';
 import type { KelasKuliahItem, SesiKuliahItem } from '../../lib/studentApi';
 
@@ -20,6 +21,8 @@ export function useLecturerClassContext() {
 }
 
 export function LecturerClassLayout() {
+  const auth = useOptionalAuth();
+  const user = auth?.user ?? null;
   const { kelasId } = useParams<{ kelasId: string }>();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -42,8 +45,13 @@ export function LecturerClassLayout() {
         lecturerApi.listSesiByKelas(kelasId),
         lecturerApi.listEnrollmentsByKelas(kelasId),
       ]);
-      setAllKelas(kRes.data);
-      setKelas(kRes.data.find((item) => item.id === kelasId) ?? null);
+      const nidn = user?.dosenProfile?.nidn;
+      const filteredKelas =
+        user?.primary_role === 'dosen' && nidn
+          ? kRes.data.filter((item) => item.dosen.nidn === nidn)
+          : kRes.data;
+      setAllKelas(filteredKelas);
+      setKelas(filteredKelas.find((item) => item.id === kelasId) ?? null);
       setSesiList(sRes.data);
       setEnrollments(eRes.data);
     } catch (err) {
@@ -51,7 +59,7 @@ export function LecturerClassLayout() {
     } finally {
       setLoading(false);
     }
-  }, [kelasId]);
+  }, [kelasId, user]);
 
   useEffect(() => {
     void refreshBaseData();

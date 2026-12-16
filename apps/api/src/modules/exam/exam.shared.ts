@@ -9,6 +9,7 @@ import {
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { recordActivityLog } from '../../shared/utils/audit.js';
+import { assertSkemaAssessorAuthorized } from '../certification/certification.service.js';
 
 export interface BankSoalLike {
   id: string;
@@ -92,6 +93,7 @@ export function assertAttemptMutable(
 export async function createBankSoal(
   input: CreateBankSoalInput,
   actorUserId: string,
+  actorRole: UserRole,
   ip?: string
 ) {
   if (!input.skema_id && !input.mata_kuliah_id && !input.pmb_period_id) {
@@ -99,6 +101,38 @@ export async function createBankSoal(
       400,
       ERROR_CODES.VALIDATION_ERROR,
       'Bank soal harus terhubung ke skema_id, mata_kuliah_id, atau pmb_period_id'
+    );
+  }
+
+  if (actorRole === 'dosen') {
+    if (!input.mata_kuliah_id || input.skema_id || input.pmb_period_id) {
+      throw new AppError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'Dosen hanya dapat membuat bank soal untuk mata kuliah yang diampu'
+      );
+    }
+    const teaches = await prisma.kelasKuliah.findFirst({
+      where: { mataKuliahId: input.mata_kuliah_id, dosen: { userId: actorUserId } },
+      select: { id: true },
+    });
+    if (!teaches) {
+      throw new AppError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'Anda tidak mengampu kelas pada mata kuliah ini'
+      );
+    }
+  } else if (actorRole === 'instruktur_asesor') {
+    if (!input.skema_id || input.mata_kuliah_id || input.pmb_period_id) {
+      throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Asesor hanya dapat membuat soal skema LSP');
+    }
+    await assertSkemaAssessorAuthorized(input.skema_id, actorUserId, actorRole);
+  } else if (actorRole === 'admin_academy' && (input.pmb_period_id || input.mata_kuliah_id)) {
+    throw new AppError(
+      403,
+      ERROR_CODES.FORBIDDEN,
+      'Admin Academy hanya dapat membuat bank soal untuk skema LSP'
     );
   }
 

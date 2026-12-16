@@ -7,6 +7,7 @@ import {
   CreateProdiSchema,
   CreateTahunAkademikSchema,
   EnrollKrsSchema,
+  ROLE_GROUPS,
   SiadakImportKrsSchema,
   UpdateAcademicPolicySchema,
   UpdateEnrollmentStatusSchema,
@@ -55,6 +56,7 @@ import {
   listMataKuliahsController,
   listProdisController,
   listTahunAkademiksController,
+  previewAcademicCodeController,
   siadakImportKrsController,
   updateEnrollmentStatusController,
   updateKelasKuliahController,
@@ -71,13 +73,13 @@ router.use(requireAuth);
 router.get('/prodi', listProdisController);
 router.post(
   '/prodi',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ body: CreateProdiSchema }),
   createProdiController
 );
 router.patch(
   '/prodi/:id',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: UpdateProdiSchema }),
   updateProdiController
 );
@@ -86,25 +88,25 @@ router.patch(
 router.get('/tahun-akademik', listTahunAkademiksController);
 router.post(
   '/tahun-akademik',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ body: CreateTahunAkademikSchema }),
   createTahunAkademikController
 );
 router.patch(
   '/tahun-akademik/:id/activate',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ params: UuidParamSchema }),
   activateTahunAkademikController
 );
 router.patch(
   '/tahun-akademik/:id',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: UpdateTahunAkademikSchema }),
   updateTahunAkademikController
 );
 router.delete(
   '/tahun-akademik/:id',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ params: UuidParamSchema }),
   deleteTahunAkademikController
 );
@@ -112,12 +114,12 @@ router.delete(
 // Academic Policy
 router.get(
   '/policy',
-  requireRole(['admin_akademik', 'dosen', 'mahasiswa']),
+  requireRole([...ROLE_GROUPS.ELEARNING_ALL]),
   getAcademicPolicyController
 );
 router.patch(
   '/policy',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ body: UpdateAcademicPolicySchema }),
   updateAcademicPolicyController
 );
@@ -125,24 +127,24 @@ router.patch(
 // Mata Kuliah
 router.get(
   '/mata-kuliah',
-  requireRole(['admin_akademik', 'dosen', 'mahasiswa']),
+  requireRole([...ROLE_GROUPS.ELEARNING_ALL]),
   listMataKuliahsController
 );
 router.post(
   '/mata-kuliah',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ body: CreateMataKuliahSchema }),
   createMataKuliahController
 );
 router.patch(
   '/mata-kuliah/:id',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: UpdateMataKuliahSchema }),
   updateMataKuliahController
 );
 router.delete(
   '/mata-kuliah/:id',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ params: UuidParamSchema }),
   deleteMataKuliahController
 );
@@ -150,18 +152,18 @@ router.delete(
 // Kelas Kuliah
 router.get(
   '/kelas',
-  requireRole(['admin_akademik', 'dosen', 'mahasiswa']),
+  requireRole([...ROLE_GROUPS.ELEARNING_ALL]),
   listKelasKuliahsController
 );
 router.post(
   '/kelas',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ body: CreateKelasKuliahSchema }),
   createKelasKuliahController
 );
 router.patch(
   '/kelas/:id',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: UpdateKelasKuliahSchema }),
   updateKelasKuliahController
 );
@@ -169,7 +171,7 @@ router.patch(
 // KRS & Enrollment
 router.get(
   '/admin/overview',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ALL_DIRECTORATE_ADMIN]),
   getAdminOverviewController
 );
 router.get(
@@ -226,19 +228,19 @@ router.put(
 );
 router.get(
   '/kelas/:id/enrollments',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema }),
   listEnrollmentsByKelasController
 );
 router.post(
   '/krs/enroll',
-  requireRole(['mahasiswa', 'admin_akademik']),
+  requireRole(['mahasiswa', ...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ body: EnrollKrsSchema }),
   enrollKrsController
 );
 router.patch(
   '/krs/:id/status',
-  requireRole(['admin_akademik', 'dosen', 'mahasiswa']),
+  requireRole([...ROLE_GROUPS.ELEARNING_ALL]),
   validateRequest({ params: UuidParamSchema, body: UpdateEnrollmentStatusSchema }),
   updateEnrollmentStatusController
 );
@@ -256,7 +258,7 @@ router.post(
 );
 router.post(
   '/krs/siadak-import',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ body: SiadakImportKrsSchema }),
   siadakImportKrsController
 );
@@ -265,25 +267,32 @@ router.post(
 router.get('/announcements', listAnnouncementsController);
 router.post(
   '/announcements',
-  requireRole(['admin_akademik', 'admin_academy', 'dosen']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy', 'dosen']),
   validateRequest({ body: CreateAnnouncementSchema }),
   createAnnouncementController
 );
 router.get('/calendar-events', listCalendarEventsController);
 router.post(
   '/calendar-events',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ body: CreateAcademicCalendarEventSchema }),
   createCalendarEventController
 );
 router.delete(
   '/calendar-events/:id',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ params: UuidParamSchema }),
   deleteCalendarEventController
 );
 
 // Penjadwalan TTM / Tuweb / Praktik Mahasiswa
 router.get('/student/schedule', requireRole(['mahasiswa']), getStudentScheduleController);
+
+// Auto-generate code preview (NIM, MK, Kelas, TA, Prodi, Bahan Ajar)
+router.get(
+  '/code-preview',
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'dosen']),
+  previewAcademicCodeController
+);
 
 export default router;

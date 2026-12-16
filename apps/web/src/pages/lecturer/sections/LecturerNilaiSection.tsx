@@ -1,4 +1,5 @@
 import { UpsertNilaiAkhirSchema } from '@mystiepi/shared';
+import { Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { lecturerApi } from '../../../lib/lecturerApi';
 import { validateWithSchema } from '../../../lib/validation';
@@ -104,15 +105,56 @@ export function LecturerNilaiSection() {
     ? (['presensi', 'diskusi', 'tugas', 'uas'] as const)
     : (['presensi', 'tugas', 'uts', 'uas'] as const);
 
+  const handleExportGradesCsv = () => {
+    const header = ['NIM', 'Nama', 'Presensi', 'Diskusi', 'Tugas', 'UTS', 'UAS', 'Nilai Akhir', 'Huruf', 'Status'];
+    const rows = approvedEnrollments.map((enr) => {
+      const n = enr.nilaiAkhir;
+      return [
+        enr.mahasiswa.nim,
+        `"${enr.mahasiswa.user.namaLengkap.replace(/"/g, '""')}"`,
+        n?.skorPresensi ?? '0',
+        n?.skorDiskusi ?? '0',
+        n?.skorTugas ?? '0',
+        n?.skorUts ?? '0',
+        n?.skorUas ?? '0',
+        n?.skorTotal ?? '',
+        n?.nilaiHuruf ?? '',
+        n?.isFinalized ? 'FINAL' : 'DRAFT',
+      ].join(',');
+    });
+    const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ledger-nilai-${kelas?.mataKuliah.kodeMk ?? 'kelas'}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-3">
-      {isUtTuton && (
-        <div className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-900 font-mono">
-          Mode Penilaian Kelas: <strong>UT_TUTON</strong> — 20% Presensi + 30% Diskusi + 50% Tugas
-          (Kontribusi {kelas?.tutonContributionPercent ?? 30}% jika UAS ≥{' '}
-          {kelas?.minUasForTuton ?? 30}).
-        </div>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {isUtTuton ? (
+          <div className="flex-1 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-900 font-mono">
+            Mode Penilaian Kelas: <strong>UT_TUTON</strong> — 20% Presensi + 30% Diskusi + 50% Tugas
+            (Kontribusi {kelas?.tutonContributionPercent ?? 30}% jika UAS ≥{' '}
+            {kelas?.minUasForTuton ?? 30}).
+          </div>
+        ) : (
+          <div className="text-xs font-mono uppercase text-zinc-500">
+            Ledger Penilaian Kelas ({approvedEnrollments.length} mahasiswa)
+          </div>
+        )}
+        {approvedEnrollments.length > 0 && (
+          <button
+            type="button"
+            onClick={handleExportGradesCsv}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-zinc-300 text-xs font-mono font-bold uppercase text-zinc-700 hover:border-[#18181B] cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" /> Export Ledger Nilai (CSV)
+          </button>
+        )}
+      </div>
       {approvedEnrollments.length === 0 ? (
         <p className="text-sm text-zinc-500">Belum ada mahasiswa terdaftar aktif di kelas ini.</p>
       ) : (

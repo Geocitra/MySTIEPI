@@ -2,6 +2,8 @@ import type { Prisma } from '@prisma/client';
 import crypto from 'node:crypto';
 import {
   ERROR_CODES,
+  hasAnyRole,
+  ROLE_GROUPS,
   type EnrollSertifikasiInput,
   type RecordTrainingAttendanceInput,
   type ReviewPraAsesmenInput,
@@ -98,7 +100,7 @@ export async function enrollSertifikasi(
 
 
 export async function listMyAssessorSkemas(actorUserId: string, actorRole: string) {
-  const isAdmin = actorRole === 'admin_academy' || actorRole === 'admin_akademik';
+  const isAdmin = hasAnyRole(actorRole, ROLE_GROUPS.LSP_ADMIN);
   return prisma.skemaSertifikasi.findMany({
     where: isAdmin
       ? { isPublished: true }

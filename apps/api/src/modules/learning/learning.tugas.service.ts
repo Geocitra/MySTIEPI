@@ -178,6 +178,7 @@ export async function gradeTugasSubmission(
     include: {
       tugas: {
         select: {
+          kelasId: true,
           kelas: { select: { dosen: { select: { userId: true } } } },
         },
       },
@@ -190,6 +191,24 @@ export async function gradeTugasSubmission(
 
   if (actorRole === 'dosen' && existing.tugas.kelas.dosen.userId !== actorUserId) {
     throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Anda bukan dosen pengampu kelas ini');
+  }
+
+  const finalizedNilai = await prisma.nilaiAkhir.findFirst({
+    where: {
+      isFinalized: true,
+      enrollment: {
+        mahasiswaId: existing.mahasiswaId,
+        kelasId: existing.tugas.kelasId,
+      },
+    },
+    select: { id: true },
+  });
+  if (finalizedNilai) {
+    throw new AppError(
+      409,
+      ERROR_CODES.INVALID_STATE_TRANSITION,
+      'Nilai akhir mahasiswa untuk kelas ini sudah difinalisasi. Ajukan reopen nilai ke Admin Akademik.'
+    );
   }
 
   assertValidSubmissionTransition(existing.status as SubmissionStatus, input.status);

@@ -11,6 +11,7 @@ import {
 } from '@mystiepi/shared';
 import { Award, Banknote, MessageSquare, ShieldCheck, Timer } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AdminAcademyBillingTab } from '../../components/admin/AdminAcademyBillingTab';
 import { AdminAcademyCertTab } from '../../components/admin/AdminAcademyCertTab';
 import { AdminAcademyExamTab } from '../../components/admin/AdminAcademyExamTab';
@@ -25,8 +26,32 @@ import {
 } from '../../lib/adminApi';
 import { validateWithSchema } from '../../lib/validation';
 
+type AcademyTabKey = 'skema' | 'ujian' | 'sertifikat' | 'transaksi' | 'tiket';
+const VALID_ACADEMY_TABS: readonly AcademyTabKey[] = [
+  'skema',
+  'ujian',
+  'sertifikat',
+  'transaksi',
+  'tiket',
+];
+
+function parseAcademyTab(raw: string | null): AcademyTabKey {
+  return raw && (VALID_ACADEMY_TABS as readonly string[]).includes(raw)
+    ? (raw as AcademyTabKey)
+    : 'skema';
+}
+
 export function AdminAcademyPage() {
-  const [tab, setTab] = useState<'skema' | 'ujian' | 'sertifikat' | 'transaksi' | 'tiket'>('skema');
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<AcademyTabKey>(() => parseAcademyTab(searchParams.get('tab')));
+
+  useEffect(() => {
+    const paramTab = searchParams.get('tab');
+    if (paramTab) {
+      const parsed = parseAcademyTab(paramTab);
+      setTab((prev) => (prev === parsed ? prev : parsed));
+    }
+  }, [searchParams]);
   const [skemas, setSkemas] = useState<AdminSkemaItem[]>([]);
   const [assessorsList, setAssessorsList] = useState<AdminUserItem[]>([]);
   const [tickets, setTickets] = useState<AdminTicketItem[]>([]);
@@ -71,7 +96,7 @@ export function AdminAcademyPage() {
         adminApi.listTickets().catch(() => ({ data: [] as AdminTicketItem[] })),
       ]);
       setSkemas(skRes.data);
-      setAssessorsList(userRes.data.items);
+      setAssessorsList(Array.isArray(userRes.data) ? userRes.data : []);
       setTickets(tktRes.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat manajemen skema');
@@ -253,60 +278,29 @@ export function AdminAcademyPage() {
     }
   };
 
-  return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
-      <div>
-        <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase">
-          Admin Academy: Lembaga Pelatihan &amp; LSP
-        </h1>
-      </div>
+  const activeAcademyMeta = (
+    [
+      { key: 'skema', label: 'Skema & Asesor', icon: Award },
+      { key: 'ujian', label: 'Bank Soal, Ujian & Peserta', icon: Timer },
+      { key: 'sertifikat', label: 'Sertifikat Terbit', icon: ShieldCheck },
+      { key: 'transaksi', label: 'Transaksi & Akun Asesor', icon: Banknote },
+      { key: 'tiket', label: `Tiket PPID (${tickets.length})`, icon: MessageSquare },
+    ] as const
+  ).find((t) => t.key === tab)!;
+  const ActiveAcademyIcon = activeAcademyMeta.icon;
 
-      <div className="flex flex-wrap gap-2 border-b border-zinc-200 pb-3">
-        <button
-          type="button"
-          onClick={() => setTab('skema')}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer ${
-            tab === 'skema' ? 'bg-[#18181B] text-white' : 'bg-[#F7F5F0] text-zinc-700'
-          }`}
-        >
-          <Award className="w-3.5 h-3.5" /> Skema &amp; Asesor
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('ujian')}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer ${
-            tab === 'ujian' ? 'bg-[#DC171F] text-white' : 'bg-[#F7F5F0] text-zinc-700'
-          }`}
-        >
-          <Timer className="w-3.5 h-3.5" /> Bank Soal, Ujian &amp; Peserta
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('sertifikat')}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer ${
-            tab === 'sertifikat' ? 'bg-[#18181B] text-white' : 'bg-[#F7F5F0] text-zinc-700'
-          }`}
-        >
-          <ShieldCheck className="w-3.5 h-3.5" /> Sertifikat Terbit
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('transaksi')}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer ${
-            tab === 'transaksi' ? 'bg-[#18181B] text-white' : 'bg-[#F7F5F0] text-zinc-700'
-          }`}
-        >
-          <Banknote className="w-3.5 h-3.5" /> Transaksi &amp; Akun Asesor
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('tiket')}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer ${
-            tab === 'tiket' ? 'bg-[#18181B] text-white' : 'bg-[#F7F5F0] text-zinc-700'
-          }`}
-        >
-          <MessageSquare className="w-3.5 h-3.5" /> Tiket PPID ({tickets.length})
-        </button>
+  return (
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#DC171F]">
+            <ActiveAcademyIcon className="w-3.5 h-3.5" />
+            <span>Admin Academy &amp; LSP // {activeAcademyMeta.label}</span>
+          </div>
+          <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase">
+            {activeAcademyMeta.label}
+          </h1>
+        </div>
       </div>
 
       {error && (

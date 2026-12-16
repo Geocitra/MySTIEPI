@@ -44,25 +44,27 @@ export function StudentBerandaView({
     [krsList]
   );
 
-  const firstCourseId = activeCourses[0]?.kelas.id;
+  const firstPendingTask = overview?.upcoming_tasks[0];
 
   const learningTiles = [
     {
-      label: 'Bahan Ajar & KRS',
+      label: 'Daftar Kelas LMS',
       sub: `${activeCourses.length} MK Aktif`,
+      to: '/elearning',
+      icon: GraduationCap,
+    },
+    {
+      label: 'Registrasi KRS',
+      sub: `${krsList.filter((k) => k.status === 'draft').length} Draft • ${activeCourses.length} ACC`,
       to: '/dashboard/krs',
       icon: BookOpen,
     },
     {
-      label: 'Tutorial Online',
-      sub: firstCourseId ? 'Masuk Sesi 1–8' : 'Pilih Kelas',
-      to: firstCourseId ? `/elearning/kelas/${firstCourseId}/sesi` : '/dashboard/krs',
-      icon: GraduationCap,
-    },
-    {
       label: 'Upload Tugas',
       sub: overview ? `${overview.upcoming_tasks.length} Tenggat` : 'Tugas Kuliah',
-      to: firstCourseId ? `/elearning/kelas/${firstCourseId}/tugas` : '/dashboard/krs',
+      to: firstPendingTask
+        ? `/elearning/kelas/${firstPendingTask.kelas_id}/tugas`
+        : '/elearning',
       icon: ClipboardList,
     },
     {
@@ -79,8 +81,69 @@ export function StudentBerandaView({
     },
   ];
 
+  const tutonReadyCount = activeCourses.filter(
+    (c) => c.ikutTuton !== false && Boolean(c.tutonActivatedAt)
+  ).length;
+
   return (
     <div className="space-y-6">
+      {/* 0. Peta Alur Semester Mahasiswa (Hulu ke Hilir) */}
+      <div className="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5">
+        <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#DC171F] mb-3">
+          ALUR PERKULIAHAN SEMESTER
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <Link
+            to="/dashboard/krs"
+            className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F7F5F0] hover:bg-zinc-200/70 transition-colors"
+          >
+            <div>
+              <div className="font-mono text-[10px] font-bold text-zinc-500">1. REGISTRASI KRS</div>
+              <div className="font-bold text-[#18181B]">{activeCourses.length} MK Disetujui</div>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+          </Link>
+          <Link
+            to="/dashboard/tuton"
+            className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F7F5F0] hover:bg-zinc-200/70 transition-colors"
+          >
+            <div>
+              <div className="font-mono text-[10px] font-bold text-zinc-500">2. KESEDIAAN TUTON</div>
+              <div className="font-bold text-[#18181B]">
+                {tutonReadyCount}/{activeCourses.length} Kelas Siap
+              </div>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+          </Link>
+          <Link
+            to="/elearning"
+            className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#DC171F]/10 border border-[#DC171F]/30 hover:bg-[#DC171F]/15 transition-colors"
+          >
+            <div>
+              <div className="font-mono text-[10px] font-bold text-[#DC171F]">3. MASUK KELAS LMS</div>
+              <div className="font-bold text-[#18181B]">Pilih Mata Kuliah</div>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-[#DC171F] shrink-0" />
+          </Link>
+          <Link
+            to={
+              firstPendingTask
+                ? `/elearning/kelas/${firstPendingTask.kelas_id}/tugas`
+                : '/elearning'
+            }
+            className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F7F5F0] hover:bg-zinc-200/70 transition-colors"
+          >
+            <div>
+              <div className="font-mono text-[10px] font-bold text-zinc-500">4. SESI &amp; TUGAS</div>
+              <div className="font-bold text-[#18181B]">
+                {overview?.upcoming_tasks.length ?? 0} Tugas Menanti
+              </div>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+          </Link>
+        </div>
+      </div>
+
       {/* 1. Perkembangan Akademik + Semi-Circle Gauge IPK (Paling Atas) */}
       <div className="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">

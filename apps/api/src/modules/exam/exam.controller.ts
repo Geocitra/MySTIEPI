@@ -22,6 +22,7 @@ export async function createBankSoalController(req: Request, res: Response): Pro
   const data = await examService.createBankSoal(
     req.body as CreateBankSoalInput,
     actor.id,
+    actor.role,
     req.ip
   );
   return sendSuccess(res, { statusCode: 201, message: 'Soal ditambahkan ke bank soal', data });
@@ -119,12 +120,17 @@ export async function listExamAttemptsController(req: Request, res: Response): P
 }
 
 export async function listBankSoalsController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
   const skemaId = typeof req.query.skema_id === 'string' ? req.query.skema_id : undefined;
   const mataKuliahId =
     typeof req.query.mata_kuliah_id === 'string' ? req.query.mata_kuliah_id : undefined;
   const pmbPeriodId =
     typeof req.query.pmb_period_id === 'string' ? req.query.pmb_period_id : undefined;
-  const data = await examService.listBankSoals({ skemaId, mataKuliahId, pmbPeriodId });
+  const data = await examService.listBankSoals(
+    { skemaId, mataKuliahId, pmbPeriodId },
+    actor.id,
+    actor.role
+  );
   return sendSuccess(res, { message: 'Daftar bank soal', data });
 }
 

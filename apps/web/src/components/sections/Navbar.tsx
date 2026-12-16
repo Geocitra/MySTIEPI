@@ -49,7 +49,7 @@ export function Navbar({ onOpenModal }: NavbarProps) {
       className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200"
     >
       {/* Slim Top Utility Bar (Benchmark Tel-U & UNIKOM) */}
-      <div className="hidden md:block bg-[#DC171F] text-zinc-300 border-b border-white/10">
+      <div className="hidden md:block bg-[#DC171F] text-white/95 border-b border-white/15">
         <div className="max-w-7xl mx-auto px-6 h-8 flex items-center justify-between font-mono text-[11px]">
           <div className="flex items-center gap-4">
             <Link to="/unduh" className="hover:text-white transition-colors">
@@ -65,7 +65,7 @@ export function Navbar({ onOpenModal }: NavbarProps) {
               PPID &amp; Pengaduan
             </Link>
           </div>
-          <div className="flex items-center gap-3 text-zinc-400">
+          <div className="flex items-center gap-3 text-white/90">
             <span>STIEPI Padang • {CAMPUS_INFO.phone}</span>
           </div>
         </div>

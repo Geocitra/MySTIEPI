@@ -129,6 +129,17 @@ export async function upsertDiscussionScores(
     }
   }
 
+  const finalizedCount = await prisma.nilaiAkhir.count({
+    where: { enrollmentId: { in: enrollmentIds }, isFinalized: true },
+  });
+  if (finalizedCount > 0) {
+    throw new AppError(
+      409,
+      ERROR_CODES.INVALID_STATE_TRANSITION,
+      'Sebagian nilai akhir mahasiswa sudah difinalisasi. Ajukan reopen nilai ke Admin Akademik.'
+    );
+  }
+
   const saved = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const out = [];
     const now = new Date();

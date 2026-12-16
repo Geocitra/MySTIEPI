@@ -397,7 +397,7 @@ export function LecturerAttendanceTab({
         bulkUploading={bulkUploading}
         onDownloadCsvTemplate={handleDownloadCsvTemplate}
         onUploadCsv={(e) => void handleUploadCsv(e)}
-        onManualStatus={(mhsId, status) => void handleManualStatus(mhsId, status)}
+        onManualStatus={(mhsId, status, reason) => void handleManualStatus(mhsId, status, reason)}
       />
 
       {matrixData && (

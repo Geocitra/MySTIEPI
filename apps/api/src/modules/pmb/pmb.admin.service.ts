@@ -10,6 +10,7 @@ import {
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { recordActivityLog } from '../../shared/utils/audit.js';
+import { generateNextNim } from '../academic/academic.codegen.service.js';
 import { assertValidPmbTransition } from './pmb.period.service.js';
 
 export async function reviewPmbApplicant(
@@ -54,7 +55,14 @@ export async function convertPmbToMahasiswa(
 ) {
   const applicant = await prisma.pmbApplicant.findUnique({
     where: { id: applicantId },
-    include: { period: { select: { biayaDaftarUlang: true } } },
+    include: {
+      period: {
+        select: {
+          biayaDaftarUlang: true,
+          tahunAkademik: { select: { nama: true } },
+        },
+      },
+    },
   });
   if (!applicant) {
     throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Data pendaftar PMB tidak ditemukan');
@@ -74,6 +82,27 @@ export async function convertPmbToMahasiswa(
 
   const passwordHash = await bcrypt.hash(input.password, 12);
   const prodiId = input.prodi_diterima_id ?? applicant.prodiPilihan1Id;
+
+  const isAutoNim = input.nim.trim().toUpperCase() === 'AUTO';
+  const [prodiTarget, existingNim] = await Promise.all([
+    prisma.programStudi.findUnique({
+      where: { id: prodiId },
+      select: { id: true, isActive: true },
+    }),
+    isAutoNim
+      ? Promise.resolve(null)
+      : prisma.mahasiswaProfile.findUnique({
+          where: { nim: input.nim },
+          select: { id: true },
+        }),
+  ]);
+  if (!prodiTarget || !prodiTarget.isActive) {
+    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Program studi diterima tidak ditemukan atau non-aktif');
+  }
+  if (existingNim) {
+    throw new AppError(409, ERROR_CODES.CONFLICT, `NIM ${input.nim} sudah terdaftar pada sistem`);
+  }
+  const masaRegistrasiAwal = applicant.period.tahunAkademik?.nama ?? `${input.angkatan} Ganjil`;
 
   const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const existingUser = await tx.user.findUnique({
@@ -121,14 +150,18 @@ export async function convertPmbToMahasiswa(
       });
     }
 
+    const resolvedNim = isAutoNim
+      ? (await generateNextNim(tx, prodiId, input.angkatan)).nim
+      : input.nim;
+
     const profile = await tx.mahasiswaProfile.create({
       data: {
         userId: user.id,
-        nim: input.nim,
+        nim: resolvedNim,
         prodiId,
         angkatan: input.angkatan,
         statusAkademik: 'aktif',
-        masaRegistrasiAwal: `${input.angkatan} Ganjil`,
+        masaRegistrasiAwal,
       },
     });
 

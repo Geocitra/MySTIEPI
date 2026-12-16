@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   BatchScoreForumSchema,
   ReopenNilaiSchema,
+  ROLE_GROUPS,
   UpsertNilaiAkhirSchema,
   UuidParamSchema,
 } from '@mystiepi/shared';
@@ -47,43 +48,45 @@ router.get(
 
 router.get(
   '/enrollments/:enrollmentId/suggested',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: EnrollmentIdParamSchema }),
   getSuggestedGradesController
 );
 
 router.put(
   '/enrollments/:enrollmentId/nilai',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: EnrollmentIdParamSchema, body: UpsertNilaiAkhirSchema }),
   upsertNilaiAkhirController
 );
 
 router.patch(
   '/nilai/:id/finalize',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema }),
   finalizeNilaiAkhirController
 );
 
 router.patch(
   '/nilai/:id/reopen',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: ReopenNilaiSchema }),
   reopenNilaiAkhirController
 );
 
 router.get(
   '/kelas/:kelasId/discussions/:discussionId/scores',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: DiscussionGradeParamSchema }),
+  requireKelasAccess('kelasId'),
   getDiscussionParticipantsForGradingController
 );
 
 router.put(
   '/kelas/:kelasId/discussions/:discussionId/scores',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: DiscussionGradeParamSchema, body: BatchScoreForumSchema }),
+  requireKelasAccess('kelasId'),
   upsertDiscussionScoresController
 );
 

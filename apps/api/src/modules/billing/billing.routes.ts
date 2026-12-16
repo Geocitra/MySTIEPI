@@ -4,6 +4,7 @@ import {
   CreateCertificationCheckoutSchema,
   CreateTuitionBillSchema,
   MidtransWebhookSchema,
+  ROLE_GROUPS,
   TRANSACTION_STATUSES,
 } from '@mystiepi/shared';
 import { requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
@@ -74,34 +75,34 @@ router.get(
 
 router.get(
   '/admin/transactions',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.FINANCE_ADMIN, 'admin_academy']),
   listAdminTransactionsController
 );
 
 router.get(
   '/admin/tuition',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.FINANCE_ADMIN]),
   validateRequest({ query: TuitionListQuerySchema }),
   listAdminTuitionTransactionsController
 );
 
 router.post(
   '/admin/tuition',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.FINANCE_ADMIN]),
   validateRequest({ body: CreateTuitionBillSchema }),
   createTuitionBillsController
 );
 
 router.patch(
   '/admin/transactions/:transactionId/confirm',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.FINANCE_ADMIN, 'admin_academy']),
   validateRequest({ params: TransactionIdParamSchema }),
   confirmTransactionManualController
 );
 
 router.patch(
   '/admin/commissions/:transactionId/pay',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.FINANCE_ADMIN, 'admin_academy']),
   validateRequest({ params: TransactionIdParamSchema }),
   markCommissionPaidController
 );

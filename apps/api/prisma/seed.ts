@@ -91,12 +91,12 @@ async function main() {
 
   const adminAkademik = await prisma.user.upsert({
     where: { email: 'biro.akademik@stiepi.ac.id' },
-    update: {},
+    update: { primaryRole: 'super_admin' },
     create: {
       email: 'biro.akademik@stiepi.ac.id',
       passwordHash: defaultPasswordHash,
       namaLengkap: 'Admin Biro Akademik STIEPI',
-      primaryRole: 'admin_akademik',
+      primaryRole: 'super_admin',
       isActive: true,
     },
   });
@@ -418,6 +418,45 @@ async function main() {
       namaLengkap: 'Demo Admin Academy & LSP',
       noHp: '081270000002',
       primaryRole: 'admin_academy',
+      isActive: true,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: 'admin.keuangan@stiepi.ac.id' },
+    update: { passwordHash: demoPassHash, isActive: true },
+    create: {
+      email: 'admin.keuangan@stiepi.ac.id',
+      passwordHash: demoPassHash,
+      namaLengkap: 'Demo Admin Keuangan (BAUK)',
+      noHp: '081270000003',
+      primaryRole: 'admin_keuangan',
+      isActive: true,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: 'admin.kemahasiswaan@stiepi.ac.id' },
+    update: { passwordHash: demoPassHash, isActive: true },
+    create: {
+      email: 'admin.kemahasiswaan@stiepi.ac.id',
+      passwordHash: demoPassHash,
+      namaLengkap: 'Demo Admin Kemahasiswaan & PMB',
+      noHp: '081270000004',
+      primaryRole: 'admin_kemahasiswaan',
+      isActive: true,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: 'super.admin@stiepi.ac.id' },
+    update: { passwordHash: demoPassHash, isActive: true },
+    create: {
+      email: 'super.admin@stiepi.ac.id',
+      passwordHash: demoPassHash,
+      namaLengkap: 'Demo Super Admin Rektorat',
+      noHp: '081270000005',
+      primaryRole: 'super_admin',
       isActive: true,
     },
   });

@@ -8,6 +8,7 @@ import {
   Search,
   ShieldAlert,
 } from 'lucide-react';
+import { hasAnyRole, ROLE_GROUPS } from '@mystiepi/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -24,7 +25,7 @@ type CourseFilter = 'ALL' | 'TUTON_ACTIVE' | 'TUTON_PENDING';
 
 export function ElearningDashboardPage() {
   const { user } = useAuth();
-  const isLecturer = user?.primary_role === 'dosen' || user?.primary_role === 'admin_akademik';
+  const isLecturer = hasAnyRole(user?.primary_role, ROLE_GROUPS.ELEARNING_STAFF);
 
   const [enrollments, setEnrollments] = useState<KrsEnrollmentItem[]>([]);
   const [optedOutCount, setOptedOutCount] = useState(0);
@@ -46,7 +47,14 @@ export function ElearningDashboardPage() {
       Promise.allSettled([lecturerApi.listKelas(), studentApi.listAnnouncements()])
         .then(([kelasRes, annRes]) => {
           if (!active) return;
-          if (kelasRes.status === 'fulfilled') setLecturerClasses(kelasRes.value.data);
+          if (kelasRes.status === 'fulfilled') {
+            const nidn = user.dosenProfile?.nidn;
+            const list =
+              user.primary_role === 'dosen' && nidn
+                ? kelasRes.value.data.filter((k) => k.dosen.nidn === nidn)
+                : kelasRes.value.data;
+            setLecturerClasses(list);
+          }
           if (annRes.status === 'fulfilled') setAnnouncements(annRes.value.data);
         })
         .finally(() => {

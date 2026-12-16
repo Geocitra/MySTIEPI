@@ -10,3 +10,4 @@ export * from './schemas/users.schema.js';
 export * from './schemas/billing.schema.js';
 export * from './schemas/portal.schema.js';
 export * from './schemas/student-profile.schema.js';
+export * from './utils/academicCode.js';

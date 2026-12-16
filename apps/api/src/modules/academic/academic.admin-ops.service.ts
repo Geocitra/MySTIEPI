@@ -53,10 +53,13 @@ export async function siadakImportKrs(
               namaKelas: row.nama_kelas,
             },
           },
-          select: { id: true, kuota: true },
+          select: { id: true, kuota: true, isActive: true },
         });
         if (!kelas) {
           throw new Error(`Kelas ${row.kode_mk} (${row.nama_kelas}) tidak ditemukan`);
+        }
+        if (!kelas.isActive) {
+          throw new Error(`Kelas ${row.kode_mk} (${row.nama_kelas}) berstatus non-aktif`);
         }
 
         const existing = await tx.enrollment.findUnique({
@@ -281,7 +284,7 @@ export async function getAdminAcademicOverview() {
   };
 }
 
-export async function listAcademicCalendarEvents(tahunAkademikId?: string) {
+export async function listAcademicCalendarEvents(tahunAkademikId?: string, includeDraft = false) {
   const periods = await prisma.tahunAkademik.findMany({
     orderBy: { kode: 'desc' },
     select: { id: true, kode: true, nama: true, isActive: true, krsStartAt: true, krsEndAt: true },
@@ -298,7 +301,10 @@ export async function listAcademicCalendarEvents(tahunAkademikId?: string) {
   }
 
   const events = await prisma.academicCalendarEvent.findMany({
-    where: { tahunAkademikId: targetPeriod.id, isPublished: true },
+    where: {
+      tahunAkademikId: targetPeriod.id,
+      ...(includeDraft ? {} : { isPublished: true }),
+    },
     orderBy: [{ tanggalMulai: 'asc' }, { createdAt: 'asc' }],
   });
 

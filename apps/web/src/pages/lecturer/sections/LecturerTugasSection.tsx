@@ -23,7 +23,7 @@ export function LecturerTugasSection() {
   const [tugasUploading, setTugasUploading] = useState(false);
 
   const [gradeInputs, setGradeInputs] = useState<
-    Record<string, { nilai: string; feedback: string }>
+    Record<string, { nilai: string; feedback: string; status: 'graded' | 'revision_needed' }>
   >({});
 
   const loadTugas = useCallback(async () => {
@@ -99,12 +99,17 @@ export function LecturerTugasSection() {
     }
   };
 
-  const handleGradeSubmission = async (subId: string) => {
-    const val = gradeInputs[subId] ?? { nilai: '80', feedback: '' };
+  const handleGradeSubmission = async (
+    sub: { id: string; nilai: string | number | null; feedbackDosen: string | null }
+  ) => {
+    const draft = gradeInputs[sub.id];
+    const status = draft?.status ?? 'graded';
+    const rawNilai = draft?.nilai ?? (sub.nilai !== null ? String(sub.nilai) : '80');
+    const rawFeedback = draft?.feedback ?? sub.feedbackDosen ?? '';
     const parsed = validateWithSchema(GradeTugasSchema, {
-      status: 'graded',
-      nilai: Number(val.nilai),
-      ...(val.feedback.trim() ? { feedback_dosen: val.feedback.trim() } : {}),
+      status,
+      ...(status === 'graded' ? { nilai: Number(rawNilai) } : {}),
+      ...(rawFeedback.trim() ? { feedback_dosen: rawFeedback.trim() } : {}),
     });
     if ('message' in parsed) {
       setError(parsed.message);
@@ -113,7 +118,7 @@ export function LecturerTugasSection() {
     setError(null);
     setNotice(null);
     try {
-      await lecturerApi.gradeSubmission(subId, parsed.data);
+      await lecturerApi.gradeSubmission(sub.id, parsed.data);
       setNotice('Nilai tugas mahasiswa berhasil disimpan.');
       const res = await lecturerApi.listSubmissionsByTugas(selectedTugasId);
       setSubmissions(res.data);
@@ -285,23 +290,44 @@ export function LecturerTugasSection() {
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  placeholder="Nilai (0-100)"
-                  value={gradeInputs[sub.id]?.nilai ?? sub.nilai ?? ''}
+                <select
+                  aria-label="Status penilaian tugas"
+                  value={gradeInputs[sub.id]?.status ?? 'graded'}
                   onChange={(e) =>
                     setGradeInputs((p) => ({
                       ...p,
                       [sub.id]: {
-                        nilai: e.target.value,
-                        feedback: p[sub.id]?.feedback ?? '',
+                        status: e.target.value as 'graded' | 'revision_needed',
+                        nilai: p[sub.id]?.nilai ?? (sub.nilai !== null ? String(sub.nilai) : ''),
+                        feedback: p[sub.id]?.feedback ?? sub.feedbackDosen ?? '',
                       },
                     }))
                   }
-                  className="w-28 px-3 py-1.5 rounded-lg bg-[#F7F5F0] border border-zinc-300"
-                />
+                  className="px-2.5 py-1.5 rounded-lg bg-[#F7F5F0] border border-zinc-300"
+                >
+                  <option value="graded">Nilai Final</option>
+                  <option value="revision_needed">Minta Revisi</option>
+                </select>
+                {(gradeInputs[sub.id]?.status ?? 'graded') === 'graded' && (
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    placeholder="Nilai (0-100)"
+                    value={gradeInputs[sub.id]?.nilai ?? sub.nilai ?? ''}
+                    onChange={(e) =>
+                      setGradeInputs((p) => ({
+                        ...p,
+                        [sub.id]: {
+                          status: p[sub.id]?.status ?? 'graded',
+                          nilai: e.target.value,
+                          feedback: p[sub.id]?.feedback ?? sub.feedbackDosen ?? '',
+                        },
+                      }))
+                    }
+                    className="w-28 px-3 py-1.5 rounded-lg bg-[#F7F5F0] border border-zinc-300"
+                  />
+                )}
                 <input
                   type="text"
                   placeholder="Catatan dosen..."
@@ -310,7 +336,8 @@ export function LecturerTugasSection() {
                     setGradeInputs((p) => ({
                       ...p,
                       [sub.id]: {
-                        nilai: p[sub.id]?.nilai ?? '80',
+                        status: p[sub.id]?.status ?? 'graded',
+                        nilai: p[sub.id]?.nilai ?? (sub.nilai !== null ? String(sub.nilai) : ''),
                         feedback: e.target.value,
                       },
                     }))
@@ -319,7 +346,7 @@ export function LecturerTugasSection() {
                 />
                 <button
                   type="button"
-                  onClick={() => void handleGradeSubmission(sub.id)}
+                  onClick={() => void handleGradeSubmission(sub)}
                   className="px-4 py-1.5 rounded-full bg-[#18181B] text-white font-mono font-bold uppercase cursor-pointer"
                 >
                   Simpan Nilai

@@ -48,6 +48,11 @@ export const ROLE_META: Record<UserRole, RoleDashboardMeta> = {
         to: '/dashboard/profile',
       },
       {
+        title: 'Tagihan & Pembayaran',
+        desc: 'Pantau tagihan pelatihan, pendaftaran, dan selesaikan pembayaran digital.',
+        to: '/dashboard/billing',
+      },
+      {
         title: 'Portal Pelatihan & LSP',
         desc: 'Lihat informasi program pelatihan & sertifikasi yang tersedia.',
         to: '/lsp',
@@ -110,26 +115,75 @@ export const ROLE_META: Record<UserRole, RoleDashboardMeta> = {
       },
     ],
   },
-  admin_akademik: {
-    label: 'ADMIN AKADEMIK',
-    badgeClass: 'bg-[#18181B] text-white',
+  super_admin: {
+    label: 'SUPER ADMIN REKTORAT',
+    badgeClass: 'bg-[#18181B] text-amber-300',
     summary:
-      'Pusat operasional master data akademik, seleksi & konversi NIM PMB, review pengajuan perubahan data mahasiswa, dan PPID.',
+      'Akses tata kelola penuh lintas direktorat Akademik, Keuangan, Kemahasiswaan, serta Unit Academy & LSP.',
     workspaceItems: [
       {
-        title: 'Panel Admin Akademik & PMB',
-        desc: 'Kelola Prodi, Tahun Akademik, MK, Kelas, Users, PMB, PPID, Ubah Data & CMS.',
+        title: 'Panel Direktorat Terpadu',
+        desc: 'Kelola Akademik, Keuangan SPP, PMB & Kemahasiswaan, serta layanan publik.',
         to: '/dashboard/admin/akademik',
       },
       {
         title: 'Manajemen Pelatihan & LSP',
-        desc: 'Tinjau atau kelola skema Lembaga Pelatihan & Sertifikasi LSP.',
+        desc: 'Kelola skema pelatihan, asesor, ujian, dan sertifikat LSP.',
         to: '/dashboard/admin/academy',
       },
+    ],
+  },
+  admin_akademik: {
+    label: 'ADMIN AKADEMIK (BAA)',
+    badgeClass: 'bg-[#18181B] text-white',
+    summary:
+      'Pusat operasional Biro Administrasi Akademik: Prodi, MK, Tahun Akademik, Jadwal Kelas, BAP & Reopen Nilai.',
+    workspaceItems: [
       {
-        title: 'Profil Administrator',
-        desc: 'Lihat informasi akun admin akademik aktif.',
+        title: 'Master Akademik & Penjadwalan',
+        desc: 'Kelola Prodi, Tahun Akademik, MK, Kelas Kuliah, dan Import KRS.',
+        to: '/dashboard/admin/akademik?tab=akademik',
+      },
+      {
+        title: 'Monitoring BAP & Nilai',
+        desc: 'Pantau BAP dosen, pindah jadwal sesi, dan proses reopen nilai.',
+        to: '/dashboard/admin/akademik?tab=kontrol',
+      },
+    ],
+  },
+  admin_keuangan: {
+    label: 'ADMIN KEUANGAN (BAUK)',
+    badgeClass: 'bg-emerald-800 text-white',
+    summary:
+      'Direktorat Keuangan kampus untuk penerbitan tagihan SPP/UKT, rekonsiliasi Midtrans, dan verifikasi bayar manual.',
+    workspaceItems: [
+      {
+        title: 'Tagihan & Verifikasi SPP',
+        desc: 'Terbitkan tagihan semester dan konfirmasi pembayaran mahasiswa.',
+        to: '/dashboard/admin/akademik?tab=tuition',
+      },
+      {
+        title: 'Profil Direktorat Keuangan',
+        desc: 'Lihat informasi akun staf keuangan aktif.',
         to: '/dashboard/profile',
+      },
+    ],
+  },
+  admin_kemahasiswaan: {
+    label: 'ADMIN KEMAHASISWAAN & PMB',
+    badgeClass: 'bg-sky-800 text-white',
+    summary:
+      'Biro Admisi & Kemahasiswaan: seleksi PMB & Konversi NIM, verifikasi berkas mahasiswa, akun sivitas, PPID & CMS.',
+    workspaceItems: [
+      {
+        title: 'PMB, CBT & Konversi NIM',
+        desc: 'Kelola periode PMB, seleksi peserta, dan generate NIM otomatis.',
+        to: '/dashboard/admin/akademik?tab=pmb',
+      },
+      {
+        title: 'Verifikasi Berkas & Layanan',
+        desc: 'Periksa dokumen mahasiswa, kelola akun PA, PPID & CMS berita.',
+        to: '/dashboard/admin/akademik?tab=berkas',
       },
     ],
   },
@@ -143,11 +197,6 @@ export const ROLE_META: Record<UserRole, RoleDashboardMeta> = {
         title: 'Manajemen Pelatihan & LSP',
         desc: 'Buat skema Pelatihan Online/Offline, atur prasyarat LSP, publish, & revoke sertifikat.',
         to: '/dashboard/admin/academy',
-      },
-      {
-        title: 'Kehadiran Pelatihan & Review Asesor',
-        desc: 'Pantau peserta pelatihan dan hasil asesmen BNSP.',
-        to: '/dashboard/asesor',
       },
       {
         title: 'Profil Admin Academy',

@@ -4,6 +4,7 @@ import {
   CreateTicketSchema,
   ERROR_CODES,
   RespondTicketSchema,
+  ROLE_GROUPS,
   UuidParamSchema,
   type CreateTicketInput,
   type RespondTicketInput,
@@ -58,8 +59,8 @@ router.get('/me', requireAuth, async (req: Request, res: Response): Promise<Resp
   return sendSuccess(res, { message: 'Daftar tiket Anda', data });
 });
 
-// Admin endpoints
-router.use(requireAuth, requireRole(['admin_akademik', 'admin_academy']));
+// Admin endpoints (Kemahasiswaan & Academy LSP + Super Admin)
+router.use(requireAuth, requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN, 'admin_academy']));
 
 router.get('/', async (_req: Request, res: Response): Promise<Response> => {
   const data = await ticketingService.listTicketsForAdmin();

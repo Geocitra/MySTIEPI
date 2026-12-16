@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { ERROR_CODES, USER_ROLES, type UserRole } from '@mystiepi/shared';
+import { ERROR_CODES, ROLE_GROUPS, USER_ROLES, type UserRole } from '@mystiepi/shared';
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { getStorageProvider, type StorageProvider } from './storage.provider.js';
@@ -30,38 +30,38 @@ export const STORAGE_POLICIES: Record<StorageCategory, StorageCategoryPolicy> = 
   'public-docs': {
     publicUpload: false,
     publicDownload: true,
-    uploadRoles: ['admin_akademik', 'admin_academy'],
+    uploadRoles: [...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy'],
     downloadRoles: USER_ROLES,
   },
   'bahan-ajar': {
     publicUpload: false,
     publicDownload: false,
-    uploadRoles: ['admin_akademik', 'admin_academy', 'dosen', 'instruktur_asesor'],
-    downloadRoles: ['admin_akademik', 'admin_academy', 'dosen', 'mahasiswa'],
+    uploadRoles: [...ROLE_GROUPS.ACADEMIC_ADMIN, 'admin_academy', 'dosen', 'instruktur_asesor'],
+    downloadRoles: [...ROLE_GROUPS.ACADEMIC_ADMIN, 'admin_academy', 'dosen', 'mahasiswa'],
   },
   tugas: {
     publicUpload: false,
     publicDownload: false,
-    uploadRoles: ['mahasiswa', 'dosen', 'admin_akademik'],
-    downloadRoles: ['mahasiswa', 'dosen', 'admin_akademik'],
+    uploadRoles: ['mahasiswa', ...ROLE_GROUPS.ELEARNING_STAFF],
+    downloadRoles: ['mahasiswa', ...ROLE_GROUPS.ELEARNING_STAFF],
   },
   dispensasi: {
     publicUpload: false,
     publicDownload: false,
-    uploadRoles: ['mahasiswa', 'admin_akademik'],
-    downloadRoles: ['mahasiswa', 'dosen', 'admin_akademik'],
+    uploadRoles: ['mahasiswa', ...ROLE_GROUPS.ACADEMIC_ADMIN],
+    downloadRoles: ['mahasiswa', ...ROLE_GROUPS.ELEARNING_STAFF],
   },
   pmb: {
     publicUpload: true,
     publicDownload: false,
     uploadRoles: USER_ROLES,
-    downloadRoles: ['admin_akademik'],
+    downloadRoles: [...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN],
   },
   'mahasiswa-docs': {
     publicUpload: false,
     publicDownload: false,
-    uploadRoles: ['mahasiswa', 'admin_akademik'],
-    downloadRoles: ['mahasiswa', 'admin_akademik'],
+    uploadRoles: ['mahasiswa', ...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN],
+    downloadRoles: ['mahasiswa', ...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN],
   },
   chat: {
     publicUpload: false,
@@ -78,7 +78,7 @@ export const STORAGE_POLICIES: Record<StorageCategory, StorageCategoryPolicy> = 
   certificates: {
     publicUpload: false,
     publicDownload: false,
-    uploadRoles: ['admin_akademik', 'admin_academy', 'instruktur_asesor'],
+    uploadRoles: [...ROLE_GROUPS.LSP_ADMIN, 'instruktur_asesor'],
     downloadRoles: USER_ROLES,
   },
 };

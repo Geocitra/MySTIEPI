@@ -8,7 +8,10 @@ datasource db {
 }
 
 enum UserRole {
+  super_admin
   admin_akademik
+  admin_keuangan
+  admin_kemahasiswaan
   admin_academy
   dosen
   instruktur_asesor

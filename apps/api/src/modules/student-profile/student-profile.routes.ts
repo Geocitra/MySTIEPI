@@ -4,6 +4,7 @@ import {
   ERROR_CODES,
   MAHASISWA_DOC_STATUSES,
   ReviewMahasiswaDocumentSchema,
+  ROLE_GROUPS,
   UpdateMahasiswaSelfServiceSchema,
   UpsertMahasiswaDocumentSchema,
   UuidParamSchema,
@@ -66,7 +67,7 @@ router.put(
 
 router.get(
   '/documents/manage',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]),
   validateRequest({ query: ManageDocsQuerySchema }),
   async (req: Request, res: Response) => {
     const status = req.query.status as MahasiswaDocStatus | undefined;
@@ -77,7 +78,7 @@ router.get(
 
 router.patch(
   '/documents/:id/review',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: ReviewMahasiswaDocumentSchema }),
   async (req: Request, res: Response) => {
     if (!req.user) throw new AppError(401, ERROR_CODES.UNAUTHORIZED, 'Autentikasi diperlukan');

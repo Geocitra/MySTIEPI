@@ -6,6 +6,7 @@ import {
   CreatePmbPeriodSchema,
   RegisterPmbApplicantSchema,
   ReviewPmbApplicantSchema,
+  ROLE_GROUPS,
   UpdatePmbDocumentsSchema,
   UuidParamSchema,
 } from '@mystiepi/shared';
@@ -76,8 +77,8 @@ router.post(
   checkoutReRegistrationController
 );
 
-// Protected Admin endpoints
-router.use(requireAuth, requireRole(['admin_akademik']));
+// Protected Admin endpoints (Admisi & Kemahasiswaan + Super Admin)
+router.use(requireAuth, requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]));
 
 router.get('/periods/manage', listAllPmbPeriodsController);
 router.get('/applicants', listPmbApplicantsController);

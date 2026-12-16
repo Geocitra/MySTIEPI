@@ -1,5 +1,5 @@
 import { CreateTuitionBillSchema } from '@mystiepi/shared';
-import { CheckCircle2, ReceiptText } from 'lucide-react';
+import { CheckCircle2, Plus } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   adminApi,
@@ -9,6 +9,8 @@ import {
 } from '../../lib/adminApi';
 import type { ProdiItem } from '../../lib/api';
 import { validateWithSchema } from '../../lib/validation';
+import { AdminModal } from './AdminModal';
+import { AdminPaginationBar } from './AdminPaginationBar';
 
 interface AdminTuitionTabProps {
   tahuns: TahunAkademikItem[];
@@ -34,8 +36,10 @@ export function AdminTuitionTab({
 }: AdminTuitionTabProps) {
   const [bills, setBills] = useState<AdminTuitionTransactionItem[]>([]);
   const [statusFilter, setStatusFilter] = useState('');
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const [tahunAkademikId, setTahunAkademikId] = useState('');
   const [billingTitle, setBillingTitle] = useState('SPP Semester Aktif');
@@ -103,6 +107,7 @@ export function AdminTuitionTab({
       onNotice(
         `Tagihan SPP berhasil diproses: ${res.data.created_count} tagihan baru dibuat, ${res.data.skipped_count} dilewati (sudah ada).`
       );
+      setCreateOpen(false);
       await loadBills();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal menerbitkan tagihan SPP');
@@ -117,6 +122,7 @@ export function AdminTuitionTab({
     try {
       await adminApi.confirmTransactionManual(txId);
       onNotice(`Pembayaran tagihan SPP ${orderId} berhasil dikonfirmasi lunas.`);
+      setCreateOpen(false);
       await loadBills();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal mengonfirmasi pembayaran SPP');
@@ -124,145 +130,16 @@ export function AdminTuitionTab({
   };
 
   return (
-    <div className="space-y-6">
-      <form
-        onSubmit={handleGenerateTuition}
-        className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4 text-xs"
-      >
-        <div className="flex items-center gap-2">
-          <ReceiptText className="w-4 h-4 text-[#DC171F]" />
-          <h2 className="font-display font-bold text-base uppercase">
-            Terbitkan Tagihan SPP / UKT (Single atau Batch)
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div>
-            <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-              Tahun Akademik
-            </label>
-            <select
-              required
-              value={tahunAkademikId}
-              onChange={(e) => setTahunAkademikId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
-            >
-              <option value="">-- Pilih Tahun Akademik --</option>
-              {tahuns.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.kode} — {t.nama}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-              Judul Tagihan
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="SPP Semester Ganjil 2026/2027"
-              value={billingTitle}
-              onChange={(e) => setBillingTitle(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
-            />
-          </div>
-
-          <div>
-            <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-              Nominal (IDR)
-            </label>
-            <input
-              type="number"
-              required
-              min={1000}
-              step={1000}
-              value={amount}
-              onChange={(e) => setAmount(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
-            />
-          </div>
-
-          <div>
-            <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-              Jatuh Tempo
-            </label>
-            <input
-              type="date"
-              required
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
-            />
-          </div>
-
-          <div>
-            <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-              Filter Prodi (Opsional)
-            </label>
-            <select
-              value={prodiId}
-              onChange={(e) => setProdiId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
-            >
-              <option value="">Semua Prodi</option>
-              {prodis.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.kodeProdi} — {p.namaProdi}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-              Angkatan / Mahasiswa Spesifik (Opsional)
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="number"
-                min={2000}
-                max={2100}
-                placeholder="Angkatan"
-                value={angkatan}
-                onChange={(e) => setAngkatan(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
-              />
-              <select
-                value={userId}
-                onChange={(e) => setUserId(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300"
-              >
-                <option value="">Semua Target</option>
-                {mahasiswaUsers.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.mahasiswaProfile?.nim ?? '-'} — {m.namaLengkap}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="px-5 py-2.5 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase disabled:opacity-50 cursor-pointer"
-        >
-          {submitting ? 'Memproses...' : 'Terbitkan Tagihan SPP'}
-        </button>
-      </form>
-
-      <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4 text-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-display font-bold text-base uppercase">
-            Daftar Tagihan SPP Mahasiswa ({bills.length})
-          </h3>
+    <div className="space-y-4">
+      <div className="bg-white border border-zinc-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter status tagihan SPP"
             className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs font-mono"
           >
             <option value="">Semua Status</option>
@@ -270,6 +147,19 @@ export function AdminTuitionTab({
             <option value="settlement">Lunas (Settlement)</option>
           </select>
         </div>
+        <button
+          type="button"
+          onClick={() => setCreateOpen(true)}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" /> Terbitkan Tagihan SPP
+        </button>
+      </div>
+
+      <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4 text-xs">
+        <h3 className="font-display font-bold text-base uppercase">
+          Daftar Tagihan SPP Mahasiswa ({bills.length})
+        </h3>
 
         {loading ? (
           <p className="text-zinc-500 font-mono py-4">Memuat tagihan SPP...</p>
@@ -290,7 +180,7 @@ export function AdminTuitionTab({
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
-                {bills.map((bill) => {
+                {bills.slice((page - 1) * 10, page * 10).map((bill) => {
                   const isOverdue =
                     bill.status === 'pending' &&
                     bill.dueDate &&
@@ -358,7 +248,137 @@ export function AdminTuitionTab({
             </table>
           </div>
         )}
+        <AdminPaginationBar
+          page={page}
+          pageSize={10}
+          totalItems={bills.length}
+          onPageChange={setPage}
+        />
       </div>
+
+      <AdminModal
+        open={createOpen}
+        title="Terbitkan Tagihan SPP / UKT"
+        subtitle="3. Keuangan & Kontrol"
+        onClose={() => setCreateOpen(false)}
+      >
+        <form onSubmit={handleGenerateTuition} className="space-y-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="space-y-1 text-[11px]">
+              <span className="font-mono font-bold uppercase text-zinc-500">Tahun Akademik</span>
+              <select
+                required
+                value={tahunAkademikId}
+                onChange={(e) => setTahunAkademikId(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+              >
+                <option value="">-- Pilih Tahun Akademik --</option>
+                {tahuns.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.kode} — {t.nama}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1 text-[11px]">
+              <span className="font-mono font-bold uppercase text-zinc-500">Judul Tagihan</span>
+              <input
+                type="text"
+                required
+                value={billingTitle}
+                onChange={(e) => setBillingTitle(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+              />
+            </label>
+            <label className="space-y-1 text-[11px]">
+              <span className="font-mono font-bold uppercase text-zinc-500">Nominal (IDR)</span>
+              <input
+                type="number"
+                required
+                min={1000}
+                step={1000}
+                value={amount}
+                onChange={(e) => setAmount(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+              />
+            </label>
+            <label className="space-y-1 text-[11px]">
+              <span className="font-mono font-bold uppercase text-zinc-500">Jatuh Tempo</span>
+              <input
+                type="date"
+                required
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+              />
+            </label>
+            <label className="space-y-1 text-[11px]">
+              <span className="font-mono font-bold uppercase text-zinc-500">
+                Filter Prodi (Opsional)
+              </span>
+              <select
+                value={prodiId}
+                onChange={(e) => setProdiId(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+              >
+                <option value="">Semua Prodi</option>
+                {prodis.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.kodeProdi} — {p.namaProdi}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1 text-[11px]">
+              <span className="font-mono font-bold uppercase text-zinc-500">
+                Angkatan (Opsional)
+              </span>
+              <input
+                type="number"
+                min={2000}
+                max={2100}
+                placeholder="Cth. 2026"
+                value={angkatan}
+                onChange={(e) => setAngkatan(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+              />
+            </label>
+          </div>
+          <label className="block space-y-1 text-[11px]">
+            <span className="font-mono font-bold uppercase text-zinc-500">
+              Mahasiswa Spesifik (Opsional)
+            </span>
+            <select
+              value={userId}
+              onChange={(e) => setUserId(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+            >
+              <option value="">Semua Mahasiswa Aktif</option>
+              {mahasiswaUsers.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.mahasiswaProfile?.nim ?? '-'} — {m.namaLengkap}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setCreateOpen(false)}
+              className="px-4 py-2 rounded-full border border-zinc-300 text-xs font-mono font-bold uppercase cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-5 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase disabled:opacity-50 cursor-pointer"
+            >
+              {submitting ? 'Memproses...' : 'Terbitkan Tagihan SPP'}
+            </button>
+          </div>
+        </form>
+      </AdminModal>
     </div>
   );
 }

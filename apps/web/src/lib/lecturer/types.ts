@@ -248,6 +248,10 @@ export interface AdviseeItem {
     total_pending_amount: number;
     next_due_date: string | null;
   };
+  academic_summary?: {
+    total_sks_lulus: number;
+    ipk: number;
+  };
 }
 
 export interface SkemaEnrollmentItem {

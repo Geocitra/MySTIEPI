@@ -18,6 +18,7 @@ export function AssessorPraAsesmenPanel({
   onNotice,
 }: AssessorPraAsesmenPanelProps) {
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [busyEnrollmentId, setBusyEnrollmentId] = useState<string | null>(null);
 
   const submittedOrReviewed = enrollments.filter(
     (e) => e.praAsesmenStatus && e.praAsesmenStatus !== 'NOT_SUBMITTED'
@@ -36,12 +37,15 @@ export function AssessorPraAsesmenPanel({
     }
     onError(null);
     onNotice(null);
+    setBusyEnrollmentId(enrollmentId);
     try {
       await lecturerApi.reviewPraAsesmen(enrollmentId, parsed.data);
       onNotice(`Pra-asesmen diperbarui menjadi ${status}.`);
       await onRefresh();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal memverifikasi pra-asesmen');
+    } finally {
+      setBusyEnrollmentId(null);
     }
   };
 
@@ -103,15 +107,17 @@ export function AssessorPraAsesmenPanel({
                 />
                 <button
                   type="button"
+                  disabled={busyEnrollmentId === enr.id}
                   onClick={() => void handleReview(enr.id, 'APPROVED')}
-                  className="px-3 py-1.5 rounded-full bg-emerald-700 text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
+                  className="px-3 py-1.5 rounded-full bg-emerald-700 text-white font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-50"
                 >
-                  Layak Uji (Approve)
+                  {busyEnrollmentId === enr.id ? 'Menyimpan...' : 'Layak Uji (Approve)'}
                 </button>
                 <button
                   type="button"
+                  disabled={busyEnrollmentId === enr.id}
                   onClick={() => void handleReview(enr.id, 'REVISION_NEEDED')}
-                  className="px-3 py-1.5 rounded-full bg-amber-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
+                  className="px-3 py-1.5 rounded-full bg-amber-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-50"
                 >
                   Minta Revisi
                 </button>

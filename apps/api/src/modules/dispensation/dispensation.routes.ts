@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   CreateDispensasiSchema,
   ReviewDispensasiSchema,
+  ROLE_GROUPS,
   UuidParamSchema,
 } from '@mystiepi/shared';
 import { requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
@@ -24,7 +25,7 @@ router.get('/me', requireRole(['mahasiswa']), listMyDispensationsController);
 
 router.get(
   '/kelas/:kelasId',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: KelasIdParamSchema }),
   requireKelasAccess('kelasId'),
   listDispensationsByKelasController
@@ -39,7 +40,7 @@ router.post(
 
 router.patch(
   '/:id/review',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema, body: ReviewDispensasiSchema }),
   reviewDispensasiController
 );

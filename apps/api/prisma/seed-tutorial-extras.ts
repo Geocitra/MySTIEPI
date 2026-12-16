@@ -9,7 +9,7 @@ export async function seedTutorialExtras(
     dosen1UserId: string;
   }
 ): Promise<void> {
-  const { demoPassHash, mhs1UserId, mhs1Id, dosen1UserId } = params;
+  const { mhs1UserId, mhs1Id, dosen1UserId } = params;
 
   // 1. Sample Video Pembelajaran (YouTube Embed) & Rescheduled Session + Override Reason
   const firstClass = await prisma.kelasKuliah.findFirst({
@@ -80,7 +80,7 @@ export async function seedTutorialExtras(
     }
   }
 
-  // 3. Sample LibraryAnnotation (Bookmark & Note) for mhs1
+  // 2. Sample LibraryAnnotation (Bookmark & Note) for mhs1
   const existingAnnot = await prisma.libraryAnnotation.findFirst({
     where: { userId: mhs1UserId, bookKey: 'geopolitik-global.pdf' },
   });
@@ -103,5 +103,105 @@ export async function seedTutorialExtras(
         },
       ],
     });
+  }
+
+  // 3. Sample PMB Period & 4 Pendaftar Demo untuk Portal Admin Akademik
+  const activeTa = await prisma.tahunAkademik.findFirst({
+    where: { isActive: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  const prodiList = await prisma.programStudi.findMany({
+    where: { isActive: true },
+    orderBy: { kodeProdi: 'asc' },
+  });
+
+  if (activeTa && prodiList.length > 0) {
+    const prodi1 = prodiList[0];
+    const prodi2 = prodiList[1] ?? prodiList[0];
+    const now = new Date();
+    let period = await prisma.pmbPeriod.findFirst({
+      where: { tahunAkademikId: activeTa.id, isActive: true },
+    });
+    if (!period) {
+      period = await prisma.pmbPeriod.create({
+        data: {
+          tahunAkademikId: activeTa.id,
+          namaGelombang: 'Gelombang 1 — TA 2026/2027',
+          jalur: 'reguler',
+          biayaPendaftaran: 250000,
+          biayaDaftarUlang: 1500000,
+          requiresCbt: true,
+          openAt: new Date(now.getTime() - 7 * 86400_000),
+          closeAt: new Date(now.getTime() + 60 * 86400_000),
+          isActive: true,
+        },
+      });
+    }
+
+    const demoApplicants = [
+      {
+        noPendaftaran: 'PMB-2026-0001',
+        namaLengkap: 'Nadia Safitri',
+        email: 'nadia.pmb@example.com',
+        noHp: '081270009001',
+        nik: '1371015001010001',
+        prodiPilihan1Id: prodi1.id,
+        prodiPilihan2Id: prodi2.id,
+        status: 'selection_test' as const,
+        cbtScore: null,
+        isRpl: false,
+      },
+      {
+        noPendaftaran: 'PMB-2026-0002',
+        namaLengkap: 'Fajar Ramadhan',
+        email: 'fajar.pmb@example.com',
+        noHp: '081270009002',
+        nik: '1371015001010002',
+        prodiPilihan1Id: prodi2.id,
+        prodiPilihan2Id: prodi1.id,
+        status: 'verified' as const,
+        cbtScore: 78,
+        isRpl: false,
+      },
+      {
+        noPendaftaran: 'PMB-2026-0003',
+        namaLengkap: 'Rina Kusuma Dewi',
+        email: 'rina.pmb@example.com',
+        noHp: '081270009003',
+        nik: '1371015001010003',
+        prodiPilihan1Id: prodi1.id,
+        prodiPilihan2Id: null,
+        status: 'passed' as const,
+        cbtScore: 86,
+        isRpl: true,
+      },
+      {
+        noPendaftaran: 'PMB-2026-0004',
+        namaLengkap: 'Dimas Pratama',
+        email: 'dimas.pmb@example.com',
+        noHp: '081270009004',
+        nik: '1371015001010004',
+        prodiPilihan1Id: prodi1.id,
+        prodiPilihan2Id: prodi2.id,
+        status: 're_registered' as const,
+        cbtScore: 91,
+        isRpl: false,
+      },
+    ];
+
+    for (const app of demoApplicants) {
+      await prisma.pmbApplicant.upsert({
+        where: { noPendaftaran: app.noPendaftaran },
+        update: {},
+        create: {
+          ...app,
+          periodId: period.id,
+          asalSekolah: 'SMA Negeri 1 Padang',
+          ktpUrl: '/uploads/demo/ktp-pmb.pdf',
+          ijazahUrl: '/uploads/demo/ijazah-pmb.pdf',
+          pasFotoUrl: '/uploads/demo/foto-pmb.jpg',
+        },
+      });
+    }
   }
 }

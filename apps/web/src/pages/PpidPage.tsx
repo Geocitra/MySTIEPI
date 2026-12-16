@@ -332,10 +332,10 @@ export function PpidPage() {
 
           <button
             type="submit"
-            disabled={submitting}
-            className="px-7 py-3 rounded-full bg-[#18181B] text-white text-xs font-semibold uppercase tracking-wider hover:bg-zinc-800 cursor-pointer"
+            disabled={submitting || uploadingFile}
+            className="px-7 py-3 rounded-full bg-[#18181B] text-white text-xs font-semibold uppercase tracking-wider hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
           >
-            {submitting ? 'Mengirim...' : 'Kirim Tiket PPID'}
+            {uploadingFile ? 'Mengunggah Lampiran...' : submitting ? 'Mengirim...' : 'Kirim Tiket PPID'}
           </button>
         </form>
 

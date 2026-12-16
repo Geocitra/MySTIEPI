@@ -309,7 +309,8 @@ export async function acceptTataTertibController(req: Request, res: Response): P
 export async function listCalendarEventsController(req: Request, res: Response): Promise<Response> {
   const tahunAkademikId =
     typeof req.query.tahun_akademik_id === 'string' ? req.query.tahun_akademik_id : undefined;
-  const data = await academicService.listAcademicCalendarEvents(tahunAkademikId);
+  const includeDraft = req.user?.role === 'admin_akademik' && req.query.include_draft === 'true';
+  const data = await academicService.listAcademicCalendarEvents(tahunAkademikId, includeDraft);
   return sendSuccess(res, { message: 'Kalender akademik berhasil dimuat', data });
 }
 
@@ -402,4 +403,24 @@ export async function updateTutonConsentController(req: Request, res: Response):
     req.ip
   );
   return sendSuccess(res, { message: 'Kesediaan mengikuti Tuton berhasil diperbarui', data });
+}
+
+export async function previewAcademicCodeController(req: Request, res: Response): Promise<Response> {
+  const q = req.query;
+  const data = await academicService.previewAcademicCode({
+    type: String(q.type ?? '') as academicService.PreviewAcademicCodeInput['type'],
+    prodi_id: typeof q.prodi_id === 'string' ? q.prodi_id : undefined,
+    angkatan: typeof q.angkatan === 'string' && q.angkatan ? Number(q.angkatan) : undefined,
+    semester_paket:
+      typeof q.semester_paket === 'string' && q.semester_paket ? Number(q.semester_paket) : undefined,
+    mata_kuliah_id: typeof q.mata_kuliah_id === 'string' ? q.mata_kuliah_id : undefined,
+    tahun_akademik_id: typeof q.tahun_akademik_id === 'string' ? q.tahun_akademik_id : undefined,
+    nama_prodi: typeof q.nama_prodi === 'string' ? q.nama_prodi : undefined,
+    tahun: typeof q.tahun === 'string' && q.tahun ? Number(q.tahun) : undefined,
+    semester_ke:
+      q.semester_ke === '1' || q.semester_ke === '2' || q.semester_ke === '3'
+        ? q.semester_ke
+        : undefined,
+  });
+  return sendSuccess(res, { message: 'Preview kode berhasil dibuat', data });
 }

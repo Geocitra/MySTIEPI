@@ -1,10 +1,14 @@
-import { Suspense, useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { renderElearningRoutes } from './routes/elearningRoutes';
 import { renderPortalRoutes } from './routes/portalRoutes';
 import { renderPublicRoutes } from './routes/publicRoutes';
 import type { ModalContextData } from './types/campus';
+
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -36,7 +40,7 @@ export function App() {
             {renderPublicRoutes(modalData, setModalData)}
             {renderElearningRoutes()}
             {renderPortalRoutes()}
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </BrowserRouter>

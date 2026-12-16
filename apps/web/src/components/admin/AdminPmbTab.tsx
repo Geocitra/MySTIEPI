@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { adminApi, type PmbApplicantAdminItem, type TahunAkademikItem } from '../../lib/adminApi';
 import { downloadAuthenticatedFile } from '../../lib/api';
 import { validateWithSchema } from '../../lib/validation';
+import { AdminPaginationBar } from './AdminPaginationBar';
 import { AdminPmbCbtSection } from './AdminPmbCbtSection';
 
 interface AdminPmbTabProps {
@@ -20,10 +21,29 @@ export function AdminPmbTab({
   onError,
   onNotice,
 }: AdminPmbTabProps) {
+  const [pmbSubTab, setPmbSubTab] = useState<'applicants' | 'cbt'>('applicants');
+  const [page, setPage] = useState(1);
   const [convertNim, setConvertNim] = useState<Record<string, string>>({});
   const [convertPass, setConvertPass] = useState<Record<string, string>>({});
   const [convertProdi, setConvertProdi] = useState<Record<string, string>>({});
+  const [nimBreakdownByApplicant, setNimBreakdownByApplicant] = useState<Record<string, string>>({});
   const [pmbNote, setPmbNote] = useState<Record<string, string>>({});
+
+  async function handleGenerateNim(applicant: PmbApplicantAdminItem) {
+    const prodiId = convertProdi[applicant.id] ?? applicant.prodiPilihan1?.id;
+    if (!prodiId) return;
+    try {
+      const res = await adminApi.previewAcademicCode({
+        type: 'nim',
+        prodi_id: prodiId,
+        angkatan: new Date().getFullYear(),
+      });
+      setConvertNim((p) => ({ ...p, [applicant.id]: res.data.code }));
+      setNimBreakdownByApplicant((p) => ({ ...p, [applicant.id]: res.data.breakdown }));
+    } catch {
+      setNimBreakdownByApplicant((p) => ({ ...p, [applicant.id]: '' }));
+    }
+  }
 
   const handleReviewPmb = async (
     id: string,
@@ -65,10 +85,54 @@ export function AdminPmbTab({
   };
 
   return (
-    <div className="space-y-6">
-      <AdminPmbCbtSection tahuns={tahuns} onError={onError} onNotice={onNotice} />
-      <div className="space-y-3">
-        {applicants.map((a) => (
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setPmbSubTab('applicants')}
+          className={`px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer ${
+            pmbSubTab === 'applicants'
+              ? 'bg-[#18181B] text-white'
+              : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+          }`}
+        >
+          Antrean Pendaftar &amp; Konversi NIM ({applicants.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setPmbSubTab('cbt')}
+          className={`px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer ${
+            pmbSubTab === 'cbt'
+              ? 'bg-[#18181B] text-white'
+              : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+          }`}
+        >
+          Gelombang &amp; Pengaturan CBT
+        </button>
+      </div>
+
+      {pmbSubTab === 'cbt' ? (
+        <AdminPmbCbtSection tahuns={tahuns} onError={onError} onNotice={onNotice} />
+      ) : applicants.length === 0 ? (
+        <div className="bg-white border border-zinc-200 rounded-2xl p-8 text-center space-y-3">
+          <div className="font-display font-bold text-base uppercase text-[#18181B]">
+            Belum Ada Pendaftar PMB Masuk
+          </div>
+          <p className="text-xs text-zinc-600 max-w-md mx-auto">
+            Pastikan Gelombang PMB sudah aktif dan dipublikasikan agar calon mahasiswa dapat
+            mendaftar melalui halaman PMB publik.
+          </p>
+          <button
+            type="button"
+            onClick={() => setPmbSubTab('cbt')}
+            className="px-4 py-2 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase cursor-pointer"
+          >
+            Kelola Gelombang &amp; CBT →
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-3">
+        {applicants.slice((page - 1) * 10, page * 10).map((a) => (
           <div
             key={a.id}
             className="bg-white border border-zinc-200 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs"
@@ -204,11 +268,18 @@ export function AdminPmbTab({
                   )}
                   <input
                     type="text"
-                    placeholder="NIM baru"
+                    placeholder="NIM baru (atau AUTO)"
                     value={convertNim[a.id] ?? ''}
                     onChange={(e) => setConvertNim((p) => ({ ...p, [a.id]: e.target.value }))}
-                    className="w-32 px-3 py-1.5 rounded-lg bg-[#F7F5F0] border border-zinc-300"
+                    className="w-36 px-3 py-1.5 rounded-lg bg-[#F7F5F0] border border-zinc-300"
                   />
+                  <button
+                    type="button"
+                    onClick={() => void handleGenerateNim(a)}
+                    className="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-700 font-mono font-bold uppercase cursor-pointer hover:bg-zinc-100"
+                  >
+                    Generate NIM
+                  </button>
                   <input
                     type="text"
                     placeholder="Password awal"
@@ -223,12 +294,32 @@ export function AdminPmbTab({
                   >
                     Konversi NIM
                   </button>
+                  {nimBreakdownByApplicant[a.id] && (
+                    <span className="w-full text-[10px] font-mono text-zinc-500">
+                      {nimBreakdownByApplicant[a.id]}
+                    </span>
+                  )}
                 </>
               )}
             </div>
+            {a.status === 'converted' && (
+              <a
+                href="/dashboard/admin/akademik?tab=users"
+                className="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-[10px] font-bold uppercase hover:bg-emerald-100 shrink-0"
+              >
+                Lanjut: Tetapkan Dosen PA →
+              </a>
+            )}
           </div>
         ))}
-      </div>
+        <AdminPaginationBar
+          page={page}
+          pageSize={10}
+          totalItems={applicants.length}
+          onPageChange={setPage}
+        />
+        </div>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { EnrollKrsSchema, type StudyServiceScheme } from '@mystiepi/shared';
 import { AlertTriangle, ArrowRight, BookOpen, CheckCircle2, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { PaymentModal, type PaymentModalData } from '../../components/billing/PaymentModal';
 import { KrsCatalogSection } from '../../components/student/KrsCatalogSection';
 import { KrsWorkspaceCards } from '../../components/student/KrsWorkspaceCards';
@@ -15,6 +15,7 @@ import {
 import { validateWithSchema } from '../../lib/validation';
 
 export function StudentKrsPage() {
+  const navigate = useNavigate();
   const [kelasList, setKelasList] = useState<KelasKuliahItem[]>([]);
   const [myKrs, setMyKrs] = useState<KrsEnrollmentItem[]>([]);
   const [billing, setBilling] = useState<StudentBillingSummary | null>(null);
@@ -147,14 +148,14 @@ export function StudentKrsPage() {
     }
   };
 
-  const handleActivateTuton = async (enrollmentId: string) => {
+  const handleActivateTuton = async (enrollmentId: string, kelasId: string) => {
     setActivatingId(enrollmentId);
     setError(null);
     setFeedback(null);
     try {
       await studentApi.activateTuton(enrollmentId);
-      setFeedback('Tutorial Online (Tuton) berhasil diaktivasi untuk mata kuliah ini.');
-      await loadData();
+      setFeedback('Tutorial Online (Tuton) berhasil diaktivasi. Mengarahkan ke ruang kelas...');
+      navigate(`/elearning/kelas/${kelasId}/sesi`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengaktivasi Tuton');
     } finally {
@@ -287,7 +288,11 @@ export function StudentKrsPage() {
                             : 'bg-amber-100 text-amber-800'
                       }`}
                     >
-                      {item.status}
+                      {item.status === 'approved'
+                        ? 'Disetujui'
+                        : item.status === 'dropped'
+                          ? 'Dibatalkan'
+                          : 'Menunggu PA'}
                     </span>
                   </div>
                   <h3 className="font-display font-bold text-base text-[#18181B]">
@@ -360,7 +365,7 @@ export function StudentKrsPage() {
                       <button
                         type="button"
                         disabled={activatingId === item.id}
-                        onClick={() => void handleActivateTuton(item.id)}
+                        onClick={() => void handleActivateTuton(item.id, item.kelas.id)}
                         className="w-full px-4 py-2.5 rounded-full bg-[#1D4ED8] text-white font-mono text-xs font-bold uppercase hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
                       >
                         {activatingId === item.id

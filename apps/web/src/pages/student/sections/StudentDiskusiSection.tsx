@@ -50,7 +50,10 @@ export function StudentDiskusiSection() {
     void studentApi
       .listMessages(activeRoomId)
       .then((res) => setMessages(res.data))
-      .catch(() => setMessages([]));
+      .catch((err) => {
+        setMessages([]);
+        setError(err instanceof Error ? err.message : 'Gagal memuat pesan diskusi');
+      });
   }, [activeRoomId]);
 
   const handleSendChat = async (e: FormEvent) => {

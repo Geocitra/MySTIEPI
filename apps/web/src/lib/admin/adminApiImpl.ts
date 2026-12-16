@@ -145,7 +145,7 @@ export const adminApi = {
 
   // Users
   listUsers: (role?: UserRole) =>
-    apiRequest<{ items: AdminUserItem[]; meta: { total: number } }>(
+    apiRequest<AdminUserItem[]>(
       `/users?limit=50${role ? `&role=${encodeURIComponent(role)}` : ''}`,
       { auth: true }
     ),
@@ -312,6 +312,16 @@ export const adminApi = {
     return apiRequest<AdminCertificateItem[]>(`/certifications/manage/certificates${suffix}`, {
       auth: true,
     });
+  },
+  previewAcademicCode: (params: Record<string, string | number | undefined>) => {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== '') qs.set(k, String(v));
+    }
+    return apiRequest<{ code: string; breakdown: string; suggested_name?: string }>(
+      `/academic/code-preview?${qs.toString()}`,
+      { auth: true }
+    );
   },
   revokeCertificate: (certId: string, payload: RevokeCertificateInput) =>
     apiRequest<unknown>(`/certifications/${certId}/revoke`, {

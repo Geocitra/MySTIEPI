@@ -1,7 +1,10 @@
 import type { UserRole } from '@mystiepi/shared';
 import { BookOpen, ExternalLink, Library, LogOut, X } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
-import { STUDENT_NAV_GROUPS, type PortalNavItem } from '../../config/portalNavigation';
+import {
+  getNavGroupsForRole,
+  type PortalNavItem,
+} from '../../config/portalNavigation';
 import type { SessionUser } from '../../lib/api';
 import { UserAvatar } from '../common/UserAvatar';
 import { SidebarNavGroup } from './SidebarNavGroup';
@@ -32,8 +35,9 @@ export function PortalSidebar({
   onToggleGroup,
   onLogout,
 }: PortalSidebarProps) {
-  const canOpenElearning: readonly UserRole[] = ['mahasiswa', 'dosen', 'admin_akademik'];
+  const canOpenElearning: readonly UserRole[] = ['mahasiswa'];
   const showElearningShortcut = canOpenElearning.includes(user.primary_role);
+  const navGroups = getNavGroupsForRole(user.primary_role);
 
   return (
     <aside
@@ -115,8 +119,8 @@ export function PortalSidebar({
 
         {/* Administrative Navigation */}
         <nav className="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-1.5">
-          {user.primary_role === 'mahasiswa'
-            ? STUDENT_NAV_GROUPS.map((group) => (
+          {navGroups
+            ? navGroups.map((group) => (
                 <SidebarNavGroup
                   key={group.id}
                   group={group}

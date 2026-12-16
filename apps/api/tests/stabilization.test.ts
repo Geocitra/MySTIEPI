@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   BulkImportPresensiSchema,
+  ROLE_GROUPS,
   ChangePasswordSchema,
   CreateDosenSchema,
   CreateMahasiswaSchema,
@@ -113,7 +114,7 @@ describe('Stabilization - Storage Category RBAC Policies', () => {
 
     assert.equal(STORAGE_POLICIES['pmb'].publicUpload, true);
     assert.equal(STORAGE_POLICIES['pmb'].publicDownload, false);
-    assert.deepEqual(STORAGE_POLICIES['pmb'].downloadRoles, ['admin_akademik']);
+    assert.deepEqual(STORAGE_POLICIES['pmb'].downloadRoles, [...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]);
   });
 
   it('accepts browser multipart/form-data file uploads and validates BulkImportPresensiSchema', async () => {

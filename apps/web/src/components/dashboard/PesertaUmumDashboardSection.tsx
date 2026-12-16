@@ -8,6 +8,7 @@ import {
   type MyTicketItem,
   type MyTransactionItem,
 } from '../../lib/api';
+import { formatPmbStatus } from '../../lib/uiLabels';
 import type { MyCertificateItem } from '../../lib/studentApi';
 
 interface PesertaUmumDashboardSectionProps {
@@ -32,6 +33,8 @@ export function PesertaUmumDashboardSection({
   onOpenPayment,
 }: PesertaUmumDashboardSectionProps) {
   const [revisingId, setRevisingId] = useState<string | null>(null);
+  const [checkoutBusyId, setCheckoutBusyId] = useState<string | null>(null);
+  const [pmbError, setPmbError] = useState<string | null>(null);
   const [revDocs, setRevDocs] = useState<{
     ktp_url?: string;
     ijazah_url?: string;
@@ -101,7 +104,7 @@ export function PesertaUmumDashboardSection({
                 <div className="flex items-center justify-between font-mono text-[10px] font-bold">
                   <span>{pmb.noPendaftaran}</span>
                   <span className="px-2 py-0.5 rounded-full bg-white border border-zinc-300 uppercase">
-                    {pmb.status}
+                    {formatPmbStatus(pmb.status)}
                   </span>
                 </div>
                 <div className="font-bold text-[#18181B]">
@@ -233,39 +236,61 @@ export function PesertaUmumDashboardSection({
                   </div>
                 )}
                 {pmb.status === 'passed' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void portalUserApi
-                        .checkoutPmbReRegistration(pmb.id)
-                        .then((res) => {
-                          if (res.data.transaction) {
-                            const tx = res.data.transaction;
-                            onOpenPayment({
-                              transactionId: tx.id,
-                              orderId: tx.orderId,
-                              itemName: `Daftar Ulang PMB - ${pmb.period.namaGelombang}`,
-                              amount: tx.amount,
-                              redirectUrl: tx.midtransPayloadJson?.redirect_url ?? null,
-                              sandboxEnabled: true,
-                            });
-                            onSetPmbNotice(
-                              `Tagihan daftar ulang dibuat: ${tx.orderId} (Rp ${Number(tx.amount).toLocaleString('id-ID')})`
+                  <div className="mt-1 space-y-1.5">
+                    <p className="text-[11px] text-zinc-600">
+                      Selamat, Anda dinyatakan <strong>LULUS</strong>. Selesaikan daftar ulang untuk mengonversi akun menjadi <strong>Mahasiswa Aktif</strong> dan memperoleh NIM resmi.
+                    </p>
+                    {pmbError && (
+                      <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-[11px] text-red-700">
+                        {pmbError}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      disabled={checkoutBusyId === pmb.id}
+                      onClick={() => {
+                        setPmbError(null);
+                        setCheckoutBusyId(pmb.id);
+                        void portalUserApi
+                          .checkoutPmbReRegistration(pmb.id)
+                          .then((res) => {
+                            if (res.data.transaction) {
+                              const tx = res.data.transaction;
+                              onOpenPayment({
+                                transactionId: tx.id,
+                                orderId: tx.orderId,
+                                itemName: `Daftar Ulang PMB - ${pmb.period.namaGelombang}`,
+                                amount: tx.amount,
+                                redirectUrl: tx.midtransPayloadJson?.redirect_url ?? null,
+                                sandboxEnabled: true,
+                              });
+                              onSetPmbNotice(
+                                `Tagihan daftar ulang dibuat: ${tx.orderId} (Rp ${Number(tx.amount).toLocaleString('id-ID')})`
+                              );
+                            } else {
+                              onSetPmbNotice('Daftar ulang selesai. Silakan muat ulang portal untuk masuk sebagai Mahasiswa.');
+                            }
+                            return portalUserApi.listMyPmb();
+                          })
+                          .then((r) => onSetMyPmbApps(r.data))
+                          .catch((err) => {
+                            setPmbError(
+                              err instanceof Error
+                                ? err.message
+                                : 'Gagal memproses checkout daftar ulang PMB'
                             );
-                          } else {
-                            onSetPmbNotice('Daftar ulang selesai.');
-                          }
-                          return portalUserApi.listMyPmb();
-                        })
-                        .then((r) => onSetMyPmbApps(r.data))
-                        .catch(() => {});
-                    }}
-                    className="mt-1 px-3 py-1.5 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
-                  >
-                    {Number(pmb.period.biayaDaftarUlang ?? 0) > 0
-                      ? `Bayar Daftar Ulang (Rp ${Number(pmb.period.biayaDaftarUlang).toLocaleString('id-ID')})`
-                      : 'Konfirmasi Daftar Ulang (Gratis)'}
-                  </button>
+                          })
+                          .finally(() => setCheckoutBusyId(null));
+                      }}
+                      className="px-3 py-1.5 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-50"
+                    >
+                      {checkoutBusyId === pmb.id
+                        ? 'Memproses...'
+                        : Number(pmb.period.biayaDaftarUlang ?? 0) > 0
+                          ? `Bayar Daftar Ulang (Rp ${Number(pmb.period.biayaDaftarUlang).toLocaleString('id-ID')})`
+                          : 'Konfirmasi Daftar Ulang (Gratis)'}
+                    </button>
+                  </div>
                 )}
               </div>
             ))}

@@ -6,7 +6,7 @@ import type { SesiAttendanceRosterResult } from '../../lib/lecturerApi';
 const STATUS_BUTTONS: ReadonlyArray<{ value: PresensiStatus; label: string; activeClass: string }> = [
   { value: 'hadir', label: 'Hadir', activeClass: 'bg-emerald-600 text-white' },
   { value: 'terlambat', label: 'Telat', activeClass: 'bg-amber-600 text-white' },
-  { value: 'izin', label: 'Izin', activeClass: 'bg-red-600 text-white' },
+  { value: 'izin', label: 'Izin', activeClass: 'bg-blue-600 text-white' },
   { value: 'sakit', label: 'Sakit', activeClass: 'bg-violet-600 text-white' },
   { value: 'alpha', label: 'Alpha', activeClass: 'bg-red-600 text-white' },
 ];

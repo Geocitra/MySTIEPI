@@ -68,7 +68,10 @@ export function AdminControlBapTab({ onError, onNotice }: AdminControlBapTabProp
     void adminApi
       .listEnrollmentsByKelas(selectedKelasId)
       .then((res) => setEnrollments(res.data))
-      .catch(() => setEnrollments([]));
+      .catch((err) => {
+        setEnrollments([]);
+        onError(err instanceof Error ? err.message : 'Gagal memuat daftar peserta kelas');
+      });
   }, [selectedKelasId]);
 
   const handlePublishAnnouncement = async (e: FormEvent) => {

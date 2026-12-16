@@ -1,3 +1,4 @@
+import { ROLE_GROUPS } from '@mystiepi/shared';
 import { lazy } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
@@ -57,11 +58,6 @@ const StudentNilaiProgresSection = lazy(() =>
 const ExamRunnerPage = lazy(() =>
   import('../pages/student/ExamRunnerPage').then((m) => ({ default: m.ExamRunnerPage }))
 );
-const LecturerClassesPage = lazy(() =>
-  import('../pages/lecturer/LecturerClassesPage').then((m) => ({
-    default: m.LecturerClassesPage,
-  }))
-);
 const LecturerClassLayout = lazy(() =>
   import('../pages/lecturer/LecturerClassLayout').then((m) => ({
     default: m.LecturerClassLayout,
@@ -109,7 +105,7 @@ export function renderElearningRoutes() {
       <Route
         path="/elearning"
         element={
-          <ProtectedRoute allowedRoles={['mahasiswa', 'dosen', 'admin_akademik']}>
+          <ProtectedRoute allowedRoles={[...ROLE_GROUPS.ELEARNING_ALL]}>
             <ElearningLayout />
           </ProtectedRoute>
         }
@@ -135,16 +131,12 @@ export function renderElearningRoutes() {
         </Route>
         <Route
           path="dosen/kelas"
-          element={
-            <ProtectedRoute allowedRoles={['dosen', 'admin_akademik']}>
-              <LecturerClassesPage />
-            </ProtectedRoute>
-          }
+          element={<Navigate to="/elearning" replace />}
         />
         <Route
           path="dosen/kelas/:kelasId"
           element={
-            <ProtectedRoute allowedRoles={['dosen', 'admin_akademik']}>
+            <ProtectedRoute allowedRoles={[...ROLE_GROUPS.ELEARNING_STAFF]}>
               <LecturerClassLayout />
             </ProtectedRoute>
           }

@@ -6,6 +6,7 @@ import {
   CreateMahasiswaSchema,
   ListActivityLogsQuerySchema,
   ListUsersQuerySchema,
+  ROLE_GROUPS,
   UpdateMahasiswaAcademicSchema,
   UpdateUserStatusSchema,
   UuidParamSchema,
@@ -29,49 +30,49 @@ router.use(requireAuth);
 
 router.get(
   '/',
-  requireRole(['admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.ALL_DIRECTORATE_ADMIN, 'admin_academy']),
   validateRequest({ query: ListUsersQuerySchema }),
   listUsersController
 );
 router.post(
   '/mahasiswa',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]),
   validateRequest({ body: CreateMahasiswaSchema }),
   createMahasiswaController
 );
 router.post(
   '/dosen',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]),
   validateRequest({ body: CreateDosenSchema }),
   createDosenController
 );
 router.post(
   '/instruktur-asesor',
-  requireRole(['admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ body: CreateInstrukturAsesorSchema }),
   createInstrukturAsesorController
 );
 router.patch(
   '/:id/status',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: UpdateUserStatusSchema }),
   updateUserStatusController
 );
 router.patch(
   '/mahasiswa/:id/dosen-pa',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: AssignDosenPaSchema }),
   assignDosenPaController
 );
 router.patch(
   '/mahasiswa/:id/academic',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: UpdateMahasiswaAcademicSchema }),
   updateMahasiswaAcademicController
 );
 router.get(
   '/activity-logs',
-  requireRole(['admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.STAFF_ANY_ADMIN]),
   validateRequest({ query: ListActivityLogsQuerySchema }),
   listActivityLogsController
 );

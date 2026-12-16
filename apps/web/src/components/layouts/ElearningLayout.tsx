@@ -8,6 +8,7 @@ import {
   Menu,
   X,
 } from 'lucide-react';
+import { hasAnyRole, ROLE_GROUPS } from '@mystiepi/shared';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { LECTURER_CLASS_NAV_ITEMS } from '../../config/lecturerClassNav';
@@ -82,16 +83,21 @@ export function ElearningLayout() {
             );
           }
         })
-        .catch(() => {});
-    } else if (user.primary_role === 'dosen' || user.primary_role === 'admin_akademik') {
+        .catch(() => { });
+    } else if (hasAnyRole(user.primary_role, ROLE_GROUPS.ELEARNING_STAFF)) {
       lecturerApi
         .listKelas()
         .then((res) => {
           if (active) {
-            setLecturerClasses(res.data);
+            const nidn = user.dosenProfile?.nidn;
+            const list =
+              user.primary_role === 'dosen' && nidn
+                ? res.data.filter((k) => k.dosen.nidn === nidn)
+                : res.data;
+            setLecturerClasses(list);
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
     return () => {
       active = false;
@@ -100,8 +106,7 @@ export function ElearningLayout() {
 
   if (!user) return null;
 
-  const isLecturerRole =
-    user.primary_role === 'dosen' || user.primary_role === 'admin_akademik';
+  const isLecturerRole = hasAnyRole(user.primary_role, ROLE_GROUPS.ELEARNING_STAFF);
   const studentMatch = pathname.match(/^\/elearning\/kelas\/([^/]+)/);
   const lecturerMatch = pathname.match(/^\/elearning\/dosen\/kelas\/([^/]+)/);
   const activeStudentKelasId = !isLecturerRole && studentMatch ? studentMatch[1] : null;
@@ -124,15 +129,15 @@ export function ElearningLayout() {
 
   const courseOptions = isLecturerRole
     ? lecturerClasses.map((k) => ({
-        id: k.id,
-        label: `${k.mataKuliah.kodeMk} — ${k.mataKuliah.namaMk}`,
-        to: `/elearning/dosen/kelas/${k.id}/materi`,
-      }))
+      id: k.id,
+      label: `${k.mataKuliah.kodeMk} — ${k.mataKuliah.namaMk}`,
+      to: `/elearning/dosen/kelas/${k.id}/materi`,
+    }))
     : studentEnrollments.map((e) => ({
-        id: e.kelas.id,
-        label: `${e.kelas.mataKuliah.kodeMk} — ${e.kelas.mataKuliah.namaMk}`,
-        to: `/elearning/kelas/${e.kelas.id}/sesi`,
-      }));
+      id: e.kelas.id,
+      label: `${e.kelas.mataKuliah.kodeMk} — ${e.kelas.mataKuliah.namaMk}`,
+      to: `/elearning/kelas/${e.kelas.id}/sesi`,
+    }));
 
   return (
     <div
@@ -167,11 +172,10 @@ export function ElearningLayout() {
                 type="button"
                 onClick={() => changeFontScale(sz)}
                 aria-label={`Ukuran huruf ${sz}`}
-                className={`px-1.5 py-0.5 rounded font-bold cursor-pointer transition-colors ${
-                  fontScale === sz
-                    ? 'bg-[#DC171F] text-white'
-                    : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
-                }`}
+                className={`px-1.5 py-0.5 rounded font-bold cursor-pointer transition-colors ${fontScale === sz
+                  ? 'bg-[#DC171F] text-white'
+                  : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
+                  }`}
               >
                 {idx === 0 ? 'A-' : idx === 1 ? 'A' : 'A+'}
               </button>
@@ -280,9 +284,8 @@ export function ElearningLayout() {
 
         {/* Dedicated LMS Sidebar (NO KRS / Billing / LKAM clutter) */}
         <aside
-          className={`fixed lg:static inset-y-0 left-0 z-50 w-64 shrink-0 bg-[#1E2026] text-white border-r border-zinc-800 flex flex-col justify-between transition-transform duration-200 ${
-            mobileDrawerOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-          }`}
+          className={`fixed lg:static inset-y-0 left-0 z-50 w-64 shrink-0 bg-[#1E2026] text-white border-r border-zinc-800 flex flex-col justify-between transition-transform duration-200 ${mobileDrawerOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+            }`}
         >
           <div className="flex flex-col min-h-0 flex-1">
             <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between lg:hidden">
@@ -317,10 +320,9 @@ export function ElearningLayout() {
                 to="/elearning"
                 end
                 className={({ isActive }) =>
-                  `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                    isActive
-                      ? 'bg-[#DC171F] text-white'
-                      : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                  `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${isActive
+                    ? 'bg-[#DC171F] text-white'
+                    : 'text-zinc-300 hover:bg-white/10 hover:text-white'
                   }`
                 }
               >
@@ -340,10 +342,9 @@ export function ElearningLayout() {
                         key={sub.slug}
                         to={`/elearning/kelas/${activeStudentKelasId}/${sub.slug}`}
                         className={({ isActive }) =>
-                          `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
-                            isActive
-                              ? 'bg-[#DC171F] text-white font-bold'
-                              : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                          `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${isActive
+                            ? 'bg-[#DC171F] text-white font-bold'
+                            : 'text-zinc-300 hover:bg-white/10 hover:text-white'
                           }`
                         }
                       >
@@ -367,10 +368,9 @@ export function ElearningLayout() {
                         key={sub.slug}
                         to={`/elearning/dosen/kelas/${activeLecturerKelasId}/${sub.slug}`}
                         className={({ isActive }) =>
-                          `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
-                            isActive
-                              ? 'bg-amber-500 text-[#18181B] font-bold'
-                              : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                          `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${isActive
+                            ? 'bg-amber-500 text-[#18181B] font-bold'
+                            : 'text-zinc-300 hover:bg-white/10 hover:text-white'
                           }`
                         }
                       >

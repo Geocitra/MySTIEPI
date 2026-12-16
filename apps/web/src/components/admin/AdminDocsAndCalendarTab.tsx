@@ -47,6 +47,7 @@ export function AdminDocsAndCalendarTab({
   const [events, setEvents] = useState<AcademicCalendarEventItem[]>([]);
   const [evJudul, setEvJudul] = useState('');
   const [evKategori, setEvKategori] = useState<CalendarEventCategory>('PERKULIAHAN');
+  const [confirmDeleteEventId, setConfirmDeleteEventId] = useState<string | null>(null);
   const [evMulai, setEvMulai] = useState('');
   const [evSelesai, setEvSelesai] = useState('');
   const [evDeskripsi, setEvDeskripsi] = useState('');
@@ -371,14 +372,36 @@ export function AdminDocsAndCalendarTab({
                     <div className="font-bold text-[#18181B]">{ev.judul}</div>
                     {ev.deskripsi && <div className="text-zinc-600">{ev.deskripsi}</div>}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleDeleteEvent(ev.id)}
-                    aria-label={`Hapus agenda ${ev.judul}`}
-                    className="p-1.5 rounded-full bg-white border border-zinc-300 text-red-600 hover:border-red-600 cursor-pointer shrink-0"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {confirmDeleteEventId === ev.id ? (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmDeleteEventId(null);
+                          void handleDeleteEvent(ev.id);
+                        }}
+                        className="px-2.5 py-1 rounded-full bg-red-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        Hapus
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteEventId(null)}
+                        className="px-2.5 py-1 rounded-full bg-white border border-zinc-300 text-zinc-700 font-mono text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        Batal
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteEventId(ev.id)}
+                      aria-label={`Hapus agenda ${ev.judul}`}
+                      className="p-1.5 rounded-full bg-white border border-zinc-300 text-red-600 hover:border-red-600 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

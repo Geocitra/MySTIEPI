@@ -221,16 +221,21 @@ export function StudentAcademyPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           {programTab === 'PELATIHAN' &&
-            (['ALL', 'ONLINE', 'OFFLINE', 'BLENDED'] as const).map((m) => (
+            ([
+              { key: 'ALL', label: 'Semua Mode' },
+              { key: 'ONLINE', label: 'Online' },
+              { key: 'OFFLINE', label: 'Tatap Muka' },
+              { key: 'BLENDED', label: 'Hybrid / Blended' },
+            ] as const).map((m) => (
               <button
-                key={m}
+                key={m.key}
                 type="button"
-                onClick={() => setModeFilter(m)}
+                onClick={() => setModeFilter(m.key)}
                 className={`px-3 py-1.5 rounded-full font-mono text-[11px] font-bold uppercase cursor-pointer ${
-                  modeFilter === m ? 'bg-[#18181B] text-white' : 'bg-[#F7F5F0] text-zinc-600'
+                  modeFilter === m.key ? 'bg-[#18181B] text-white' : 'bg-[#F7F5F0] text-zinc-600'
                 }`}
               >
-                {m}
+                {m.label}
               </button>
             ))}
           {programTab === 'MY_ENROLLMENTS' &&

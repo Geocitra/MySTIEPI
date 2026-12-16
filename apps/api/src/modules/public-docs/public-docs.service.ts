@@ -18,16 +18,22 @@ export {
   readLibraryMaterialPdfStream,
 } from './public-docs.library.service.js';
 
-export async function listPublicDocuments(kategori?: PublicDocCategory) {
+export async function listPublicDocuments(kategori?: PublicDocCategory, includeDraft = false) {
   return prisma.publicDocument.findMany({
-    where: { isPublished: true, ...(kategori ? { kategori } : {}) },
+    where: {
+      ...(includeDraft ? {} : { isPublished: true }),
+      ...(kategori ? { kategori } : {}),
+    },
     orderBy: { createdAt: 'desc' },
   });
 }
 
-export async function listCmsPosts(tipe?: CmsPostType) {
+export async function listCmsPosts(tipe?: CmsPostType, includeDraft = false) {
   return prisma.cmsPost.findMany({
-    where: { isPublished: true, ...(tipe ? { tipe } : {}) },
+    where: {
+      ...(includeDraft ? {} : { isPublished: true }),
+      ...(tipe ? { tipe } : {}),
+    },
     orderBy: { publishedAt: 'desc' },
     take: 50,
   });

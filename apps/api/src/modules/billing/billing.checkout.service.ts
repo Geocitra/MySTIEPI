@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type { Prisma } from '@prisma/client';
-import { ERROR_CODES, type CreateCertificationCheckoutInput, type MidtransWebhookInput } from '@mystiepi/shared';
+import { ERROR_CODES, hasAnyRole, ROLE_GROUPS, type CreateCertificationCheckoutInput, type MidtransWebhookInput } from '@mystiepi/shared';
 import { env } from '../../config/env.js';
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
@@ -249,11 +249,11 @@ export async function confirmTransactionManual(
     if (!existing) {
       throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Transaksi tidak ditemukan');
     }
-    if (existing.itemType === 'TUITION' && actorRole !== 'admin_akademik') {
+    if (existing.itemType === 'TUITION' && !hasAnyRole(actorRole, ROLE_GROUPS.FINANCE_ADMIN)) {
       throw new AppError(
         403,
         ERROR_CODES.FORBIDDEN,
-        'Konfirmasi pelunasan tagihan SPP/UKT hanya dapat dilakukan oleh Admin Biro Akademik'
+        'Konfirmasi pelunasan tagihan SPP/UKT hanya dapat dilakukan oleh Direktorat Keuangan (BAUK)'
       );
     }
     if (existing.status === 'settlement') {
@@ -306,7 +306,7 @@ export async function sandboxSettleTransaction(
     if (!existing) {
       throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Transaksi tidak ditemukan');
     }
-    const isAdmin = actorRole === 'admin_akademik' || actorRole === 'admin_academy';
+    const isAdmin = hasAnyRole(actorRole, [...ROLE_GROUPS.FINANCE_ADMIN, 'admin_academy']);
     let isClaimedPmbOwner = false;
     if (existing.userId === null && existing.itemType === 'TUITION' && existing.orderId.startsWith('PMB-')) {
       const pmb = await tx.pmbApplicant.findFirst({

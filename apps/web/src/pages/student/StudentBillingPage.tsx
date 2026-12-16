@@ -1,8 +1,10 @@
-import { CheckCircle2, CreditCard, Receipt, Wallet } from 'lucide-react';
+import { CheckCircle2, CreditCard, Receipt, Search, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AdminPaginationBar } from '../../components/admin/AdminPaginationBar';
 import { PaymentModal, type PaymentModalData } from '../../components/billing/PaymentModal';
 import { useAuth } from '../../context/AuthContext';
 import { studentApi, type StudentBillingSummary } from '../../lib/studentApi';
+import { formatTransactionItemType, formatTransactionStatus } from '../../lib/uiLabels';
 
 export function StudentBillingPage() {
   const { user } = useAuth();
@@ -10,6 +12,9 @@ export function StudentBillingPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'pending' | 'settlement' | 'other'>(
     'ALL'
   );
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activePayment, setActivePayment] = useState<PaymentModalData | null>(null);
@@ -51,26 +56,36 @@ export function StudentBillingPage() {
           Info Billing &amp; Riwayat Pembayaran
         </h1>
         <p className="text-xs sm:text-sm text-zinc-600 mt-1">
-          Pantau tagihan SPP, bahan ajar, dan sertifikasi serta selesaikan pembayaran digital.
+          {user.primary_role === 'mahasiswa'
+            ? 'Pantau tagihan SPP, bahan ajar, dan sertifikasi serta selesaikan pembayaran digital.'
+            : 'Pantau tagihan pendaftaran, pelatihan, dan sertifikasi serta selesaikan pembayaran digital.'}
         </p>
       </div>
 
-      {/* Student Identity Card */}
+      {/* Identity Card */}
       <div className="bg-[#F7F5F0] border border-zinc-200 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
         <div>
-          <div className="font-mono text-[10px] uppercase text-zinc-500">NIM</div>
+          <div className="font-mono text-[10px] uppercase text-zinc-500">
+            {user.primary_role === 'mahasiswa' ? 'NIM' : 'Email Akun'}
+          </div>
           <div className="font-mono font-bold text-[#18181B] mt-0.5">
-            {user.mahasiswaProfile?.nim ?? '-'}
+            {user.primary_role === 'mahasiswa' ? (user.mahasiswaProfile?.nim ?? '-') : user.email}
           </div>
         </div>
         <div>
-          <div className="font-mono text-[10px] uppercase text-zinc-500">Nama Mahasiswa</div>
+          <div className="font-mono text-[10px] uppercase text-zinc-500">
+            {user.primary_role === 'mahasiswa' ? 'Nama Mahasiswa' : 'Nama Peserta'}
+          </div>
           <div className="font-bold text-[#18181B] mt-0.5">{user.nama_lengkap}</div>
         </div>
         <div>
-          <div className="font-mono text-[10px] uppercase text-zinc-500">Program Studi</div>
+          <div className="font-mono text-[10px] uppercase text-zinc-500">
+            {user.primary_role === 'mahasiswa' ? 'Program Studi' : 'Instansi / Status'}
+          </div>
           <div className="font-bold text-[#18181B] mt-0.5">
-            {user.mahasiswaProfile?.prodi?.namaProdi ?? '-'}
+            {user.primary_role === 'mahasiswa'
+              ? (user.mahasiswaProfile?.prodi?.namaProdi ?? '-')
+              : (user.publicParticipantProfile?.instansi ?? 'Peserta Umum')}
           </div>
         </div>
       </div>
@@ -108,29 +123,47 @@ export function StudentBillingPage() {
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-2">
-        {(
-          [
-            { key: 'ALL', label: 'Semua Billing' },
-            { key: 'pending', label: 'Menunggu Pembayaran' },
-            { key: 'settlement', label: 'Sudah Terbayar' },
-            { key: 'other', label: 'Batal / Kedaluwarsa' },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setStatusFilter(tab.key)}
-            className={`px-4 py-1.5 rounded-full font-mono text-xs font-bold uppercase cursor-pointer transition-colors ${
-              statusFilter === tab.key
-                ? 'bg-[#18181B] text-white'
-                : 'bg-[#F7F5F0] text-zinc-700 hover:bg-zinc-200'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Filter & Search Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              { key: 'ALL', label: 'Semua Billing' },
+              { key: 'pending', label: 'Menunggu Pembayaran' },
+              { key: 'settlement', label: 'Sudah Terbayar' },
+              { key: 'other', label: 'Batal / Kedaluwarsa' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setStatusFilter(tab.key);
+                setPage(1);
+              }}
+              className={`px-4 py-1.5 rounded-full font-mono text-xs font-bold uppercase cursor-pointer transition-colors ${
+                statusFilter === tab.key
+                  ? 'bg-[#18181B] text-white'
+                  : 'bg-[#F7F5F0] text-zinc-700 hover:bg-zinc-200'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        <div className="relative">
+          <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Cari nomor billing atau keterangan..."
+            className="pl-8 pr-3 py-1.5 rounded-full bg-white border border-zinc-300 text-xs w-60"
+          />
+        </div>
       </div>
 
       {/* Billing History Table */}
@@ -162,9 +195,22 @@ export function StudentBillingPage() {
                     </td>
                   </tr>
                 ) : (
-                  filteredTx.map((tx, idx) => (
+                  filteredTx
+                    .filter((tx) => {
+                      const q = search.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        tx.orderId.toLowerCase().includes(q) ||
+                        (tx.billingTitle ?? '').toLowerCase().includes(q) ||
+                        formatTransactionItemType(tx.itemType).toLowerCase().includes(q)
+                      );
+                    })
+                    .slice((page - 1) * pageSize, page * pageSize)
+                    .map((tx, idx) => (
                     <tr key={tx.id}>
-                      <td className="p-4 font-mono text-zinc-500">{idx + 1}</td>
+                      <td className="p-4 font-mono text-zinc-500">
+                        {(page - 1) * pageSize + idx + 1}
+                      </td>
                       <td className="p-4 font-mono">
                         {tx.tahunAkademik
                           ? `${tx.tahunAkademik.kode} — ${tx.tahunAkademik.nama}`
@@ -173,7 +219,7 @@ export function StudentBillingPage() {
                       <td className="p-4 font-mono font-bold">{tx.orderId}</td>
                       <td className="p-4">
                         <div className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
-                          {tx.itemType}
+                          {formatTransactionItemType(tx.itemType)}
                         </div>
                         <div className="font-medium text-[#18181B]">
                           {tx.billingTitle ?? tx.orderId}
@@ -196,7 +242,7 @@ export function StudentBillingPage() {
                             ? 'Sudah Terbayar'
                             : tx.status === 'pending'
                               ? 'Belum Terbayar'
-                              : tx.status}
+                              : formatTransactionStatus(tx.status)}
                         </span>
                       </td>
                       <td className="p-4 font-mono text-zinc-500">
@@ -231,6 +277,24 @@ export function StudentBillingPage() {
             </table>
           </div>
         )}
+        <div className="px-4 pb-4">
+          <AdminPaginationBar
+            page={page}
+            pageSize={pageSize}
+            totalItems={
+              filteredTx.filter((tx) => {
+                const q = search.trim().toLowerCase();
+                if (!q) return true;
+                return (
+                  tx.orderId.toLowerCase().includes(q) ||
+                  (tx.billingTitle ?? '').toLowerCase().includes(q) ||
+                  formatTransactionItemType(tx.itemType).toLowerCase().includes(q)
+                );
+              }).length
+            }
+            onPageChange={setPage}
+          />
+        </div>
       </div>
 
       <PaymentModal

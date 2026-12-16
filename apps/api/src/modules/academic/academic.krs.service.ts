@@ -1,6 +1,8 @@
 import type { Prisma } from '@prisma/client';
 import {
   ERROR_CODES,
+  hasAnyRole,
+  ROLE_GROUPS,
   type EnrollmentStatus,
   type EnrollKrsInput,
   type UserRole,
@@ -99,7 +101,7 @@ export async function enrollKrs(
       );
     }
 
-    if (actorRole !== 'admin_akademik') {
+    if (!hasAnyRole(actorRole, ROLE_GROUPS.ACADEMIC_ADMIN)) {
       const ta = await tx.tahunAkademik.findUnique({
         where: { id: kelas.tahun_akademik_id },
       });
@@ -205,7 +207,7 @@ export async function enrollKrs(
           ? 'REGULER'
           : (input.jenis_pengambilan ?? 'REGULER');
 
-    const isAutoApproved = actorRole === 'admin_akademik';
+    const isAutoApproved = hasAnyRole(actorRole, ROLE_GROUPS.ACADEMIC_ADMIN);
 
     return tx.enrollment.upsert({
       where: {
@@ -284,12 +286,11 @@ export async function updateEnrollmentStatus(
     }
   } else if (actorRole === 'dosen') {
     const isPa = existing.mahasiswa.dosenPa?.userId === actorUserId;
-    const isClassLecturer = existing.kelas.dosen.userId === actorUserId;
-    if (!isPa && !isClassLecturer) {
+    if (!isPa) {
       throw new AppError(
         403,
         ERROR_CODES.FORBIDDEN,
-        'Anda bukan Dosen PA maupun pengampu kelas untuk KRS ini'
+        'Hanya Dosen PA mahasiswa yang bersangkutan yang dapat menyetujui atau membatalkan KRS'
       );
     }
   }

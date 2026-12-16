@@ -160,7 +160,7 @@ export function StudentLkamPage() {
                   Mode Tampilan LKAM:{' '}
                   <strong className="text-[#18181B]">
                     {viewMode === 'curriculum'
-                      ? 'Kurikulum 8 Semester (Standar MyUT f_pk_lkam2023)'
+                      ? 'Kurikulum 8 Semester'
                       : 'Riwayat per Masa Registrasi'}
                   </strong>
                 </div>

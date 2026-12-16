@@ -61,7 +61,7 @@ describe('PMB Full Flow - Anti-Takeover, Anti-Spam NIK, Revisi Berkas, CBT & Daf
           email: `adm.pmb.${runId}@stiepi.ac.id`,
           passwordHash,
           namaLengkap: `Admin PMB ${runId}`,
-          primaryRole: 'admin_akademik',
+          primaryRole: 'admin_kemahasiswaan',
           isActive: true,
         },
       }),

@@ -40,7 +40,7 @@ describe('Phase 4 - Full 8-Semester LKAM (LL/BL, I/N/PI, **, 7-Row Summary, PDF)
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          identifier: 'admin.akademik@stiepi.ac.id',
+          identifier: 'super.admin@stiepi.ac.id',
           password: 'password123',
         }),
       }),

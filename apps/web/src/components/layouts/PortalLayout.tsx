@@ -1,24 +1,30 @@
 import type { UserRole } from '@mystiepi/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { getPortalNavForRole, STUDENT_NAV_GROUPS } from '../../config/portalNavigation';
 import { useAuth } from '../../context/AuthContext';
 import { studentApi, type AnnouncementItem } from '../../lib/studentApi';
+import {
+  getNavGroupsForRole,
+  getPortalNavForRole,
+} from '../../config/portalNavigation';
 import { PortalSidebar } from './PortalSidebar';
 import { PortalTopbar } from './PortalTopbar';
 
 const ROLE_BADGE_MAP: Record<UserRole, { label: string; badgeClass: string }> = {
+  super_admin: { label: 'SUPER ADMIN', badgeClass: 'bg-[#18181B] text-amber-300' },
   mahasiswa: { label: 'PORTAL MAHASISWA', badgeClass: 'bg-[#DC171F] text-white' },
   peserta_umum: { label: 'PESERTA UMUM', badgeClass: 'bg-emerald-700 text-white' },
   dosen: { label: 'PORTAL DOSEN', badgeClass: 'bg-amber-600 text-white' },
   instruktur_asesor: { label: 'ASESOR & INSTRUKTUR', badgeClass: 'bg-violet-700 text-white' },
   admin_akademik: { label: 'ADMIN AKADEMIK', badgeClass: 'bg-[#18181B] text-white' },
+  admin_keuangan: { label: 'ADMIN KEUANGAN', badgeClass: 'bg-emerald-800 text-white' },
+  admin_kemahasiswaan: { label: 'ADMIN KEMAHASISWAAN', badgeClass: 'bg-sky-800 text-white' },
   admin_academy: { label: 'ADMIN ACADEMY & LSP', badgeClass: 'bg-rose-700 text-white' },
 };
 
 export function PortalLayout() {
   const { user, logout } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
@@ -34,13 +40,28 @@ export function PortalLayout() {
   const bellRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const matched = STUDENT_NAV_GROUPS.find((g) =>
-      g.children?.some((c) => (c.end ? pathname === c.to : pathname.startsWith(c.to)))
-    );
+    const groups = user ? getNavGroupsForRole(user.primary_role) : null;
+    if (!groups) return;
+    const currentParams = new URLSearchParams(search);
+    const matched =
+      groups.find((g) =>
+        g.children?.some((c) => {
+          const [cPath, cQuery] = c.to.split('?');
+          if (cQuery) {
+            if (pathname !== cPath) return false;
+            const tp = new URLSearchParams(cQuery);
+            const tTab = tp.get('tab');
+            const cTab = currentParams.get('tab');
+            if (tTab) return cTab === tTab || (!cTab && (tTab === 'akademik' || tTab === 'skema'));
+            return true;
+          }
+          return c.end ? pathname === cPath : pathname.startsWith(cPath);
+        })
+      ) ?? groups.find((g) => g.defaultOpen);
     if (matched) {
       setOpenGroupId(matched.id);
     }
-  }, [pathname]);
+  }, [pathname, search, user]);
 
   const toggleDesktopSidebar = () => {
     setSidebarCollapsed((prev) => {
@@ -103,10 +124,35 @@ export function PortalLayout() {
   if (!user) return null;
 
   const navItems = getPortalNavForRole(user.primary_role);
+  const navGroups = getNavGroupsForRole(user.primary_role);
   const roleMeta = ROLE_BADGE_MAP[user.primary_role];
-  const activeNav =
-    navItems.find((item) => (item.end ? pathname === item.to : pathname.startsWith(item.to))) ??
-    navItems[0];
+  const currentParams = new URLSearchParams(search);
+  const matchedGroupChild = navGroups
+    ?.flatMap((g) =>
+      (g.children ?? []).map((c) => ({ label: c.label, category: g.label, to: c.to, end: c.end }))
+    )
+    .find((m) => {
+      const [base, query] = m.to.split('?');
+      if (query) {
+        if (pathname !== base) return false;
+        const tp = new URLSearchParams(query);
+        const tTab = tp.get('tab');
+        const cTab = currentParams.get('tab');
+        if (tTab) return cTab === tTab || (!cTab && (tTab === 'akademik' || tTab === 'skema'));
+        return true;
+      }
+      return base === '/dashboard' ? pathname === base : pathname.startsWith(base);
+    });
+  const matchedPortalNav = navItems.find((item) =>
+    item.end ? pathname === item.to : pathname.startsWith(item.to)
+  );
+  const activeNav = matchedGroupChild
+    ? {
+        ...(matchedPortalNav ?? navItems[0]),
+        label: matchedGroupChild.label,
+        description: matchedGroupChild.category,
+      }
+    : (matchedPortalNav ?? navItems[0]);
 
   const handleLogout = () => {
     void logout();

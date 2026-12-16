@@ -92,7 +92,7 @@ describe('PHASE-B - Perpustakaan Digital UT RBV Prodi Access Control & pubdoc-* 
     };
 
     const [admTok, dsnTok, umumRes, foundActiveTa] = await Promise.all([
-      login('admin.akademik@stiepi.ac.id', 'password123'),
+      login('super.admin@stiepi.ac.id', 'password123'),
       login('dosen1@stiepi.ac.id', 'password123'),
       fetch(`${baseUrl}/api/v1/auth/register-public`, {
         method: 'POST',

@@ -1,3 +1,4 @@
+import { hasAnyRole, ROLE_GROUPS } from '@mystiepi/shared';
 import { ArrowLeft, BookOpen, GraduationCap, LogIn } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { SessionUser } from '../../lib/api';
@@ -9,7 +10,7 @@ interface LibraryShellHeaderProps {
 
 export function LibraryShellHeader({ user, inRouter }: LibraryShellHeaderProps) {
   const showElearning =
-    user !== null && ['mahasiswa', 'dosen', 'admin_akademik'].includes(user.primary_role);
+    user !== null && hasAnyRole(user.primary_role, ROLE_GROUPS.LIBRARY_PRIVILEGED);
 
   const NavAnchor = ({
     to,

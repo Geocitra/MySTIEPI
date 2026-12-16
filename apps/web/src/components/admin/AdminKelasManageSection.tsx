@@ -7,6 +7,7 @@ import { lecturerApi, type ClassEnrollmentItem } from '../../lib/lecturerApi';
 import type { KelasKuliahItem } from '../../lib/studentApi';
 import { validateWithSchema } from '../../lib/validation';
 import { AdminKelasRosterModal } from './AdminKelasRosterModal';
+import { AdminPaginationBar } from './AdminPaginationBar';
 
 interface AdminKelasManageSectionProps {
   prodis: ProdiItem[];
@@ -23,6 +24,7 @@ export function AdminKelasManageSection({
 }: AdminKelasManageSectionProps) {
   const [kelasList, setKelasList] = useState<KelasKuliahItem[]>([]);
   const [prodiFilter, setProdiFilter] = useState('');
+  const [page, setPage] = useState(1);
   const [students, setStudents] = useState<AdminUserItem[]>([]);
 
   // Edit Kelas state
@@ -51,7 +53,7 @@ export function AdminKelasManageSection({
         adminApi.listUsers('mahasiswa'),
       ]);
       setKelasList(kRes.data);
-      setStudents(mhsRes.data.items);
+      setStudents(Array.isArray(mhsRes.data) ? mhsRes.data : []);
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal memuat daftar kelas kuliah');
     }
@@ -173,7 +175,10 @@ export function AdminKelasManageSection({
         </div>
         <select
           value={prodiFilter}
-          onChange={(e) => setProdiFilter(e.target.value)}
+          onChange={(e) => {
+            setProdiFilter(e.target.value);
+            setPage(1);
+          }}
           className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
         >
           <option value="">Semua Program Studi</option>
@@ -189,7 +194,7 @@ export function AdminKelasManageSection({
         <p className="text-xs text-zinc-500">Belum ada kelas kuliah dibuka.</p>
       ) : (
         <div className="divide-y divide-zinc-200 border-y border-zinc-200">
-          {filteredKelas.map((k) => (
+          {filteredKelas.slice((page - 1) * 10, page * 10).map((k) => (
             <div
               key={k.id}
               className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
@@ -246,6 +251,12 @@ export function AdminKelasManageSection({
           ))}
         </div>
       )}
+      <AdminPaginationBar
+        page={page}
+        pageSize={10}
+        totalItems={filteredKelas.length}
+        onPageChange={setPage}
+      />
 
       {/* Modal Edit Kelas */}
       {editingKelas && (
@@ -406,6 +417,12 @@ export function AdminKelasManageSection({
           </form>
         </div>
       )}
+      <AdminPaginationBar
+        page={page}
+        pageSize={10}
+        totalItems={filteredKelas.length}
+        onPageChange={setPage}
+      />
 
       {rosterKelas && (
         <AdminKelasRosterModal

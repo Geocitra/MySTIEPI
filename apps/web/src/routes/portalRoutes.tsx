@@ -1,4 +1,4 @@
-import { USER_ROLES } from '@mystiepi/shared';
+import { ROLE_GROUPS, USER_ROLES } from '@mystiepi/shared';
 import { lazy } from 'react';
 import { Navigate, Route, useLocation, useParams } from 'react-router-dom';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
@@ -174,6 +174,9 @@ export function renderPortalRoutes() {
       />
       <Route path="dosen/kelas" element={<Navigate to="/elearning" replace />} />
       <Route path="dosen/kelas/:kelasId/*" element={<LegacyLecturerClassRedirect />} />
+      <Route path="admin-akademik" element={<Navigate to="/dashboard/admin/akademik" replace />} />
+      <Route path="admin-academy" element={<Navigate to="/dashboard/admin/academy" replace />} />
+      <Route path="assessor" element={<Navigate to="/dashboard/asesor" replace />} />
       <Route
         path="dosen/perwalian"
         element={
@@ -186,7 +189,7 @@ export function renderPortalRoutes() {
         path="asesor"
         element={
           <ProtectedRoute
-            allowedRoles={['instruktur_asesor', 'admin_academy', 'admin_akademik']}
+            allowedRoles={['instruktur_asesor', ...ROLE_GROUPS.LSP_ADMIN]}
           >
             <AssessorAcademyPage />
           </ProtectedRoute>
@@ -195,7 +198,7 @@ export function renderPortalRoutes() {
       <Route
         path="admin/akademik"
         element={
-          <ProtectedRoute allowedRoles={['admin_akademik']}>
+          <ProtectedRoute allowedRoles={[...ROLE_GROUPS.ALL_DIRECTORATE_ADMIN]}>
             <AdminAkademikPage />
           </ProtectedRoute>
         }
@@ -203,7 +206,7 @@ export function renderPortalRoutes() {
       <Route
         path="admin/academy"
         element={
-          <ProtectedRoute allowedRoles={['admin_academy', 'admin_akademik']}>
+          <ProtectedRoute allowedRoles={[...ROLE_GROUPS.LSP_ADMIN]}>
             <AdminAcademyPage />
           </ProtectedRoute>
         }

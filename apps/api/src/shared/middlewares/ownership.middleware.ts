@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { ERROR_CODES } from '@mystiepi/shared';
+import { ERROR_CODES, hasAnyRole, ROLE_GROUPS } from '@mystiepi/shared';
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../errors/AppError.js';
 
@@ -18,7 +18,7 @@ export function requireKelasAccess(paramKey = 'kelasId') {
         return;
       }
 
-      if (req.user.role === 'admin_akademik') {
+      if (hasAnyRole(req.user.role, ROLE_GROUPS.ACADEMIC_ADMIN)) {
         next();
         return;
       }

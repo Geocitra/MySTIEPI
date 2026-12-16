@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { Router } from 'express';
 import { z } from 'zod';
-import { AiStudyQuerySchema, ERROR_CODES, type AiStudyQueryInput } from '@mystiepi/shared';
+import { AiStudyQuerySchema, ERROR_CODES, ROLE_GROUPS, type AiStudyQueryInput } from '@mystiepi/shared';
 import { AppError } from '../../shared/errors/AppError.js';
 import { requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
 import { publicChatRateLimiter } from '../../shared/middlewares/rateLimit.middleware.js';
@@ -28,7 +28,7 @@ router.post(
 router.post(
   '/study-assistant',
   requireAuth,
-  requireRole(['mahasiswa', 'dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_ALL]),
   validateRequest({ body: AiStudyQuerySchema }),
   async (req: Request, res: Response): Promise<Response> => {
     if (!req.user) {

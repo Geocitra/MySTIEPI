@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import {
   CreateDiscussionSchema,
+  ROLE_GROUPS,
   SendChatMessageSchema,
   SendPrivateChatSchema,
   UpdateDiscussionSchema,
@@ -33,7 +34,7 @@ router.get(
 );
 router.post(
   '/kelas/:kelasId/discussions',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: KelasIdParamSchema, body: CreateDiscussionSchema }),
   requireKelasAccess('kelasId'),
   createDiscussionController
@@ -41,7 +42,7 @@ router.post(
 
 router.patch(
   '/discussions/:id',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema, body: UpdateDiscussionSchema }),
   updateDiscussionController
 );

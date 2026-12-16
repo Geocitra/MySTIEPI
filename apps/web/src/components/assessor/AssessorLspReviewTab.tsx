@@ -31,6 +31,7 @@ export function AssessorLspReviewTab({
   const [reviewScore, setReviewScore] = useState<Record<string, string>>({});
   const [reviewNote, setReviewNote] = useState<Record<string, string>>({});
   const [detail, setDetail] = useState<ExamAttemptReviewDetail | null>(null);
+  const [busyAttemptId, setBusyAttemptId] = useState<string | null>(null);
 
   const handleOpenDetail = async (attemptId: string) => {
     onError(null);
@@ -63,6 +64,7 @@ export function AssessorLspReviewTab({
     }
     onError(null);
     onNotice(null);
+    setBusyAttemptId(attemptId);
     try {
       await lecturerApi.reviewAssessorAttempt(attemptId, parsed.data);
       onNotice('Hasil review asesor berhasil disimpan.');
@@ -73,18 +75,23 @@ export function AssessorLspReviewTab({
       }
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal menyimpan review asesor');
+    } finally {
+      setBusyAttemptId(null);
     }
   };
 
   const handleIssueLspCert = async (attemptId: string) => {
     onError(null);
     onNotice(null);
+    setBusyAttemptId(attemptId);
     try {
       const res = await lecturerApi.issueCertificate(attemptId);
       onNotice(`Sertifikat LSP diterbitkan: ${res.data.nomorSertifikat}`);
       await onRefreshAttempts();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal menerbitkan sertifikat');
+    } finally {
+      setBusyAttemptId(null);
     }
   };
 
@@ -160,23 +167,26 @@ export function AssessorLspReviewTab({
               />
               <button
                 type="button"
+                disabled={busyAttemptId === a.id}
                 onClick={() => void handleReviewAttempt(a.id, true)}
-                className="px-3.5 py-2 rounded-full bg-[#18181B] text-white font-mono font-bold uppercase cursor-pointer"
+                className="px-3.5 py-2 rounded-full bg-[#18181B] text-white font-mono font-bold uppercase cursor-pointer disabled:opacity-50"
               >
-                Kompeten (K)
+                {busyAttemptId === a.id ? 'Menyimpan...' : 'Kompeten (K)'}
               </button>
               <button
                 type="button"
+                disabled={busyAttemptId === a.id}
                 onClick={() => void handleReviewAttempt(a.id, false)}
-                className="px-3.5 py-2 rounded-full bg-red-50 text-red-700 border border-red-200 font-mono font-bold uppercase hover:bg-red-100 cursor-pointer"
+                className="px-3.5 py-2 rounded-full bg-red-50 text-red-700 border border-red-200 font-mono font-bold uppercase hover:bg-red-100 cursor-pointer disabled:opacity-50"
               >
                 Belum Kompeten (BK)
               </button>
               {a.status === 'graded' && a.isPassed && !a.certificate && (
                 <button
                   type="button"
+                  disabled={busyAttemptId === a.id}
                   onClick={() => void handleIssueLspCert(a.id)}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#DC171F] text-white font-mono font-bold uppercase cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#DC171F] text-white font-mono font-bold uppercase cursor-pointer disabled:opacity-50"
                 >
                   <Award className="w-3.5 h-3.5" /> Terbitkan Sertifikat
                 </button>

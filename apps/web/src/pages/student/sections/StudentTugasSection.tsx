@@ -16,12 +16,15 @@ export function StudentTugasSection() {
   const [uploadingTugas, setUploadingTugas] = useState(false);
 
   const loadSubmissions = useCallback(async () => {
-    const entries = await Promise.all(
+    const results = await Promise.allSettled(
       tugasList.map(async (t) => {
         const res = await studentApi.getMySubmission(t.id);
         return [t.id, res?.data ?? null] as const;
       })
     );
+    const entries = results
+      .filter((r): r is PromiseFulfilledResult<readonly [string, TugasSubmissionItem | null]> => r.status === 'fulfilled')
+      .map((r) => r.value);
     setSubmissions(Object.fromEntries(entries));
   }, [tugasList]);
 

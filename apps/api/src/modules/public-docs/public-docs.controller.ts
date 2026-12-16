@@ -1,6 +1,8 @@
 import type { Request, Response } from 'express';
 import {
   ERROR_CODES,
+  hasAnyRole,
+  ROLE_GROUPS,
   type CmsPostType,
   type CreateCmsPostInput,
   type CreatePublicDocumentInput,
@@ -16,13 +18,19 @@ import * as annotationsService from './public-docs.annotations.service.js';
 export async function listPublicDocumentsController(req: Request, res: Response): Promise<Response> {
   const kategori =
     typeof req.query.kategori === 'string' ? (req.query.kategori as PublicDocCategory) : undefined;
-  const data = await publicDocsService.listPublicDocuments(kategori);
+  const includeDraft =
+    hasAnyRole(req.user?.role, ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN) &&
+    req.query.include_draft === 'true';
+  const data = await publicDocsService.listPublicDocuments(kategori, includeDraft);
   return sendSuccess(res, { message: 'Daftar dokumen publik', data });
 }
 
 export async function listCmsPostsController(req: Request, res: Response): Promise<Response> {
   const tipe = typeof req.query.tipe === 'string' ? (req.query.tipe as CmsPostType) : undefined;
-  const data = await publicDocsService.listCmsPosts(tipe);
+  const includeDraft =
+    hasAnyRole(req.user?.role, ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN) &&
+    req.query.include_draft === 'true';
+  const data = await publicDocsService.listCmsPosts(tipe, includeDraft);
   return sendSuccess(res, { message: 'Daftar berita dan agenda kampus', data });
 }
 

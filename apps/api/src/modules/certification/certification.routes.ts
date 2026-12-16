@@ -9,6 +9,7 @@ import {
   RecordTrainingAttendanceSchema,
   ReviewPraAsesmenSchema,
   RevokeCertificateSchema,
+  ROLE_GROUPS,
   SubmitPraAsesmenSchema,
   UpdateSkemaSertifikasiSchema,
   UuidParamSchema,
@@ -81,62 +82,62 @@ router.get(
 
 router.get(
   '/skemas/manage',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.LSP_ADMIN]),
   listAllSkemasAdminController
 );
 
 router.patch(
   '/skemas/:id/publish',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: TogglePublishSkemaSchema }),
   togglePublishSkemaController
 );
 
 router.post(
   '/skemas',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ body: CreateSkemaSertifikasiSchema }),
   createSkemaController
 );
 
 router.patch(
   '/skemas/:id',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: UpdateSkemaSertifikasiSchema }),
   updateSkemaController
 );
 
 router.get(
   '/skemas/:id/assessors',
-  requireRole(['admin_academy', 'admin_akademik', 'instruktur_asesor']),
+  requireRole([...ROLE_GROUPS.LSP_ADMIN, 'instruktur_asesor']),
   validateRequest({ params: UuidParamSchema }),
   listSkemaAssessorsController
 );
 
 router.post(
   '/skemas/:id/assessors',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: AssignSkemaAssessorSchema }),
   assignSkemaAssessorController
 );
 
 router.delete(
   '/skemas/:id/assessors/:userId',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ params: SkemaAssessorParamSchema }),
   removeSkemaAssessorController
 );
 
 router.get(
   '/manage/certificates',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ query: ListCertificatesManageQuerySchema }),
   listCertificatesAdminController
 );
 
 router.get(
   '/manage/overview',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.LSP_ADMIN]),
   getAcademyOverviewController
 );
 
@@ -156,34 +157,34 @@ router.post(
 
 router.patch(
   '/:id/revoke',
-  requireRole(['admin_academy', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: RevokeCertificateSchema }),
   revokeCertificateController
 );
 
 router.get(
   '/skemas/:id/enrollments',
-  requireRole(['instruktur_asesor', 'admin_academy', 'admin_akademik']),
+  requireRole(['instruktur_asesor', ...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ params: UuidParamSchema }),
   listSkemaEnrollmentsController
 );
 
 router.post(
   '/enrollments/:id/attendance',
-  requireRole(['instruktur_asesor', 'admin_academy', 'admin_akademik']),
+  requireRole(['instruktur_asesor', ...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: RecordTrainingAttendanceSchema }),
   recordTrainingAttendanceController
 );
 
 router.get(
   '/assessor/skemas/me',
-  requireRole(['instruktur_asesor', 'admin_academy', 'admin_akademik']),
+  requireRole(['instruktur_asesor', ...ROLE_GROUPS.LSP_ADMIN]),
   listMyAssessorSkemasController
 );
 
 router.get(
   '/assessor/overview',
-  requireRole(['instruktur_asesor', 'admin_academy', 'admin_akademik']),
+  requireRole(['instruktur_asesor', ...ROLE_GROUPS.LSP_ADMIN]),
   getAssessorOverviewController
 );
 
@@ -196,7 +197,7 @@ router.post(
 
 router.patch(
   '/enrollments/:id/pra-asesmen/review',
-  requireRole(['instruktur_asesor', 'admin_academy', 'admin_akademik']),
+  requireRole(['instruktur_asesor', ...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ params: UuidParamSchema, body: ReviewPraAsesmenSchema }),
   reviewPraAsesmenController
 );

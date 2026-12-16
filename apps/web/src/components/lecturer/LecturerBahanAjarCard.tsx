@@ -1,8 +1,8 @@
 import { CreateBahanAjarSchema } from '@mystiepi/shared';
 import { BookOpen, Edit3, FileUp, Link2, Trash2, Video } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { lecturerApi } from '../../lib/lecturerApi';
-import type { SesiKuliahItem } from '../../lib/studentApi';
+import { studentApi, type BahanAjarItem, type SesiKuliahItem } from '../../lib/studentApi';
 import { validateWithSchema } from '../../lib/validation';
 
 interface LecturerBahanAjarCardProps {
@@ -27,6 +27,21 @@ export function LecturerBahanAjarCard({
   const [bahanFileUrl, setBahanFileUrl] = useState('');
   const [bahanIsLibraryMaster, setBahanIsLibraryMaster] = useState(false);
   const [uploadingBahan, setUploadingBahan] = useState(false);
+  const [rbvMaterials, setRbvMaterials] = useState<BahanAjarItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    studentApi
+      .listRbv()
+      .then((res) => {
+        if (!active || !Array.isArray(res.data)) return;
+        setRbvMaterials(res.data.filter((b) => b.mataKuliah?.id === mataKuliahId));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [mataKuliahId, sesiList]);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editJudul, setEditJudul] = useState('');
@@ -104,12 +119,22 @@ export function LecturerBahanAjarCard({
     }
   };
 
-  const allMaterials = sesiList.flatMap((s) =>
+  const sessionMaterials = sesiList.flatMap((s) =>
     (s.bahanAjars ?? []).map((b) => ({
       ...b,
       sesiLabel: s.pertemuanKe === 0 ? 'Pendahuluan' : `Sesi ${s.pertemuanKe}`,
     }))
   );
+  const seenIds = new Set(sessionMaterials.map((b) => b.id));
+  const allMaterials = [
+    ...sessionMaterials,
+    ...rbvMaterials
+      .filter((b) => !seenIds.has(b.id))
+      .map((b) => ({
+        ...b,
+        sesiLabel: 'Umum / RBV',
+      })),
+  ];
 
   return (
     <div className="space-y-4">

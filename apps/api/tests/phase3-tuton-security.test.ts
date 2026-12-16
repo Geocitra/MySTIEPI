@@ -84,7 +84,7 @@ describe('Phase 3 - Security Hardening (SEC-01/SEC-02), Tuton Gates, ForumScore 
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          identifier: 'admin.akademik@stiepi.ac.id',
+          identifier: 'super.admin@stiepi.ac.id',
           password: 'password123',
         }),
       }),

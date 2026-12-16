@@ -14,22 +14,25 @@ import {
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { recordActivityLog } from '../../shared/utils/audit.js';
+import { generateNextNim } from '../academic/academic.codegen.service.js';
 
 export async function listUsers(query: ListUsersQuery) {
-  const { page, limit, search, role } = query;
+  const page = Math.max(1, Number(query.page ?? 1));
+  const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
+  const { search, role } = query;
   const skip = (page - 1) * limit;
 
   const where: Prisma.UserWhereInput = {
     ...(role ? { primaryRole: role } : {}),
     ...(search
       ? {
-          OR: [
-            { namaLengkap: { contains: search, mode: 'insensitive' } },
-            { email: { contains: search, mode: 'insensitive' } },
-            { mahasiswaProfile: { nim: { contains: search, mode: 'insensitive' } } },
-            { dosenProfile: { nidn: { contains: search, mode: 'insensitive' } } },
-          ],
-        }
+        OR: [
+          { namaLengkap: { contains: search, mode: 'insensitive' } },
+          { email: { contains: search, mode: 'insensitive' } },
+          { mahasiswaProfile: { nim: { contains: search, mode: 'insensitive' } } },
+          { dosenProfile: { nidn: { contains: search, mode: 'insensitive' } } },
+        ],
+      }
       : {}),
   };
 
@@ -47,7 +50,9 @@ export async function listUsers(query: ListUsersQuery) {
         primaryRole: true,
         isActive: true,
         createdAt: true,
-        mahasiswaProfile: { select: { id: true, nim: true, angkatan: true, statusAkademik: true } },
+        mahasiswaProfile: {
+          select: { id: true, nim: true, angkatan: true, statusAkademik: true, dosenPaId: true },
+        },
         dosenProfile: { select: { id: true, nidn: true, isAsesor: true } },
         publicParticipantProfile: { select: { id: true, instansi: true } },
       },
@@ -73,10 +78,19 @@ export async function createMahasiswa(
 ) {
   const prodi = await prisma.programStudi.findUnique({
     where: { id: input.prodi_id },
-    select: { id: true },
+    select: { id: true, isActive: true },
   });
-  if (!prodi) {
-    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Program studi tidak ditemukan');
+  if (!prodi || !prodi.isActive) {
+    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Program studi tidak ditemukan atau non-aktif');
+  }
+  if (input.dosen_pa_id) {
+    const dosenPa = await prisma.dosenProfile.findUnique({
+      where: { id: input.dosen_pa_id },
+      select: { id: true },
+    });
+    if (!dosenPa) {
+      throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Dosen PA tidak ditemukan');
+    }
   }
 
   const passwordHash = await bcrypt.hash(input.password, 12);
@@ -94,10 +108,15 @@ export async function createMahasiswa(
       select: { id: true, email: true, namaLengkap: true, primaryRole: true, isActive: true },
     });
 
+    const resolvedNim =
+      input.nim.trim().toUpperCase() === 'AUTO'
+        ? (await generateNextNim(tx, input.prodi_id, input.angkatan)).nim
+        : input.nim;
+
     const profile = await tx.mahasiswaProfile.create({
       data: {
         userId: user.id,
-        nim: input.nim,
+        nim: resolvedNim,
         prodiId: input.prodi_id,
         angkatan: input.angkatan,
         dosenPaId: input.dosen_pa_id ?? null,
@@ -125,10 +144,10 @@ export async function createDosen(
 ) {
   const prodi = await prisma.programStudi.findUnique({
     where: { id: input.prodi_id },
-    select: { id: true },
+    select: { id: true, isActive: true },
   });
-  if (!prodi) {
-    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Program studi tidak ditemukan');
+  if (!prodi || !prodi.isActive) {
+    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Program studi tidak ditemukan atau non-aktif');
   }
 
   const passwordHash = await bcrypt.hash(input.password, 12);

@@ -70,8 +70,9 @@ export function AssessorAcademyPage() {
     try {
       const res = await lecturerApi.listExamAttempts(selectedExamId);
       setAttempts(res.data);
-    } catch {
+    } catch (err) {
       setAttempts([]);
+      setError(err instanceof Error ? err.message : 'Gagal memuat daftar peserta ujian');
     }
   }, [selectedExamId]);
 

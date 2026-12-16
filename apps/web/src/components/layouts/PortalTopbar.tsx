@@ -37,8 +37,7 @@ export function PortalTopbar({
   onToggleBell,
   onLogout,
 }: PortalTopbarProps) {
-  const showElearningLauncher =
-    userRole === 'mahasiswa' || userRole === 'dosen' || userRole === 'admin_akademik';
+  const showElearningLauncher = userRole === 'mahasiswa' || userRole === 'dosen';
 
   return (
     <header className="print:hidden shrink-0 z-30 h-16 backdrop-blur border-b px-4 sm:px-6 flex items-center justify-between gap-4 bg-white/95 text-[#18181B] border-zinc-200">

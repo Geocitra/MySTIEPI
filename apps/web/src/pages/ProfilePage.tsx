@@ -12,6 +12,7 @@ import {
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { EditorialHeroBanner } from '../components/portal/EditorialHeroBanner';
+import { formatRoleLabel } from '../lib/uiLabels';
 import { useAuth } from '../context/AuthContext';
 import {
   portalUserApi,
@@ -66,6 +67,14 @@ export function ProfilePage() {
   const [pubInstansi, setPubInstansi] = useState(user?.publicParticipantProfile?.instansi ?? '');
   const [pubJabatan, setPubJabatan] = useState(user?.publicParticipantProfile?.jabatan ?? '');
   const [pubSaving, setPubSaving] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    setPubNama(user.nama_lengkap ?? '');
+    setPubNoHp(user.no_hp ?? '');
+    setPubInstansi(user.publicParticipantProfile?.instansi ?? '');
+    setPubJabatan(user.publicParticipantProfile?.jabatan ?? '');
+  }, [user]);
 
   const loadStudentData = useCallback(async () => {
     if (!isMahasiswa) return;
@@ -141,7 +150,7 @@ export function ProfilePage() {
       <EditorialHeroBanner
         name={user.nama_lengkap}
         avatarUrl={user.avatar_url}
-        roleLabel={user.primary_role.toUpperCase()}
+        roleLabel={formatRoleLabel(user.primary_role)}
         identityTag={isMahasiswa && detail ? `NIM ${detail.nim}` : user.email}
         subtitle={
           isMahasiswa

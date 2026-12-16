@@ -1,5 +1,7 @@
 import {
   ERROR_CODES,
+  hasAnyRole,
+  ROLE_GROUPS,
   type CreateSkemaSertifikasiInput,
   type ProgramKind,
   type TrainingDeliveryMode,
@@ -217,7 +219,7 @@ export async function assertSkemaAssessorAuthorized(
   actorUserId: string,
   actorRole: string
 ) {
-  if (actorRole === 'admin_academy' || actorRole === 'admin_akademik') {
+  if (hasAnyRole(actorRole, ROLE_GROUPS.LSP_ADMIN)) {
     return;
   }
   const assigned = await prisma.skemaAssessor.findFirst({

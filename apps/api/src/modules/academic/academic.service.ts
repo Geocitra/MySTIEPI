@@ -10,3 +10,4 @@ export * from './academic.krs-ut.service.js';
 export * from './academic.admin-ops.service.js';
 export * from './academic.student-portal.service.js';
 export * from './academic.dosen-portal.service.js';
+export * from './academic.codegen.service.js';

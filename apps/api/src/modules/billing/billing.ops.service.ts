@@ -105,7 +105,7 @@ export async function createTuitionBills(
 ) {
   const ta = await prisma.tahunAkademik.findUnique({
     where: { id: input.tahun_akademik_id },
-    select: { id: true, kode: true, nama: true },
+    select: { id: true, kode: true, nama: true, isActive: true },
   });
   if (!ta) {
     throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Tahun akademik tidak ditemukan');

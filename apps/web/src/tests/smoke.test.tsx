@@ -557,7 +557,7 @@ describe('MySTIEPI Headless UI Smoke Tests (jsdom)', () => {
         return jsonResponse({ success: true, message: 'OK', data: { importedCount: 1 } });
       }
       if (url.includes('/users?')) {
-        return jsonResponse({ success: true, message: 'OK', data: { items: [], meta: { total: 0 } } });
+        return jsonResponse({ success: true, message: 'OK', data: [], meta: { total: 0 } });
       }
       return jsonResponse({ success: true, message: 'OK', data: [] });
     });
@@ -577,11 +577,12 @@ describe('MySTIEPI Headless UI Smoke Tests (jsdom)', () => {
 
     // Verify AdminAkademikPage SIADAK KRS import
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/dashboard/admin/akademik?tab=kelas_jadwal']}>
         <AdminAkademikPage />
       </MemoryRouter>
     );
 
+    fireEvent.click(await screen.findByRole('button', { name: /Import KRS SIADAK/i }));
     const textarea = await screen.findByPlaceholderText('202601001,MNJ101,20261,A');
     fireEvent.change(textarea, { target: { value: '202601001,MNJ101,20261,A' } });
     fireEvent.click(screen.getByRole('button', { name: /Import KRS Batch/i }));

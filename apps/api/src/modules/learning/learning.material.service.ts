@@ -253,6 +253,30 @@ export async function updateBahanAjar(
     );
   }
 
+  if (input.sesi_id) {
+    const targetSesi = await prisma.sesiKuliah.findUnique({
+      where: { id: input.sesi_id },
+      include: { kelas: { include: { dosen: { select: { userId: true } } } } },
+    });
+    if (!targetSesi) {
+      throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Sesi kuliah tujuan tidak ditemukan');
+    }
+    if (targetSesi.kelas.mataKuliahId !== existing.mataKuliahId) {
+      throw new AppError(
+        409,
+        ERROR_CODES.CONFLICT,
+        'Sesi kuliah tujuan bukan bagian dari mata kuliah bahan ajar ini'
+      );
+    }
+    if (actorRole === 'dosen' && targetSesi.kelas.dosen.userId !== actorUserId) {
+      throw new AppError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'Anda tidak berhak memindahkan bahan ajar ke kelas dosen lain'
+      );
+    }
+  }
+
   const updated = await prisma.bahanAjar.update({
     where: { id: bahanId },
     data: {

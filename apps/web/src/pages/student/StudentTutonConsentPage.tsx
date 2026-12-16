@@ -2,6 +2,7 @@ import { CheckCircle2, Info, Save, ShieldAlert } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { formatSkemaLayananLabel } from '../../lib/uiLabels';
 import { studentApi, type TutonConsentResponse } from '../../lib/studentApi';
 
 export function StudentTutonConsentPage() {
@@ -109,7 +110,7 @@ export function StudentTutonConsentPage() {
           <div>
             <span className="font-mono text-[10px] uppercase text-zinc-500">Skema Layanan</span>
             <div className="font-mono font-bold text-[#18181B] mt-0.5">
-              {data?.skema_layanan ?? '-'}
+              {formatSkemaLayananLabel(data?.skema_layanan)}
             </div>
           </div>
           <div>
@@ -143,10 +144,10 @@ export function StudentTutonConsentPage() {
       <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 flex items-start gap-3 text-xs text-blue-900">
         <Info className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
         <p>
-          Untuk mata kuliah berstatus KRS <strong>approved</strong> yang Anda tandai{' '}
+          Untuk mata kuliah berstatus KRS <strong>Disetujui</strong> yang Anda tandai{' '}
           <strong>Bersedia</strong>, aktivasi Tuton langsung terbuka di Portal E-Learning. Untuk
-          KRS berstatus <strong>draft</strong>, selesaikan terlebih dahulu pembayaran Billing
-          Registrasi agar status berubah menjadi <strong>approved</strong>.
+          KRS yang masih berstatus <strong>Menunggu Pembayaran / Persetujuan</strong>, selesaikan
+          terlebih dahulu pembayaran Billing Registrasi agar status berubah menjadi Disetujui.
         </p>
       </div>
 

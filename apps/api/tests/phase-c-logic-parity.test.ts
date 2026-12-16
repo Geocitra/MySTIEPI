@@ -51,7 +51,7 @@ describe('PHASE-C - Business Logic Parity, Grading, Worker, Four Assets & Admin 
     };
 
     const [admTok, acadTok, mhsTok, mhsUser, foundTa] = await Promise.all([
-      login('admin.akademik@stiepi.ac.id', 'password123'),
+      login('super.admin@stiepi.ac.id', 'password123'),
       login('academy@stiepi.ac.id', 'AdminStiepi2026!'),
       login('mhs1@stiepi.ac.id', 'password123'),
       prisma.user.findUnique({

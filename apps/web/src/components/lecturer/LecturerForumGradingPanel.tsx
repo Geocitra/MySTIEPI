@@ -1,5 +1,6 @@
 import { Lock, Save, Star } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { toLocalInputValue } from '../../lib/dateTime';
 import {
   lecturerApi,
   type DiscussionGradingParticipantsResponse,
@@ -35,11 +36,7 @@ export function LecturerForumGradingPanel({
     try {
       const res = await lecturerApi.getDiscussionScores(kelasId, discussionId);
       setData(res.data);
-      setLockAtInput(
-        res.data.discussion.lockAt
-          ? new Date(res.data.discussion.lockAt).toISOString().slice(0, 16)
-          : ''
-      );
+      setLockAtInput(toLocalInputValue(res.data.discussion.lockAt));
       const next: Record<string, { nilai: string; feedback: string }> = {};
       for (const p of res.data.participants) {
         next[p.enrollment_id] = {

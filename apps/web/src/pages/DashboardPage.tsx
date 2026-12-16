@@ -55,6 +55,7 @@ export function DashboardPage() {
   const [myCertificates, setMyCertificates] = useState<MyCertificateItem[]>([]);
   const [myPmbApps, setMyPmbApps] = useState<MyPmbApplicationItem[]>([]);
   const [pmbNotice, setPmbNotice] = useState<string | null>(null);
+  const [dashboardError, setDashboardError] = useState<string | null>(null);
   const [assessorSkemas, setAssessorSkemas] = useState<AssessorSkemaItem[]>([]);
   const [assessorOverview, setAssessorOverview] = useState<AssessorOverviewResponse | null>(null);
 
@@ -110,20 +111,37 @@ export function DashboardPage() {
           }
         }
       );
-    } else if (user.primary_role === 'admin_akademik') {
+    } else if (
+      user.primary_role === 'admin_akademik' ||
+      user.primary_role === 'admin_keuangan' ||
+      user.primary_role === 'admin_kemahasiswaan' ||
+      user.primary_role === 'super_admin'
+    ) {
       adminApi
         .getAdminOverview()
         .then((res) => {
           if (active && res.data) setAdminOverview(res.data);
         })
-        .catch(() => {});
+        .catch((err) => {
+          if (active) {
+            setDashboardError(
+              err instanceof Error ? err.message : 'Gagal memuat ringkasan operasional biro'
+            );
+          }
+        });
     } else if (user.primary_role === 'admin_academy') {
       adminApi
         .getAcademyOverview()
         .then((res) => {
           if (active && res.data) setAcademyOverview(res.data);
         })
-        .catch(() => {});
+        .catch((err) => {
+          if (active) {
+            setDashboardError(
+              err instanceof Error ? err.message : 'Gagal memuat ringkasan Academy & LSP'
+            );
+          }
+        });
     } else if (user.primary_role === 'peserta_umum') {
       Promise.allSettled([
         portalUserApi.listMyTickets(),
@@ -191,10 +209,13 @@ export function DashboardPage() {
             {user.primary_role === 'mahasiswa' && (
               <>
                 <Link
-                  to="/dashboard/krs"
+                  to={krsList.some((k) => k.status === 'approved') ? '/elearning' : '/dashboard/krs'}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase tracking-wider hover:bg-red-700"
                 >
-                  <BookOpen className="w-3.5 h-3.5" /> Ruang Kelas &amp; KRS
+                  <BookOpen className="w-3.5 h-3.5" />{' '}
+                  {krsList.some((k) => k.status === 'approved')
+                    ? 'Masuk Ruang LMS'
+                    : 'Registrasi KRS'}
                 </Link>
                 <Link
                   to="/dashboard/ktpu"
@@ -213,6 +234,14 @@ export function DashboardPage() {
           </>
         }
       />
+
+      {dashboardError && (
+        <div className="max-w-6xl mx-auto px-6 pt-4">
+          <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700">
+            {dashboardError}
+          </div>
+        </div>
+      )}
 
       {/* Flat Architectural Metric Strip (untuk Non-Mahasiswa; Mahasiswa langsung menampilkan Perkembangan Akademik) */}
       {user.primary_role !== 'mahasiswa' && (
@@ -308,10 +337,14 @@ export function DashboardPage() {
                     </div>
                   </div>
                   <Link
-                    to="/dashboard/krs"
+                    to={
+                      overview.upcoming_tasks[0]
+                        ? `/elearning/kelas/${overview.upcoming_tasks[0].kelas_id}/tugas`
+                        : '/elearning'
+                    }
                     className="px-3.5 py-1.5 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase shrink-0"
                   >
-                    Buka Kelas
+                    Buka Tugas
                   </Link>
                 </div>
               )}
@@ -359,7 +392,11 @@ export function DashboardPage() {
                 <h3 className="font-display font-bold text-base text-[#18181B] group-hover:underline">
                   {item.title}
                 </h3>
-                {user.primary_role === 'admin_akademik' || user.primary_role === 'admin_academy' ? (
+                {user.primary_role === 'admin_akademik' ||
+                user.primary_role === 'admin_keuangan' ||
+                user.primary_role === 'admin_kemahasiswaan' ||
+                user.primary_role === 'super_admin' ||
+                user.primary_role === 'admin_academy' ? (
                   <Users className="w-4 h-4 text-zinc-400" />
                 ) : (
                   <ClipboardCheck className="w-4 h-4 text-zinc-400" />

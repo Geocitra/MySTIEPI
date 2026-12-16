@@ -159,9 +159,16 @@ export function AdminAcademyExamResultsSection({
                     <button
                       type="button"
                       onClick={() => onReviewEssay(att.id, true)}
-                      className="px-2.5 py-1.5 rounded-full bg-[#18181B] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-full bg-emerald-700 text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
                     >
-                      Simpan Nilai
+                      Kompeten
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onReviewEssay(att.id, false)}
+                      className="px-2.5 py-1.5 rounded-full bg-zinc-700 text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
+                    >
+                      Belum Kompeten
                     </button>
                     {att.isPassed === true && (
                       <button

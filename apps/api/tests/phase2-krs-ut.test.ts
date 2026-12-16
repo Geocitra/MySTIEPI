@@ -96,7 +96,7 @@ describe('Phase 2 - Live KRS Exam Slot, Registration Billing & Update Tuton Flow
     const adminLogin = await fetch(`${baseUrl}/api/v1/auth/login`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ identifier: 'admin.akademik@stiepi.ac.id', password: 'password123' }),
+      body: JSON.stringify({ identifier: 'super.admin@stiepi.ac.id', password: 'password123' }),
     });
     assert.equal(adminLogin.status, 200);
     adminToken = ((await adminLogin.json()) as { data: { access_token: string } }).data

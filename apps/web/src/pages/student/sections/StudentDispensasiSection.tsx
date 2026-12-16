@@ -24,11 +24,19 @@ export function StudentDispensasiSection() {
   const loadDispensations = useCallback(async () => {
     try {
       const res = await studentApi.listMyDispensations();
-      setDispensations(res.data);
+      const sesiIds = new Set(sesiList.map((s) => s.id));
+      const tugasIds = new Set(tugasList.map((t) => t.id));
+      setDispensations(
+        res.data.filter(
+          (d) =>
+            (d.targetType === 'sesi' && sesiIds.has(d.targetId)) ||
+            (d.targetType === 'tugas' && tugasIds.has(d.targetId))
+        )
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat riwayat izin');
     }
-  }, [setError]);
+  }, [sesiList, tugasList, setError]);
 
   useEffect(() => {
     void loadDispensations();

@@ -1,8 +1,10 @@
 import { CreateInstrukturAsesorSchema } from '@mystiepi/shared';
-import { Banknote, CheckCircle2, UserPlus } from 'lucide-react';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Banknote, CheckCircle2, Search, UserPlus } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { adminApi, type AdminBillingTransactionItem } from '../../lib/adminApi';
+import { formatCommissionStatus, formatTransactionStatus } from '../../lib/uiLabels';
 import { validateWithSchema } from '../../lib/validation';
+import { AdminPaginationBar } from './AdminPaginationBar';
 
 interface AdminAcademyBillingTabProps {
   onError: (msg: string | null) => void;
@@ -17,6 +19,24 @@ export function AdminAcademyBillingTab({
 }: AdminAcademyBillingTabProps) {
   const [transactions, setTransactions] = useState<AdminBillingTransactionItem[]>([]);
   const [statusFilter, setStatusFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [creatingAssessor, setCreatingAssessor] = useState(false);
+
+  const filteredTx = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return transactions;
+    return transactions.filter(
+      (tx) =>
+        tx.orderId.toLowerCase().includes(q) ||
+        (tx.user?.namaLengkap ?? '').toLowerCase().includes(q) ||
+        (tx.user?.email ?? '').toLowerCase().includes(q)
+    );
+  }, [transactions, search]);
+
+  const pagedTx = filteredTx.slice((page - 1) * pageSize, page * pageSize);
 
   // Create Instruktur / Asesor state
   const [nama, setNama] = useState('');
@@ -40,24 +60,30 @@ export function AdminAcademyBillingTab({
   const handlePayCommission = async (txId: string) => {
     onError(null);
     onNotice(null);
+    setBusyId(txId);
     try {
       await adminApi.markCommissionPaid(txId);
       onNotice('Komisi Growth Partner berhasil ditandai sudah dibayar (PAID).');
       await loadTransactions();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal mencairkan komisi');
+    } finally {
+      setBusyId(null);
     }
   };
 
   const handleConfirmTransaction = async (txId: string) => {
     onError(null);
     onNotice(null);
+    setBusyId(txId);
     try {
       await adminApi.confirmTransactionManual(txId);
       onNotice('Pembayaran transaksi dikonfirmasi lunas (SETTLEMENT) dan akses peserta diaktifkan.');
       await loadTransactions();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal mengonfirmasi pembayaran');
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -75,6 +101,7 @@ export function AdminAcademyBillingTab({
     }
     onError(null);
     onNotice(null);
+    setCreatingAssessor(true);
     try {
       await adminApi.createInstrukturAsesor(parsed.data);
       onNotice('Akun Instruktur / Asesor LSP berhasil dibuat.');
@@ -85,6 +112,8 @@ export function AdminAcademyBillingTab({
       onAssessorCreated?.();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal membuat akun instruktur/asesor');
+    } finally {
+      setCreatingAssessor(false);
     }
   };
 
@@ -98,24 +127,42 @@ export function AdminAcademyBillingTab({
               Transaksi Academy &amp; Komisi Growth Partner ({transactions.length})
             </h2>
           </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-[#F7F5F0] border border-zinc-300"
-          >
-            <option value="">Semua Status</option>
-            <option value="settlement">Settlement</option>
-            <option value="pending">Pending</option>
-            <option value="expire">Expire</option>
-            <option value="refund">Refund</option>
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Cari Order ID / peserta..."
+                className="pl-7 pr-3 py-1.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 w-44"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className="px-3 py-1.5 rounded-xl bg-[#F7F5F0] border border-zinc-300"
+            >
+              <option value="">Semua Status</option>
+              <option value="settlement">Lunas</option>
+              <option value="pending">Menunggu Pembayaran</option>
+              <option value="expire">Kedaluwarsa</option>
+              <option value="refund">Refund</option>
+            </select>
+          </div>
         </div>
 
-        {transactions.length === 0 ? (
-          <p className="text-zinc-500">Belum ada transaksi pelatihan atau sertifikasi.</p>
+        {filteredTx.length === 0 ? (
+          <p className="text-zinc-500">Belum ada transaksi pelatihan atau sertifikasi yang cocok.</p>
         ) : (
           <div className="space-y-2.5">
-            {transactions.map((tx) => (
+            {pagedTx.map((tx) => (
               <div
                 key={tx.id}
                 className="p-3.5 rounded-xl bg-[#F7F5F0] border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
@@ -130,7 +177,7 @@ export function AdminAcademyBillingTab({
                           : 'bg-amber-100 text-amber-800'
                       }`}
                     >
-                      {tx.status}
+                      {formatTransactionStatus(tx.status)}
                     </span>
                   </div>
                   <div className="text-zinc-800 font-semibold">
@@ -140,7 +187,8 @@ export function AdminAcademyBillingTab({
                   {tx.growthPartnerUser && (
                     <div className="font-mono text-[10px] text-zinc-600">
                       Referral: {tx.growthPartnerUser.namaLengkap} • Komisi: Rp{' '}
-                      {Number(tx.commissionAmount).toLocaleString('id-ID')} ({tx.commissionStatus})
+                      {Number(tx.commissionAmount).toLocaleString('id-ID')} (
+                      {formatCommissionStatus(tx.commissionStatus)})
                     </div>
                   )}
                 </div>
@@ -149,24 +197,34 @@ export function AdminAcademyBillingTab({
                   {tx.status === 'pending' && (
                     <button
                       type="button"
+                      disabled={busyId === tx.id}
                       onClick={() => void handleConfirmTransaction(tx.id)}
-                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-50"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Konfirmasi Lunas
+                      <CheckCircle2 className="w-3.5 h-3.5" />{' '}
+                      {busyId === tx.id ? 'Memproses...' : 'Konfirmasi Lunas'}
                     </button>
                   )}
                   {tx.commissionStatus === 'ELIGIBLE' && (
                     <button
                       type="button"
+                      disabled={busyId === tx.id}
                       onClick={() => void handlePayCommission(tx.id)}
-                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-emerald-700 text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-emerald-700 text-white font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-50"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Cairkan Komisi
+                      <CheckCircle2 className="w-3.5 h-3.5" />{' '}
+                      {busyId === tx.id ? 'Memproses...' : 'Cairkan Komisi'}
                     </button>
                   )}
                 </div>
               </div>
             ))}
+            <AdminPaginationBar
+              page={page}
+              pageSize={pageSize}
+              totalItems={filteredTx.length}
+              onPageChange={setPage}
+            />
           </div>
         )}
       </div>
@@ -215,9 +273,10 @@ export function AdminAcademyBillingTab({
         />
         <button
           type="submit"
-          className="w-full py-2.5 rounded-full bg-[#18181B] text-white font-mono font-bold uppercase cursor-pointer"
+          disabled={creatingAssessor}
+          className="w-full py-2.5 rounded-full bg-[#18181B] text-white font-mono font-bold uppercase cursor-pointer disabled:opacity-50"
         >
-          Simpan Akun Asesor
+          {creatingAssessor ? 'Menyimpan...' : 'Simpan Akun Asesor'}
         </button>
       </form>
     </div>

@@ -10,6 +10,7 @@ import {
   InitTutonTemplateSchema,
   RecordPresensiSchema,
   RescheduleSesiKuliahSchema,
+  ROLE_GROUPS,
   SaveBapSchema,
   SubmitTugasSchema,
   SubmitTutorFeedbackSchema,
@@ -58,42 +59,42 @@ router.use(requireAuth);
 
 router.get(
   '/admin/bap-recap',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   getAdminBapRecapController
 );
 router.get(
   '/admin/rescheduled-sessions',
-  requireRole(['admin_akademik']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_ADMIN]),
   listAdminRescheduledSessionsController
 );
 
 // Ruang Baca Virtual (RBV) - Terbatas untuk sivitas akademik STIEPI
 router.get(
   '/rbv',
-  requireRole(['mahasiswa', 'dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_ALL]),
   listRbvBahanAjarController
 );
 router.post(
   '/bahan-ajar',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ body: CreateBahanAjarSchema }),
   createBahanAjarController
 );
 router.patch(
   '/bahan-ajar/:id',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema, body: UpdateBahanAjarSchema }),
   updateBahanAjarController
 );
 router.delete(
   '/bahan-ajar/:id',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema }),
   deleteBahanAjarController
 );
 router.post(
   '/bahan-ajar/:id/track-access',
-  requireRole(['mahasiswa', 'dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_ALL]),
   validateRequest({ params: UuidParamSchema }),
   trackBahanAjarAccessController
 );
@@ -107,33 +108,33 @@ router.get(
 );
 router.post(
   '/kelas/:kelasId/init-tuton-template',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: KelasIdParamSchema, body: InitTutonTemplateSchema }),
   requireKelasAccess('kelasId'),
   initTutonTemplateController
 );
 router.post(
   '/kelas/:kelasId/sesi',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: KelasIdParamSchema, body: CreateSesiKuliahSchema }),
   requireKelasAccess('kelasId'),
   createSesiKuliahController
 );
 router.patch(
   '/sesi/:id',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema, body: UpdateSesiKuliahSchema }),
   updateSesiKuliahController
 );
 router.delete(
   '/sesi/:id',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema }),
   deleteSesiKuliahController
 );
 router.post(
   '/sesi/:id/reschedule',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema, body: RescheduleSesiKuliahSchema }),
   rescheduleSesiKuliahController
 );
@@ -141,7 +142,7 @@ router.post(
 // Presensi
 router.get(
   '/kelas/:kelasId/presensi-matrix',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: KelasIdParamSchema }),
   requireKelasAccess('kelasId'),
   getKelasPresensiMatrixController
@@ -155,32 +156,32 @@ router.get(
 );
 router.post(
   '/kelas/:kelasId/presensi',
-  requireRole(['mahasiswa', 'dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_ALL]),
   validateRequest({ params: KelasIdParamSchema, body: RecordPresensiSchema }),
   requireKelasAccess('kelasId'),
   recordPresensiController
 );
 router.get(
   '/sesi/:id/presensi',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema }),
   getSesiPresensiRosterController
 );
 router.post(
   '/sesi/:id/presensi/bulk',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema, body: BulkImportPresensiSchema }),
   bulkImportSesiPresensiController
 );
 router.patch(
   '/sesi/:id/attendance-control',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema, body: ControlSesiAttendanceSchema }),
   controlSesiAttendanceController
 );
 router.patch(
   '/sesi/:id/bap',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema, body: SaveBapSchema }),
   saveSesiBapController
 );
@@ -194,7 +195,7 @@ router.get(
 );
 router.post(
   '/kelas/:kelasId/tugas',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: KelasIdParamSchema, body: CreateTugasSchema }),
   requireKelasAccess('kelasId'),
   createTugasController
@@ -207,7 +208,7 @@ router.get(
 );
 router.get(
   '/tugas/:id/submissions',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema }),
   listSubmissionsByTugasController
 );
@@ -219,7 +220,7 @@ router.post(
 );
 router.patch(
   '/submissions/:id/grade',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema, body: GradeTugasSchema }),
   gradeTugasController
 );
@@ -227,7 +228,7 @@ router.patch(
 // Evaluasi Tutor Anonim (Sesi 7)
 router.get(
   '/kelas/:kelasId/tutor-feedback',
-  requireRole(['mahasiswa', 'dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_ALL]),
   validateRequest({ params: KelasIdParamSchema }),
   requireKelasAccess('kelasId'),
   getTutorFeedbackController

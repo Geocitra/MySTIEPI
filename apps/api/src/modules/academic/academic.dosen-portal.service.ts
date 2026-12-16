@@ -84,15 +84,55 @@ export async function listDosenAdvisees(actorUserId: string) {
     });
   }
 
-  return advisees.map(({ userId, ...rest }) => ({
-    ...rest,
-    tuition_summary: summaryMap.get(userId) ?? {
-      pending_count: 0,
-      overdue_count: 0,
-      total_pending_amount: 0,
-      next_due_date: null,
-    },
-  }));
+  const adviseeIds = advisees.map((a) => a.id);
+  const finalizedGrades =
+    adviseeIds.length > 0
+      ? await prisma.nilaiAkhir.findMany({
+          where: {
+            isFinalized: true,
+            enrollment: { mahasiswaId: { in: adviseeIds } },
+          },
+          select: {
+            bobotMutu: true,
+            isLulus: true,
+            enrollment: {
+              select: {
+                mahasiswaId: true,
+                kelas: { select: { mataKuliah: { select: { sks: true } } } },
+              },
+            },
+          },
+        })
+      : [];
+
+  const academicMap = new Map<string, { sksLulus: number; totalSks: number; totalBobotSks: number }>();
+  for (const g of finalizedGrades) {
+    const mhsId = g.enrollment.mahasiswaId;
+    const sks = g.enrollment.kelas.mataKuliah.sks;
+    const prev = academicMap.get(mhsId) ?? { sksLulus: 0, totalSks: 0, totalBobotSks: 0 };
+    academicMap.set(mhsId, {
+      sksLulus: prev.sksLulus + (g.isLulus ? sks : 0),
+      totalSks: prev.totalSks + sks,
+      totalBobotSks: prev.totalBobotSks + Number(g.bobotMutu) * sks,
+    });
+  }
+
+  return advisees.map(({ userId, ...rest }) => {
+    const acad = academicMap.get(rest.id);
+    return {
+      ...rest,
+      academic_summary: {
+        total_sks_lulus: acad?.sksLulus ?? 0,
+        ipk: acad && acad.totalSks > 0 ? Number((acad.totalBobotSks / acad.totalSks).toFixed(2)) : 0,
+      },
+      tuition_summary: summaryMap.get(userId) ?? {
+        pending_count: 0,
+        overdue_count: 0,
+        total_pending_amount: 0,
+        next_due_date: null,
+      },
+    };
+  });
 }
 
 

@@ -10,6 +10,28 @@ interface SidebarNavGroupProps {
   onExpandSidebar?: () => void;
 }
 
+function isNavTargetActive(
+  to: string,
+  end: boolean | undefined,
+  pathname: string,
+  search: string
+): boolean {
+  const [targetPath, targetQuery] = to.split('?');
+  if (!targetQuery) {
+    return end ? pathname === targetPath : pathname.startsWith(targetPath);
+  }
+  if (pathname !== targetPath) return false;
+  const targetParams = new URLSearchParams(targetQuery);
+  const currentParams = new URLSearchParams(search);
+  for (const [key, val] of targetParams.entries()) {
+    const cur = currentParams.get(key);
+    if (cur === val) continue;
+    if (key === 'tab' && !cur && (val === 'akademik' || val === 'skema')) continue;
+    return false;
+  }
+  return true;
+}
+
 export function SidebarNavGroup({
   group,
   collapsed,
@@ -17,11 +39,11 @@ export function SidebarNavGroup({
   onToggle,
   onExpandSidebar,
 }: SidebarNavGroupProps) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const Icon = group.icon;
 
   const hasActiveChild =
-    group.children?.some((c) => (c.end ? pathname === c.to : pathname.startsWith(c.to))) ?? false;
+    group.children?.some((c) => isNavTargetActive(c.to, c.end, pathname, search)) ?? false;
 
   const handleClick = () => {
     if (collapsed && onExpandSidebar) {
@@ -84,22 +106,25 @@ export function SidebarNavGroup({
 
       {!collapsed && isOpen && group.children && group.children.length > 0 && (
         <div className="ml-5 pl-3 border-l border-white/15 space-y-0.5 py-0.5">
-          {group.children.map((child) => (
-            <NavLink
-              key={child.id}
-              to={child.to}
-              end={child.end}
-              className={({ isActive }) =>
-                `block px-3 py-2 rounded-lg text-[11px] font-medium transition-colors ${
-                  isActive
-                    ? 'bg-[#DC171F] text-white font-semibold shadow-sm'
-                    : 'text-zinc-300 hover:bg-white/10 hover:text-white'
-                }`
-              }
-            >
-              {child.label}
-            </NavLink>
-          ))}
+          {group.children.map((child) => {
+            const active = isNavTargetActive(child.to, child.end, pathname, search);
+            return (
+              <NavLink
+                key={child.id}
+                to={child.to}
+                end={child.end}
+                className={() =>
+                  `block px-3 py-2 rounded-lg text-[11px] font-medium transition-colors ${
+                    active
+                      ? 'bg-[#DC171F] text-white font-semibold shadow-sm'
+                      : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                  }`
+                }
+              >
+                {child.label}
+              </NavLink>
+            );
+          })}
         </div>
       )}
     </div>

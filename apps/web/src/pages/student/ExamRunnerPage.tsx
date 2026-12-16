@@ -182,10 +182,10 @@ export function ExamRunnerPage() {
               : ''}
           </p>
           <Link
-            to="/dashboard"
+            to={backTarget}
             className="inline-flex items-center px-5 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase"
           >
-            Kembali ke Dashboard
+            {backLabel}
           </Link>
         </div>
       ) : (

@@ -1,5 +1,6 @@
-import { CheckCircle2, GraduationCap, Users, XCircle } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { CheckCircle2, GraduationCap, Search, Users, XCircle } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AdminPaginationBar } from '../../components/admin/AdminPaginationBar';
 import { lecturerApi, type AdviseeItem } from '../../lib/lecturerApi';
 
 export function LecturerAdviseesPage() {
@@ -7,6 +8,10 @@ export function LecturerAdviseesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [filterDraftOnly, setFilterDraftOnly] = useState(false);
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
 
   const loadAdvisees = useCallback(async () => {
     setLoading(true);
@@ -39,15 +44,61 @@ export function LecturerAdviseesPage() {
     }
   };
 
+  const filteredAdvisees = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return advisees.filter((m) => {
+      if (filterDraftOnly && !m.enrollments.some((e) => e.status === 'draft')) return false;
+      if (!q) return true;
+      return (
+        m.nim.toLowerCase().includes(q) ||
+        m.user.namaLengkap.toLowerCase().includes(q) ||
+        m.user.email.toLowerCase().includes(q)
+      );
+    });
+  }, [advisees, search, filterDraftOnly]);
+
+  const pagedAdvisees = filteredAdvisees.slice((page - 1) * pageSize, page * pageSize);
+
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
-      <div>
-        <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase">
-          Perwalian Akademik (Dosen PA)
-        </h1>
-        <p className="text-sm text-zinc-600 mt-1">
-          Pantau mahasiswa bimbingan akademik dan setujui atau tinjau pengambilan KRS mereka.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase">
+            Perwalian Akademik (Dosen PA)
+          </h1>
+          <p className="text-sm text-zinc-600 mt-1">
+            Pantau mahasiswa bimbingan akademik dan setujui atau tinjau pengambilan KRS mereka.
+          </p>
+        </div>
+        {advisees.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Cari NIM atau nama..."
+                className="pl-8 pr-3 py-2 rounded-xl bg-white border border-zinc-300 text-xs w-52"
+              />
+            </div>
+            <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-zinc-300 text-xs cursor-pointer">
+              <input
+                type="checkbox"
+                checked={filterDraftOnly}
+                onChange={(e) => {
+                  setFilterDraftOnly(e.target.checked);
+                  setPage(1);
+                }}
+                className="accent-[#DC171F]"
+              />
+              <span>Hanya KRS Draft</span>
+            </label>
+          </div>
+        )}
       </div>
 
       {error && (
@@ -72,9 +123,16 @@ export function LecturerAdviseesPage() {
             Belum ada mahasiswa bimbingan PA yang ditugaskan ke akun Anda.
           </p>
         </div>
+      ) : filteredAdvisees.length === 0 ? (
+        <div className="bg-white border border-zinc-200 rounded-2xl p-8 text-center space-y-2">
+          <Users className="w-8 h-8 text-zinc-400 mx-auto" />
+          <p className="text-sm text-zinc-600">
+            Tidak ada mahasiswa bimbingan PA yang cocok dengan filter pencarian.
+          </p>
+        </div>
       ) : (
         <div className="space-y-4">
-          {advisees.map((m) => {
+          {pagedAdvisees.map((m) => {
             const totalSks = m.enrollments
               .filter((e) => e.status !== 'dropped')
               .reduce((sum, e) => sum + e.kelas.mataKuliah.sks, 0);
@@ -119,6 +177,12 @@ export function LecturerAdviseesPage() {
                             ? `SPP Pending (${m.tuition_summary.pending_count})`
                             : 'SPP Lunas'}
                       </span>
+                    )}
+                    {m.academic_summary && (
+                      <div className="px-3.5 py-2 rounded-xl bg-white border border-zinc-200 font-mono text-[11px]">
+                        IPK: <strong>{m.academic_summary.ipk.toFixed(2)}</strong> • Lulus:{' '}
+                        <strong>{m.academic_summary.total_sks_lulus} SKS</strong>
+                      </div>
                     )}
                     <div className="px-4 py-2 rounded-xl bg-[#F7F5F0] font-mono text-xs">
                       <GraduationCap className="w-3.5 h-3.5 inline mr-1.5 text-[#DC171F]" />
@@ -197,6 +261,12 @@ export function LecturerAdviseesPage() {
               </div>
             );
           })}
+          <AdminPaginationBar
+            page={page}
+            pageSize={pageSize}
+            totalItems={filteredAdvisees.length}
+            onPageChange={setPage}
+          />
         </div>
       )}
     </section>

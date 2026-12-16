@@ -244,19 +244,38 @@ export function BeritaAgendaPage() {
 export function BeritaDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [post, setPost] = useState<CmsPostItem | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    void publicApi.listCmsPosts().then((res) => {
-      const list = res?.data && res.data.length > 0 ? res.data : fallbackPosts();
-      const found = list.find((p) => p.slug === slug) ?? list[0] ?? null;
-      setPost(found);
-    });
+    setLoaded(false);
+    void publicApi
+      .listCmsPosts()
+      .then((res) => {
+        const list = res?.data && res.data.length > 0 ? res.data : fallbackPosts();
+        const found = list.find((p) => p.slug === slug) ?? null;
+        setPost(found);
+      })
+      .finally(() => setLoaded(true));
   }, [slug]);
 
-  if (!post) {
+  if (!loaded) {
     return (
       <div className="max-w-4xl mx-auto px-6 py-20 text-center text-sm text-zinc-500">
         Memuat artikel...
+      </div>
+    );
+  }
+
+  if (!post) {
+    return (
+      <div className="max-w-4xl mx-auto px-6 py-20 text-center space-y-4">
+        <p className="text-sm text-zinc-600">Artikel berita atau pengumuman tidak ditemukan.</p>
+        <Link
+          to="/berita"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-mono font-bold uppercase"
+        >
+          Kembali ke Berita &amp; Agenda
+        </Link>
       </div>
     );
   }

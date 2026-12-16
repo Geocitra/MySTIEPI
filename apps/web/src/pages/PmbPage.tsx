@@ -10,7 +10,6 @@ import {
   type PmbSubmitResultSummary,
 } from '../components/pmb/PmbSecondarySections';
 import { PmbUploadsFields } from '../components/pmb/PmbUploadsFields';
-import { ACADEMIC_PROGRAMS } from '../data/campusData';
 import {
   getAccessToken,
   publicApi,
@@ -43,6 +42,7 @@ export function PmbPage() {
   const [transkripRplUrl, setTranskripRplUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [prodiLoadError, setProdiLoadError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitResult, setSubmitResult] = useState<PmbSubmitResultSummary | null>(null);
   const [activePayment, setActivePayment] = useState<PaymentModalData | null>(null);
@@ -54,16 +54,23 @@ export function PmbPage() {
   const [trackResult, setTrackResult] = useState<PmbTrackResult | null>(null);
 
   useEffect(() => {
-    void Promise.all([publicApi.listPmbPeriods(), publicApi.listProdi()]).then(([pRes, prRes]) => {
-      if (pRes?.data?.length) {
-        setPeriods(pRes.data);
-        setPeriodId(pRes.data[0].id);
-      }
-      if (prRes?.data?.length) {
-        setProdis(prRes.data);
-        setProdiId(prRes.data[0].id);
-      }
-    });
+    void Promise.all([publicApi.listPmbPeriods(), publicApi.listProdi()])
+      .then(([pRes, prRes]) => {
+        if (pRes?.data?.length) {
+          setPeriods(pRes.data);
+          setPeriodId(pRes.data[0].id);
+        }
+        if (prRes?.data?.length) {
+          setProdis(prRes.data);
+          setProdiId(prRes.data[0].id);
+          setProdiLoadError(null);
+        } else {
+          setProdiLoadError('Daftar Program Studi dari server belum tersedia. Silakan muat ulang halaman.');
+        }
+      })
+      .catch(() => {
+        setProdiLoadError('Gagal terhubung ke server untuk memuat Program Studi aktif.');
+      });
   }, []);
 
   const handleUploadBerkas = async (
@@ -233,11 +240,7 @@ export function PmbPage() {
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-zinc-300 text-sm"
                     >
                       {prodis.length === 0 ? (
-                        ACADEMIC_PROGRAMS.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.degree} {p.name} ({p.accreditation})
-                          </option>
-                        ))
+                        <option value="">-- Program Studi Belum Tersedia --</option>
                       ) : (
                         prodis.map((p) => (
                           <option key={p.id} value={p.id}>
@@ -246,6 +249,9 @@ export function PmbPage() {
                         ))
                       )}
                     </select>
+                    {prodiLoadError && (
+                      <p className="text-[11px] text-amber-700 mt-1">{prodiLoadError}</p>
+                    )}
                   </div>
                 </div>
 

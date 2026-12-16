@@ -21,15 +21,18 @@ export function DownloadCenterPage() {
   const [page, setPage] = useState(1);
   const [documents, setDocuments] = useState<PublicDocumentItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
+    setFetchError(null);
     void publicApi
       .listPublicDocuments(docCategory)
       .then((res) => {
         if (res?.data) setDocuments(res.data);
         setPage(1);
       })
+      .catch(() => setFetchError('Gagal memuat daftar dokumen dari server.'))
       .finally(() => setLoading(false));
   }, [docCategory]);
 
@@ -103,6 +106,10 @@ export function DownloadCenterPage() {
         {loading ? (
           <div className="p-10 bg-[#F7F5F0] rounded-2xl text-center text-xs font-mono text-zinc-500">
             Memuat daftar dokumen resmi...
+          </div>
+        ) : fetchError ? (
+          <div className="p-8 bg-red-50 border border-red-200 rounded-2xl text-center text-sm text-red-700 font-medium">
+            {fetchError}
           </div>
         ) : filteredDocs.length === 0 ? (
           <div className="p-10 bg-[#F7F5F0] rounded-2xl text-center space-y-2">

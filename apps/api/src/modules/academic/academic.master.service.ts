@@ -192,17 +192,21 @@ export async function deleteTahunAkademik(id: string, actorUserId: string, ip?: 
     where: { id },
     select: {
       id: true,
-      _count: { select: { kelasKuliahs: true, transactions: true } },
+      _count: { select: { kelasKuliahs: true, transactions: true, pmbPeriods: true } },
     },
   });
   if (!existing) {
     throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Tahun akademik tidak ditemukan');
   }
-  if (existing._count.kelasKuliahs > 0 || existing._count.transactions > 0) {
+  if (
+    existing._count.kelasKuliahs > 0 ||
+    existing._count.transactions > 0 ||
+    existing._count.pmbPeriods > 0
+  ) {
     throw new AppError(
       409,
       ERROR_CODES.CONFLICT,
-      'Tahun akademik tidak dapat dihapus karena sudah memiliki kelas atau transaksi'
+      'Tahun akademik tidak dapat dihapus karena sudah memiliki kelas, periode PMB, atau transaksi'
     );
   }
   await prisma.tahunAkademik.delete({ where: { id } });
@@ -233,10 +237,13 @@ export async function createMataKuliah(
 ) {
   const prodi = await prisma.programStudi.findUnique({
     where: { id: input.prodi_id },
-    select: { id: true },
+    select: { id: true, isActive: true },
   });
   if (!prodi) {
     throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Program studi tidak ditemukan');
+  }
+  if (!prodi.isActive) {
+    throw new AppError(409, ERROR_CODES.CONFLICT, 'Program studi berstatus non-aktif');
   }
 
   const mk = await prisma.mataKuliah.create({
@@ -309,7 +316,7 @@ export async function deleteMataKuliah(id: string, actorUserId: string, ip?: str
       where: { id },
       select: {
         id: true,
-        _count: { select: { kelasKuliahs: true, bahanAjars: true } },
+        _count: { select: { kelasKuliahs: true, bahanAjars: true, bankSoals: true } },
       },
     }),
     prisma.mataKuliahDocument.count({ where: { mataKuliahId: id } }),
@@ -320,6 +327,7 @@ export async function deleteMataKuliah(id: string, actorUserId: string, ip?: str
   const hasRefs =
     existing._count.kelasKuliahs > 0 ||
     existing._count.bahanAjars > 0 ||
+    existing._count.bankSoals > 0 ||
     docLinksCount > 0;
   if (hasRefs) {
     const archived = await prisma.mataKuliah.update({

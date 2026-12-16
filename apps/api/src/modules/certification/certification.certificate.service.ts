@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import {
   ERROR_CODES,
+  hasAnyRole,
+  ROLE_GROUPS,
   type ExternalSyncCertificateInput,
   type ListCertificatesManageQuery,
   type RevokeCertificateInput,
@@ -133,7 +135,7 @@ export async function getCertificatePdfForUser(
     throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Sertifikat tidak ditemukan');
   }
 
-  const isAdminPrivileged = ['admin_akademik', 'admin_academy'].includes(actorRole);
+  const isAdminPrivileged = hasAnyRole(actorRole, ROLE_GROUPS.LSP_ADMIN);
   let isAssignedAssessor = false;
   if (actorRole === 'instruktur_asesor') {
     const assigned = await prisma.skemaAssessor.findFirst({

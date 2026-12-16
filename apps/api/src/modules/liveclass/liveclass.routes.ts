@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   CreateLiveSessionSchema,
   EndLiveSessionSchema,
+  ROLE_GROUPS,
   UuidParamSchema,
 } from '@mystiepi/shared';
 import { requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
@@ -29,7 +30,7 @@ router.get(
 
 router.post(
   '/kelas/:kelasId',
-  requireRole(['admin_akademik', 'dosen']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: KelasIdParamSchema, body: CreateLiveSessionSchema }),
   requireKelasAccess('kelasId'),
   createLiveSessionController
@@ -37,14 +38,14 @@ router.post(
 
 router.post(
   '/:id/join',
-  requireRole(['mahasiswa', 'dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_ALL]),
   validateRequest({ params: UuidParamSchema }),
   joinLiveSessionController
 );
 
 router.patch(
   '/:id/end',
-  requireRole(['dosen', 'admin_akademik']),
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema, body: EndLiveSessionSchema }),
   endLiveSessionController
 );

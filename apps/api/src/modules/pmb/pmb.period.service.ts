@@ -58,7 +58,7 @@ export async function createPmbPeriod(
 ) {
   const ta = await prisma.tahunAkademik.findUnique({
     where: { id: input.tahun_akademik_id },
-    select: { id: true },
+    select: { id: true, isActive: true },
   });
   if (!ta) {
     throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Tahun akademik tidak ditemukan');
@@ -104,10 +104,19 @@ export async function registerPmbApplicant(
 
   const prodi1 = await prisma.programStudi.findUnique({
     where: { id: input.prodi_pilihan_1_id },
-    select: { id: true },
+    select: { id: true, isActive: true },
   });
-  if (!prodi1) {
-    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Program studi pilihan 1 tidak ditemukan');
+  if (!prodi1 || !prodi1.isActive) {
+    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Program studi pilihan 1 tidak ditemukan atau non-aktif');
+  }
+  if (input.prodi_pilihan_2_id) {
+    const prodi2 = await prisma.programStudi.findUnique({
+      where: { id: input.prodi_pilihan_2_id },
+      select: { id: true, isActive: true },
+    });
+    if (!prodi2 || !prodi2.isActive) {
+      throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Program studi pilihan 2 tidak ditemukan atau non-aktif');
+    }
   }
 
   // Anti-account-takeover guard: tolak jika email milik role non-peserta_umum atau user login berbeda

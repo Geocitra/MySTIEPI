@@ -1,4 +1,11 @@
-import type { UserRole } from '@mystiepi/shared';
+import { ROLE_GROUPS, type UserRole } from '@mystiepi/shared';
+import {
+  ADMIN_ACADEMY_NAV_GROUPS,
+  ADMIN_AKADEMIK_NAV_GROUPS,
+  ADMIN_KEMAHASISWAAN_NAV_GROUPS,
+  ADMIN_KEUANGAN_NAV_GROUPS,
+  SUPER_ADMIN_NAV_GROUPS,
+} from './adminNavGroups';
 import {
   Award,
   BookMarked,
@@ -55,9 +62,23 @@ export const STUDENT_NAV_GROUPS: readonly StudentNavGroupConfig[] = [
   },
   {
     id: 'perkuliahan',
-    label: 'Jadwal & Ruang Tuton',
+    label: 'Perkuliahan & Kelas LMS',
     icon: BookOpen,
-    to: '/dashboard/penjadwalan',
+    defaultOpen: true,
+    children: [
+      {
+        id: 'perkuliahan-lms',
+        label: 'Daftar Kelas LMS (Sesi & Tugas)',
+        to: '/elearning',
+        keywords: 'elearning lms tuton kelas sesi presensi tugas diskusi',
+      },
+      {
+        id: 'perkuliahan-jadwal',
+        label: 'Jadwal Mingguan TTM / Tuweb',
+        to: '/dashboard/penjadwalan',
+        keywords: 'jadwal kuliah ttm tuweb praktik ruang tutor',
+      },
+    ],
   },
   {
     id: 'registrasi',
@@ -210,8 +231,7 @@ export const PORTAL_NAV_ITEMS: readonly PortalNavItem[] = [
       'peserta_umum',
       'dosen',
       'instruktur_asesor',
-      'admin_akademik',
-      'admin_academy',
+      ...ROLE_GROUPS.STAFF_ANY_ADMIN,
     ],
     icon: LayoutDashboard,
   },
@@ -248,11 +268,27 @@ export const PORTAL_NAV_ITEMS: readonly PortalNavItem[] = [
     icon: CreditCard,
   },
   {
+    id: 'billing-umum',
+    label: 'Tagihan & Pembayaran',
+    description: 'Pantau tagihan pelatihan, pendaftaran ulang, dan riwayat pembayaran.',
+    to: '/dashboard/billing',
+    allowedRoles: ['peserta_umum'],
+    icon: Receipt,
+  },
+  {
+    id: 'lsp-catalog',
+    label: 'Katalog Pelatihan & LSP',
+    description: 'Jelajahi program pelatihan dan skema sertifikasi kompetensi BNSP.',
+    to: '/lsp',
+    allowedRoles: ['peserta_umum', 'instruktur_asesor'],
+    icon: BookMarked,
+  },
+  {
     id: 'dosen-kelas',
     label: 'E-Learning / Kelas Mengajar',
     description: 'Kelola sesi kuliah, RBV, tugas, dispensasi & nilai.',
     to: '/elearning',
-    allowedRoles: ['dosen', 'admin_akademik'],
+    allowedRoles: ['dosen'],
     icon: ClipboardCheck,
   },
   {
@@ -268,15 +304,15 @@ export const PORTAL_NAV_ITEMS: readonly PortalNavItem[] = [
     label: 'Asesor & Kehadiran',
     description: 'Presensi pelatihan dan review asesmen sertifikasi LSP.',
     to: '/dashboard/asesor',
-    allowedRoles: ['instruktur_asesor', 'admin_academy', 'admin_akademik'],
+    allowedRoles: ['instruktur_asesor'],
     icon: ShieldCheck,
   },
   {
     id: 'admin-akademik',
-    label: 'Admin Akademik & PMB',
-    description: 'Master data prodi, MK, kelas, PMB, PPID & CMS.',
+    label: 'Panel Operasional Direktorat',
+    description: 'Kelola operasional biro sesuai kewenangan direktorat.',
     to: '/dashboard/admin/akademik',
-    allowedRoles: ['admin_akademik'],
+    allowedRoles: [...ROLE_GROUPS.ALL_DIRECTORATE_ADMIN],
     icon: Users,
   },
   {
@@ -284,7 +320,7 @@ export const PORTAL_NAV_ITEMS: readonly PortalNavItem[] = [
     label: 'Admin Pelatihan & LSP',
     description: 'Skema pelatihan, prasyarat LSP, publish & sertifikat.',
     to: '/dashboard/admin/academy',
-    allowedRoles: ['admin_academy', 'admin_akademik'],
+    allowedRoles: ['super_admin', 'admin_academy'],
     icon: Award,
   },
   {
@@ -297,12 +333,21 @@ export const PORTAL_NAV_ITEMS: readonly PortalNavItem[] = [
       'peserta_umum',
       'dosen',
       'instruktur_asesor',
-      'admin_akademik',
-      'admin_academy',
+      ...ROLE_GROUPS.STAFF_ANY_ADMIN,
     ],
     icon: UserCheck,
   },
 ];
+
+export function getNavGroupsForRole(role: UserRole): readonly StudentNavGroupConfig[] | null {
+  if (role === 'mahasiswa') return STUDENT_NAV_GROUPS;
+  if (role === 'super_admin') return SUPER_ADMIN_NAV_GROUPS;
+  if (role === 'admin_akademik') return ADMIN_AKADEMIK_NAV_GROUPS;
+  if (role === 'admin_keuangan') return ADMIN_KEUANGAN_NAV_GROUPS;
+  if (role === 'admin_kemahasiswaan') return ADMIN_KEMAHASISWAAN_NAV_GROUPS;
+  if (role === 'admin_academy') return ADMIN_ACADEMY_NAV_GROUPS;
+  return null;
+}
 
 export function getPortalNavForRole(role: UserRole): PortalNavItem[] {
   return PORTAL_NAV_ITEMS.filter((item) => item.allowedRoles.includes(role));

@@ -32,7 +32,13 @@ export interface AdminUserItem {
   noHp: string | null;
   primaryRole: UserRole;
   isActive: boolean;
-  mahasiswaProfile?: { id: string; nim: string; angkatan: number; statusAkademik: string } | null;
+  mahasiswaProfile?: {
+    id: string;
+    nim: string;
+    angkatan: number;
+    statusAkademik: string;
+    dosenPaId?: string | null;
+  } | null;
   dosenProfile?: { id: string; nidn: string; isAsesor: boolean } | null;
   publicParticipantProfile?: { id: string; instansi: string | null } | null;
 }

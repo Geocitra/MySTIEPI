@@ -82,6 +82,7 @@ export async function listKelasKuliahs(options?: {
   let effectiveProdiId = options?.prodiId;
   let onlyActive = !options?.includeInactive;
   let studentIdForHistory: string | null = null;
+  let dosenUserIdFilter: string | undefined;
 
   if (options?.actorRole === 'mahasiswa' && options.actorUserId) {
     const mhs = await prisma.mahasiswaProfile.findUnique({
@@ -93,6 +94,8 @@ export async function listKelasKuliahs(options?: {
     }
     studentIdForHistory = mhs?.id ?? null;
     onlyActive = true;
+  } else if (options?.actorRole === 'dosen' && options.actorUserId) {
+    dosenUserIdFilter = options.actorUserId;
   }
 
   const kelasList = await prisma.kelasKuliah.findMany({
@@ -100,6 +103,7 @@ export async function listKelasKuliahs(options?: {
       ...(options?.tahunAkademikId ? { tahunAkademikId: options.tahunAkademikId } : {}),
       ...(onlyActive ? { isActive: true } : {}),
       ...(effectiveProdiId ? { mataKuliah: { prodiId: effectiveProdiId } } : {}),
+      ...(dosenUserIdFilter ? { dosen: { userId: dosenUserIdFilter } } : {}),
     },
     include: {
       mataKuliah: {
@@ -229,14 +233,29 @@ export async function createKelasKuliah(
   }
 
   const [mk, ta, dosen] = await Promise.all([
-    prisma.mataKuliah.findUnique({ where: { id: input.mata_kuliah_id }, select: { id: true, kodeMk: true } }),
-    prisma.tahunAkademik.findUnique({ where: { id: input.tahun_akademik_id }, select: { id: true } }),
-    prisma.dosenProfile.findUnique({ where: { id: input.dosen_id }, select: { id: true } }),
+    prisma.mataKuliah.findUnique({
+      where: { id: input.mata_kuliah_id },
+      select: { id: true, kodeMk: true, isActive: true, prodi: { select: { isActive: true } } },
+    }),
+    prisma.tahunAkademik.findUnique({
+      where: { id: input.tahun_akademik_id },
+      select: { id: true, isActive: true },
+    }),
+    prisma.dosenProfile.findUnique({
+      where: { id: input.dosen_id },
+      select: { id: true, user: { select: { isActive: true } } },
+    }),
   ]);
 
   if (!mk) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Mata kuliah tidak ditemukan');
+  if (!mk.isActive || !mk.prodi.isActive) {
+    throw new AppError(409, ERROR_CODES.CONFLICT, 'Mata kuliah atau Program Studi berstatus non-aktif');
+  }
   if (!ta) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Tahun akademik tidak ditemukan');
   if (!dosen) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Dosen tidak ditemukan');
+  if (!dosen.user.isActive) {
+    throw new AppError(409, ERROR_CODES.CONFLICT, 'Akun dosen pengampu berstatus non-aktif');
+  }
 
   await assertNoKelasScheduleConflict({
     tahunAkademikId: input.tahun_akademik_id,

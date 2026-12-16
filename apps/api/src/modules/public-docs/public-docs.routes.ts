@@ -4,6 +4,7 @@ import {
   CreateCmsPostSchema,
   CreateLibraryAnnotationSchema,
   CreatePublicDocumentSchema,
+  ROLE_GROUPS,
   UpdateCmsPostSchema,
   UpdatePublicDocumentSchema,
   UuidParamSchema,
@@ -83,21 +84,21 @@ router.delete(
 router.post(
   '/documents',
   requireAuth,
-  requireRole(['admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy']),
   validateRequest({ body: CreatePublicDocumentSchema }),
   createPublicDocumentController
 );
 router.patch(
   '/documents/:id',
   requireAuth,
-  requireRole(['admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy']),
   validateRequest({ params: UuidParamSchema, body: UpdatePublicDocumentSchema }),
   updatePublicDocumentController
 );
 router.delete(
   '/documents/:id',
   requireAuth,
-  requireRole(['admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy']),
   validateRequest({ params: UuidParamSchema }),
   deletePublicDocumentController
 );
@@ -105,21 +106,21 @@ router.delete(
 router.post(
   '/posts',
   requireAuth,
-  requireRole(['admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN, 'admin_academy']),
   validateRequest({ body: CreateCmsPostSchema }),
   createCmsPostController
 );
 router.patch(
   '/posts/:id',
   requireAuth,
-  requireRole(['admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN, 'admin_academy']),
   validateRequest({ params: UuidParamSchema, body: UpdateCmsPostSchema }),
   updateCmsPostController
 );
 router.delete(
   '/posts/:id',
   requireAuth,
-  requireRole(['admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN, 'admin_academy']),
   validateRequest({ params: UuidParamSchema }),
   deleteCmsPostController
 );

@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { ERROR_CODES, type UserRole } from '@mystiepi/shared';
+import { ERROR_CODES, hasAnyRole, ROLE_GROUPS, type UserRole } from '@mystiepi/shared';
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { canAccessDiscussion } from '../communication/communication.service.js';
@@ -23,10 +23,8 @@ async function isUploaderOfFile(
 }
 
 const BMP_PUBLIC_DOC_ROLES: readonly UserRole[] = [
-  'admin_akademik',
+  ...ROLE_GROUPS.LIBRARY_PRIVILEGED,
   'admin_academy',
-  'dosen',
-  'mahasiswa',
 ];
 
 export async function assertPublicDocsDownloadAccess(
@@ -100,7 +98,7 @@ export async function assertStorageDownloadAccess(
     throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, 'Nama file tidak valid');
   }
 
-  if (userRole === 'admin_akademik') {
+  if (hasAnyRole(userRole, ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN)) {
     return;
   }
 

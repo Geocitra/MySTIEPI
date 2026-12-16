@@ -4,6 +4,7 @@ import {
   CreateBankSoalSchema,
   CreateExamSchema,
   GradeAssessorAttemptSchema,
+  ROLE_GROUPS,
   SaveExamAnswerSchema,
   UuidParamSchema,
 } from '@mystiepi/shared';
@@ -54,34 +55,34 @@ router.get(
 
 router.get(
   '/:id/attempts',
-  requireRole(['dosen', 'instruktur_asesor', 'admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy', 'dosen', 'instruktur_asesor']),
   validateRequest({ params: UuidParamSchema }),
   listExamAttemptsController
 );
 
 router.get(
   '/bank-soal',
-  requireRole(['admin_akademik', 'admin_academy', 'dosen', 'instruktur_asesor']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy', 'dosen', 'instruktur_asesor']),
   listBankSoalsController
 );
 
 router.post(
   '/bank-soal',
-  requireRole(['admin_akademik', 'admin_academy', 'dosen', 'instruktur_asesor']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy', 'dosen', 'instruktur_asesor']),
   validateRequest({ body: CreateBankSoalSchema }),
   createBankSoalController
 );
 
 router.delete(
   '/bank-soal/:id',
-  requireRole(['admin_akademik', 'admin_academy', 'dosen', 'instruktur_asesor']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy', 'dosen', 'instruktur_asesor']),
   validateRequest({ params: UuidParamSchema }),
   deleteBankSoalController
 );
 
 router.post(
   '/',
-  requireRole(['admin_akademik', 'admin_academy', 'dosen', 'instruktur_asesor']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy', 'dosen', 'instruktur_asesor']),
   validateRequest({ body: CreateExamSchema }),
   createExamController
 );
@@ -109,14 +110,14 @@ router.post(
 
 router.get(
   '/attempts/:id/review-detail',
-  requireRole(['dosen', 'instruktur_asesor', 'admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy', 'dosen', 'instruktur_asesor']),
   validateRequest({ params: UuidParamSchema }),
   getExamAttemptReviewDetailController
 );
 
 router.patch(
   '/attempts/:id/review',
-  requireRole(['dosen', 'instruktur_asesor', 'admin_akademik', 'admin_academy']),
+  requireRole([...ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN, 'admin_academy', 'dosen', 'instruktur_asesor']),
   validateRequest({ params: UuidParamSchema, body: GradeAssessorAttemptSchema }),
   reviewAssessorAttemptController
 );

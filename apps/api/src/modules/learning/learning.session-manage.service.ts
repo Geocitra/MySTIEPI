@@ -69,19 +69,30 @@ export async function deleteSesiKuliah(
 ) {
   const existing = await assertSesiLecturerOwnership(sesiId, actorUserId, actorRole);
 
-  const [presensiCount, tugasCount, examCount, liveCount, messageCount] = await Promise.all([
-    prisma.presensi.count({ where: { sesiId } }),
-    prisma.tugas.count({ where: { sesiId } }),
-    prisma.exam.count({ where: { sesiId } }),
-    prisma.liveSession.count({ where: { sesiId } }),
-    prisma.chatMessage.count({ where: { discussion: { sesiId } } }),
-  ]);
+  const [presensiCount, tugasCount, examCount, liveCount, messageCount, bahanAjarCount] =
+    await Promise.all([
+      prisma.presensi.count({ where: { sesiId } }),
+      prisma.tugas.count({ where: { sesiId } }),
+      prisma.exam.count({ where: { sesiId } }),
+      prisma.liveSession.count({ where: { sesiId } }),
+      prisma.chatMessage.count({ where: { discussion: { sesiId } } }),
+      prisma.bahanAjar.count({ where: { sesiId } }),
+    ]);
 
-  if (presensiCount > 0 || tugasCount > 0 || examCount > 0 || liveCount > 0 || messageCount > 0) {
+  const hasBap = existing.bapRecordedAt !== null || Boolean(existing.bapSummary?.trim());
+  if (
+    presensiCount > 0 ||
+    tugasCount > 0 ||
+    examCount > 0 ||
+    liveCount > 0 ||
+    messageCount > 0 ||
+    bahanAjarCount > 0 ||
+    hasBap
+  ) {
     throw new AppError(
       409,
       ERROR_CODES.CONFLICT,
-      'Sesi tidak dapat dihapus karena sudah memiliki presensi, tugas, ujian, live session, atau pesan diskusi. Gunakan Edit Sesi atau Pindah Jadwal.'
+      'Sesi tidak dapat dihapus karena sudah memiliki BAP, bahan ajar, presensi, tugas, ujian, live session, atau pesan diskusi. Gunakan Edit Sesi atau Pindah Jadwal.'
     );
   }
 

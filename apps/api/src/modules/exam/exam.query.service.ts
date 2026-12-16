@@ -1,4 +1,4 @@
-import { ERROR_CODES, type UserRole } from '@mystiepi/shared';
+import { ERROR_CODES, hasAnyRole, ROLE_GROUPS, type UserRole } from '@mystiepi/shared';
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { recordActivityLog } from '../../shared/utils/audit.js';
@@ -31,7 +31,7 @@ export async function listExamsBySkema(
         'Anda harus terdaftar aktif pada skema ini untuk melihat jadwal ujian'
       );
     }
-  } else if (actorRole !== 'admin_academy' && actorRole !== 'admin_akademik') {
+  } else if (!hasAnyRole(actorRole, ROLE_GROUPS.LSP_ADMIN)) {
     throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Akses daftar ujian skema ditolak');
   }
 
@@ -71,7 +71,7 @@ export async function listExamsByPmbPeriod(
         'Anda tidak terdaftar sebagai peserta aktif pada gelombang PMB ini'
       );
     }
-  } else if (actorRole !== 'admin_akademik') {
+  } else if (!hasAnyRole(actorRole, ROLE_GROUPS.ACADEMIC_AND_STUDENT_ADMIN)) {
     throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Akses daftar ujian PMB ditolak');
   }
 
@@ -211,16 +211,52 @@ export async function getExamAttemptReviewDetail(
   };
 }
 
-export async function listBankSoals(filters: {
-  skemaId?: string;
-  mataKuliahId?: string;
-  pmbPeriodId?: string;
-}) {
+export async function listBankSoals(
+  filters: {
+    skemaId?: string;
+    mataKuliahId?: string;
+    pmbPeriodId?: string;
+  },
+  actorUserId: string,
+  actorRole: UserRole
+) {
   if (!filters.skemaId && !filters.mataKuliahId && !filters.pmbPeriodId) {
     throw new AppError(
       400,
       ERROR_CODES.VALIDATION_ERROR,
       'Query skema_id, mata_kuliah_id, atau pmb_period_id wajib disertakan'
+    );
+  }
+
+  if (actorRole === 'dosen') {
+    if (!filters.mataKuliahId || filters.skemaId || filters.pmbPeriodId) {
+      throw new AppError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'Dosen hanya dapat mengakses bank soal mata kuliah yang diampu'
+      );
+    }
+    const teaches = await prisma.kelasKuliah.findFirst({
+      where: { mataKuliahId: filters.mataKuliahId, dosen: { userId: actorUserId } },
+      select: { id: true },
+    });
+    if (!teaches) {
+      throw new AppError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'Anda tidak mengampu kelas pada mata kuliah ini'
+      );
+    }
+  } else if (actorRole === 'instruktur_asesor') {
+    if (!filters.skemaId || filters.mataKuliahId || filters.pmbPeriodId) {
+      throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Asesor hanya dapat mengakses soal skema LSP');
+    }
+    await assertSkemaAssessorAuthorized(filters.skemaId, actorUserId, actorRole);
+  } else if (actorRole === 'admin_academy' && (filters.pmbPeriodId || filters.mataKuliahId)) {
+    throw new AppError(
+      403,
+      ERROR_CODES.FORBIDDEN,
+      'Admin Academy hanya dapat mengakses bank soal skema LSP'
     );
   }
   return prisma.bankSoal.findMany({
@@ -245,7 +281,7 @@ export async function deleteBankSoal(
     throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Soal tidak ditemukan');
   }
   if (
-    !['admin_academy', 'admin_akademik'].includes(actorRole) &&
+    !hasAnyRole(actorRole, [...ROLE_GROUPS.LSP_ADMIN, ...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]) &&
     soal.createdById !== actorUserId
   ) {
     throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Anda tidak berhak menghapus soal ini');
