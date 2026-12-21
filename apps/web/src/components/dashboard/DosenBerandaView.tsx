@@ -61,7 +61,7 @@ export function DosenBerandaView({ overview, fallbackClasses }: DosenBerandaView
         <Link
           to={
             firstPendingTugasKelasId
-              ? `/elearning/dosen/kelas/${firstPendingTugasKelasId}/tugas`
+              ? `/elearning/dosen/kelas/${firstPendingTugasKelasId}/materi`
               : '/elearning'
           }
           className="bg-white border border-zinc-200 rounded-2xl p-5 hover:border-amber-600 transition-colors space-y-2"
@@ -99,7 +99,7 @@ export function DosenBerandaView({ overview, fallbackClasses }: DosenBerandaView
         </Link>
 
         <Link
-          to="/elearning"
+          to={classesToShow[0]?.id ? `/elearning/dosen/kelas/${classesToShow[0].id}/materi` : '/elearning'}
           className="bg-white border border-zinc-200 rounded-2xl p-5 hover:border-amber-600 transition-colors space-y-2"
         >
           <div className="flex items-center justify-between">

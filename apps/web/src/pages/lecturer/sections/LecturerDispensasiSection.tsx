@@ -1,9 +1,11 @@
-import { CheckCircle2, XCircle } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { CheckCircle2, Search, XCircle } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReviewDispensasiSchema } from '@mystiepi/shared';
+import { PortalPaginationBar } from '../../../components/ui/PortalPaginationBar';
 import { downloadAuthenticatedFile } from '../../../lib/api';
 import { lecturerApi, type ClassDispensationItem } from '../../../lib/lecturerApi';
 import { validateWithSchema } from '../../../lib/validation';
+import { formatDispensasiStatus } from '../../../lib/uiLabels';
 import { useLecturerClassContext } from '../LecturerClassLayout';
 
 export function LecturerDispensasiSection() {
@@ -11,6 +13,11 @@ export function LecturerDispensasiSection() {
   const [dispensations, setDispensations] = useState<ClassDispensationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [extendedDeadlineByDisp, setExtendedDeadlineByDisp] = useState<Record<string, string>>({});
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
 
   const loadDispensations = useCallback(async () => {
     setLoading(true);
@@ -47,6 +54,7 @@ export function LecturerDispensasiSection() {
     }
     setError(null);
     setNotice(null);
+    setBusyId(disp.id);
     try {
       await lecturerApi.reviewDispensation(disp.id, parsed.data);
       setNotice(
@@ -57,21 +65,71 @@ export function LecturerDispensasiSection() {
       await loadDispensations();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memproses permohonan izin');
+    } finally {
+      setBusyId(null);
     }
   };
+
+  const filteredDispensations = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return dispensations.filter((d) => {
+      if (statusFilter !== 'all' && d.status !== statusFilter) return false;
+      if (!q) return true;
+      const nama = d.mahasiswa?.user.namaLengkap?.toLowerCase() ?? '';
+      const nim = d.mahasiswa?.nim?.toLowerCase() ?? '';
+      return nama.includes(q) || nim.includes(q) || d.alasan.toLowerCase().includes(q);
+    });
+  }, [dispensations, search, statusFilter]);
+  const pagedDispensations = filteredDispensations.slice((page - 1) * pageSize, page * pageSize);
 
   if (loading) {
     return <p className="text-xs font-mono text-zinc-500">Memuat permohonan izin...</p>;
   }
 
   return (
-    <div className="space-y-3">
-      {dispensations.length === 0 ? (
+    <div className="space-y-4">
+      <div className="bg-white border border-zinc-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="font-display font-extrabold text-sm uppercase">
+          Daftar Pengajuan Izin &amp; Dispensasi ({filteredDispensations.length})
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Cari mahasiswa / alasan..."
+              className="pl-8 pr-3 py-1.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs w-48"
+            />
+          </div>
+          <select
+            aria-label="Filter status dispensasi"
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value as 'all' | 'pending' | 'approved' | 'rejected');
+              setPage(1);
+            }}
+            className="px-3 py-1.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+          >
+            <option value="all">Semua Status</option>
+            <option value="pending">Menunggu Keputusan</option>
+            <option value="approved">Disetujui</option>
+            <option value="rejected">Ditolak</option>
+          </select>
+        </div>
+      </div>
+
+      {filteredDispensations.length === 0 ? (
         <p className="text-sm text-zinc-500">
-          Belum ada permohonan izin atau dispensasi mahasiswa di kelas ini.
+          Tidak ada permohonan izin atau dispensasi mahasiswa yang cocok.
         </p>
       ) : (
-        dispensations.map((d) => (
+        <>
+          {pagedDispensations.map((d) => (
           <div
             key={d.id}
             className="bg-white border border-zinc-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
@@ -134,25 +192,34 @@ export function LecturerDispensasiSection() {
                 <div className="flex gap-2">
                   <button
                     type="button"
+                    disabled={busyId === d.id}
                     onClick={() => void handleReviewDispensation(d, 'approved')}
-                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-emerald-700 text-white font-mono font-bold uppercase cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-emerald-700 text-white font-mono font-bold uppercase cursor-pointer disabled:opacity-50"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Setujui
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {busyId === d.id ? '...' : 'Setujui'}
                   </button>
                   <button
                     type="button"
+                    disabled={busyId === d.id}
                     onClick={() => void handleReviewDispensation(d, 'rejected')}
-                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-red-600 text-white font-mono font-bold uppercase cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-red-600 text-white font-mono font-bold uppercase cursor-pointer disabled:opacity-50"
                   >
-                    <XCircle className="w-3.5 h-3.5" /> Tolak
+                    <XCircle className="w-3.5 h-3.5" /> {busyId === d.id ? '...' : 'Tolak'}
                   </button>
                 </div>
               </div>
             ) : (
-              <span className="font-mono font-bold uppercase">{d.status}</span>
+              <span className="font-mono font-bold uppercase">{formatDispensasiStatus(d.status)}</span>
             )}
           </div>
-        ))
+        ))}
+          <PortalPaginationBar
+            page={page}
+            pageSize={pageSize}
+            totalItems={filteredDispensations.length}
+            onPageChange={setPage}
+          />
+        </>
       )}
     </div>
   );

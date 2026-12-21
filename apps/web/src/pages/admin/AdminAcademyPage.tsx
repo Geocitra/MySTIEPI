@@ -290,7 +290,7 @@ export function AdminAcademyPage() {
   const ActiveAcademyIcon = activeAcademyMeta.icon;
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <section className="max-w-7xl mx-auto px-4 sm:px-5 py-4 sm:py-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#DC171F]">

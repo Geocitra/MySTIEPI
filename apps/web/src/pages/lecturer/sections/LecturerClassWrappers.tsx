@@ -28,6 +28,21 @@ export function LecturerExamSection() {
     <LecturerExamTab
       kelasId={kelasId}
       mataKuliahId={kelas.mataKuliah.id}
+      mode="ujian"
+      onError={setError}
+      onNotice={setNotice}
+    />
+  );
+}
+
+export function LecturerBankSoalSection() {
+  const { kelasId, kelas, setError, setNotice } = useLecturerClassContext();
+  if (!kelas) return null;
+  return (
+    <LecturerExamTab
+      kelasId={kelasId}
+      mataKuliahId={kelas.mataKuliah.id}
+      mode="bank_soal"
       onError={setError}
       onNotice={setNotice}
     />

@@ -1,6 +1,7 @@
 import { ExternalLink, Radio, StopCircle } from 'lucide-react';
 import type { FormEvent } from 'react';
 import type { LiveSessionItem } from '../../lib/studentApi';
+import { formatLiveStatus } from '../../lib/uiLabels';
 
 interface LecturerAttendanceLiveCardProps {
   liveJudul: string;
@@ -50,7 +51,7 @@ export function LecturerAttendanceLiveCard({
           type="url"
           value={liveExternalUrl}
           onChange={(e) => onChangeLiveExternalUrl(e.target.value)}
-          placeholder="Tautan Zoom/Meet eksternal (opsional jika LiveKit tidak aktif)"
+          placeholder="Tautan Zoom/Meet eksternal (opsional jika memakai Zoom/Google Meet)"
           className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
         />
       </form>
@@ -66,7 +67,7 @@ export function LecturerAttendanceLiveCard({
               <div className="min-w-0">
                 <div className="font-bold truncate">{ls.judul}</div>
                 <div className="font-mono text-[10px] uppercase text-zinc-500 flex flex-wrap items-center gap-2">
-                  <span>Status: {ls.status}</span>
+                  <span>Status: {formatLiveStatus(ls.status)}</span>
                   {ls.externalJoinUrl && (
                     <a
                       href={ls.externalJoinUrl}

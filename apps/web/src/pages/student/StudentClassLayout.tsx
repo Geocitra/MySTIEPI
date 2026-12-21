@@ -48,6 +48,7 @@ export function StudentClassLayout() {
   const [kelasInfo, setKelasInfo] = useState<KelasKuliahItem | null>(null);
   const [myEnrollment, setMyEnrollment] = useState<KrsEnrollmentItem | null>(null);
   const [activatingTuton, setActivatingTuton] = useState(false);
+  const [joiningLive, setJoiningLive] = useState(false);
   const [sesiList, setSesiList] = useState<SesiKuliahItem[]>([]);
   const [presensi, setPresensi] = useState<PresensiSummary | null>(null);
   const [tugasList, setTugasList] = useState<TugasItem[]>([]);
@@ -140,29 +141,30 @@ export function StudentClassLayout() {
   const handleJoinLive = async (sessionId: string) => {
     setError(null);
     setJoinedExternalUrl(null);
+    setJoiningLive(true);
     try {
       const res = await studentApi.joinLiveSession(sessionId);
       if (res.data.mode === 'external' && res.data.external_join_url) {
         setJoinedExternalUrl(res.data.external_join_url);
         setNotice('Kehadiran otomatis tercatat. Silakan buka ruang meeting eksternal.');
       } else {
-        setNotice(
-          `Token ruang webinar (${res.data.room_name ?? 'LiveKit'}) siap. Silakan bergabung dengan dosen pengampu.`
-        );
+        setNotice('Ruang kelas tatap maya siap. Silakan bergabung dengan dosen pengampu.');
       }
       await refreshClassData();
       return res.data;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal bergabung ke sesi live');
       return null;
+    } finally {
+      setJoiningLive(false);
     }
   };
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-zinc-200">
+    <section className="max-w-7xl mx-auto px-4 sm:px-5 py-4 sm:py-5 space-y-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-3.5 border-b border-zinc-200">
         <div>
-          <div className="flex flex-wrap items-center gap-3 mb-2">
+          <div className="flex flex-wrap items-center gap-3 mb-1">
             <Link
               to="/elearning"
               className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase text-zinc-500 hover:text-[#18181B]"
@@ -189,10 +191,10 @@ export function StudentClassLayout() {
               </span>
             )}
           </div>
-          <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase">
+          <h1 className="font-display font-extrabold text-xl sm:text-2xl uppercase">
             {kelasInfo ? kelasInfo.mataKuliah.namaMk : 'Ruang Kelas LMS'}
           </h1>
-          <p className="text-sm text-zinc-600 mt-1">
+          <p className="text-xs text-zinc-600 mt-0.5">
             <strong className="text-[#18181B]">{activeNav.label}:</strong> {activeNav.helper}
           </p>
         </div>
@@ -250,13 +252,14 @@ export function StudentClassLayout() {
           </div>
           <button
             type="button"
+            disabled={joiningLive}
             onClick={() => {
               const live = liveSessions.find((ls) => ls.status === 'live');
               if (live) void handleJoinLive(live.id);
             }}
-            className="px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer disabled:opacity-50"
           >
-            Gabung Sesi Live
+            {joiningLive ? 'Menghubungkan...' : 'Gabung Sesi Live'}
           </button>
         </div>
       )}

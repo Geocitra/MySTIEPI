@@ -18,6 +18,7 @@ import learningRoutes from './modules/learning/learning.routes.js';
 import liveclassRoutes from './modules/liveclass/liveclass.routes.js';
 import pmbRoutes from './modules/pmb/pmb.routes.js';
 import publicDocsRoutes from './modules/public-docs/public-docs.routes.js';
+import ssoRoutes from './modules/sso/sso.routes.js';
 import storageRoutes from './modules/storage/storage.routes.js';
 import studentProfileRoutes from './modules/student-profile/student-profile.routes.js';
 import studentRequestsRoutes from './modules/student-requests/student-requests.routes.js';
@@ -80,6 +81,7 @@ export function createApp() {
   app.use('/api/v1/student-requests', studentRequestsRoutes);
   app.use('/api/v1/student/profile', studentProfileRoutes);
   app.use('/api/v1/public-docs', publicDocsRoutes);
+  app.use('/api/v1/sso', ssoRoutes);
 
   app.use((_req, res) => {
     return sendError(res, 404, ERROR_CODES.NOT_FOUND, 'Endpoint tidak ditemukan');

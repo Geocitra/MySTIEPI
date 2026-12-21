@@ -13,6 +13,7 @@ import {
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { MyTransactionItem, SessionUser } from '../../lib/api';
+import { formatExamType } from '../../lib/uiLabels';
 import type {
   KrsEnrollmentItem,
   LkamResult,
@@ -55,7 +56,7 @@ export function StudentBerandaView({
     },
     {
       label: 'Registrasi KRS',
-      sub: `${krsList.filter((k) => k.status === 'draft').length} Draft • ${activeCourses.length} ACC`,
+      sub: `${krsList.filter((k) => k.status === 'draft').length} Draf • ${activeCourses.length} Aktif`,
       to: '/dashboard/krs',
       icon: BookOpen,
     },
@@ -305,12 +306,12 @@ export function StudentBerandaView({
                 {overview.exams.slice(0, 4).map((ex) => (
                   <Link
                     key={ex.id}
-                    to="/dashboard/ktpu"
+                    to={ex.kelas_id ? `/elearning/kelas/${ex.kelas_id}/ujian` : '/dashboard/ktpu'}
                     className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F7F5F0] hover:bg-zinc-200/70 transition-colors"
                   >
                     <div className="min-w-0">
                       <div className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
-                        {ex.kode_mk} • {ex.tipe}
+                        {ex.kode_mk} • {formatExamType(ex.tipe)}
                       </div>
                       <div className="font-bold text-xs text-[#18181B] truncate">{ex.judul}</div>
                     </div>

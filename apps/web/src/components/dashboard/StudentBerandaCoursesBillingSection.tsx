@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { MyTransactionItem } from '../../lib/api';
 import type { KrsEnrollmentItem } from '../../lib/studentApi';
+import { formatTransactionItemType, formatTransactionStatus } from '../../lib/uiLabels';
 import type { PaymentModalData } from '../billing/PaymentModal';
 
 interface StudentBerandaCoursesBillingSectionProps {
@@ -137,7 +138,9 @@ export function StudentBerandaCoursesBillingSection({
               {myTransactions.map((tx) => (
                 <tr key={tx.id}>
                   <td className="p-3 font-mono font-bold">{tx.orderId}</td>
-                  <td className="p-3 font-mono uppercase text-zinc-600">{tx.itemType}</td>
+                  <td className="p-3 font-mono uppercase text-zinc-600">
+                    {formatTransactionItemType(tx.itemType)}
+                  </td>
                   <td className="p-3 font-mono">
                     Rp {Number(tx.amount).toLocaleString('id-ID')}
                   </td>
@@ -151,7 +154,7 @@ export function StudentBerandaCoursesBillingSection({
                             : 'bg-zinc-100 text-zinc-600'
                       }`}
                     >
-                      {tx.status === 'settlement' ? 'Lunas' : tx.status}
+                      {formatTransactionStatus(tx.status)}
                     </span>
                   </td>
                   <td className="p-3 text-right">
@@ -163,7 +166,7 @@ export function StudentBerandaCoursesBillingSection({
                             transactionId: tx.id,
                             orderId: tx.orderId,
                             amount: Number(tx.amount),
-                            itemName: `${tx.itemType} — ${tx.orderId}`,
+                            itemName: `${formatTransactionItemType(tx.itemType)} — ${tx.orderId}`,
                           })
                         }
                         className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase cursor-pointer hover:bg-red-700"

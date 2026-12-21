@@ -9,8 +9,24 @@ export function StudentLkamPage() {
   const [lkam, setLkam] = useState<LkamResult | null>(null);
   const [readiness, setReadiness] = useState<GraduationReadinessResult | null>(null);
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'curriculum' | 'period'>('curriculum');
+
+  const handleDownloadPdf = async () => {
+    setDownloading(true);
+    setError(null);
+    try {
+      await downloadAuthenticatedFile(
+        '/api/v1/grading/lkam/me/pdf',
+        `LKAM-${lkam?.mahasiswa?.nim ?? 'mahasiswa'}.pdf`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal mengunduh PDF LKAM');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   useEffect(() => {
     void Promise.all([studentApi.getMyLkam(), studentApi.getGraduationReadiness()])
@@ -69,15 +85,12 @@ export function StudentLkamPage() {
           </Link>
           <button
             type="button"
-            onClick={() =>
-              void downloadAuthenticatedFile(
-                '/api/v1/grading/lkam/me/pdf',
-                `LKAM-${lkam?.mahasiswa?.nim ?? 'mahasiswa'}.pdf`
-              )
-            }
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
+            disabled={downloading}
+            onClick={() => void handleDownloadPdf()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 disabled:opacity-50 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Unduh LKAM PDF
+            <Download className="w-3.5 h-3.5" />
+            {downloading ? 'Mengunduh...' : 'Unduh LKAM PDF'}
           </button>
           <button
             type="button"

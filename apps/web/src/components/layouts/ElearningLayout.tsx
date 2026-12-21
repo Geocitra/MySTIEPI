@@ -1,13 +1,4 @@
-import {
-  ArrowLeft,
-  BookOpen,
-  ChevronDown,
-  LayoutGrid,
-  Library,
-  LogOut,
-  Menu,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronDown, LayoutGrid, Library, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { hasAnyRole, ROLE_GROUPS } from '@mystiepi/shared';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
@@ -17,6 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import { lecturerApi } from '../../lib/lecturerApi';
 import { studentApi, type KelasKuliahItem, type KrsEnrollmentItem } from '../../lib/studentApi';
 import { UserAvatar } from '../common/UserAvatar';
+import { BookPageTransitionOverlay } from '../ui/BookPageTransitionOverlay';
 
 export type ElearningFontScale = 'sm' | 'base' | 'lg';
 
@@ -45,14 +37,33 @@ export function ElearningLayout() {
   const [courseMenuOpen, setCourseMenuOpen] = useState(false);
   const [studentEnrollments, setStudentEnrollments] = useState<KrsEnrollmentItem[]>([]);
   const [lecturerClasses, setLecturerClasses] = useState<KelasKuliahItem[]>([]);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('mystiepi_elearning_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [fontScale, setFontScale] = useState<ElearningFontScale>(() => {
     try {
       const saved = localStorage.getItem('mystiepi_elearning_font');
-      return saved === 'sm' || saved === 'lg' ? saved : 'base';
+      return saved === 'sm' || saved === 'base' || saved === 'lg' ? saved : 'sm';
     } catch {
-      return 'base';
+      return 'sm';
     }
   });
+
+  const toggleDesktopSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('mystiepi_elearning_sidebar_collapsed', next ? '1' : '0');
+      } catch {
+        // Ignore storage error
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     setMobileDrawerOpen(false);
@@ -144,7 +155,7 @@ export function ElearningLayout() {
       className={`app-workspace-shell h-dvh overflow-hidden flex flex-col bg-[#F4F5F7] text-[#18181B] ${FONT_SIZE_CLASS[fontScale]}`}
     >
       {/* Utility Top Strip ala ElearningUT */}
-      <div className="shrink-0 bg-[#111317] text-zinc-300 border-b border-zinc-800 px-4 sm:px-6 h-9 flex items-center justify-between text-[11px] font-mono">
+      <div className="shrink-0 bg-[#111317] text-zinc-300 border-b border-zinc-800 px-4 sm:px-5 h-8 flex items-center justify-between text-[11px] font-mono">
         <div className="flex items-center gap-4 min-w-0">
           <Link
             to="/dashboard"
@@ -188,15 +199,28 @@ export function ElearningLayout() {
       </div>
 
       {/* Main E-Learning Header */}
-      <header className="shrink-0 z-30 h-14 bg-[#18181B] text-white border-b border-zinc-800 px-4 sm:px-6 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="shrink-0 z-30 h-12 bg-[#18181B] text-white border-b border-zinc-800 px-4 sm:px-5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => setMobileDrawerOpen(true)}
-            className="lg:hidden p-2 rounded-xl border border-zinc-700 bg-zinc-900 text-white hover:bg-zinc-800 cursor-pointer"
+            className="lg:hidden p-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-white hover:bg-zinc-800 cursor-pointer"
             aria-label="Buka menu e-learning"
           >
             <Menu className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleDesktopSidebar}
+            className="hidden lg:inline-flex p-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 cursor-pointer"
+            aria-label={sidebarCollapsed ? 'Tampilkan sidebar e-learning' : 'Sembunyikan sidebar e-learning'}
+            title={sidebarCollapsed ? 'Tampilkan sidebar' : 'Sembunyikan sidebar'}
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="w-4 h-4" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )}
           </button>
 
           <Link to="/elearning" className="flex items-center gap-2.5 min-w-0">
@@ -284,8 +308,9 @@ export function ElearningLayout() {
 
         {/* Dedicated LMS Sidebar (NO KRS / Billing / LKAM clutter) */}
         <aside
-          className={`fixed lg:static inset-y-0 left-0 z-50 w-64 shrink-0 bg-[#1E2026] text-white border-r border-zinc-800 flex flex-col justify-between transition-transform duration-200 ${mobileDrawerOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-            }`}
+          className={`fixed lg:static inset-y-0 left-0 z-50 shrink-0 bg-[#1E2026] text-white border-r border-zinc-800 flex flex-col justify-between transition-all duration-200 ${
+            mobileDrawerOpen ? 'translate-x-0 w-60' : '-translate-x-full lg:translate-x-0'
+          } ${sidebarCollapsed ? 'lg:w-0 lg:overflow-hidden lg:border-r-0' : 'lg:w-60'}`}
         >
           <div className="flex flex-col min-h-0 flex-1">
             <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between lg:hidden">
@@ -330,55 +355,40 @@ export function ElearningLayout() {
                 <span>Dasbor Kelasku</span>
               </NavLink>
 
-              {activeStudentKelasId && (
+              {(activeStudentKelasId || activeLecturerKelasId) && (
                 <div className="pt-3 mt-2 border-t border-white/10 space-y-1">
-                  <div className="px-3 pb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-red-300">
-                    Navigasi Ruang Tuton
+                  <div
+                    className={`px-3 pb-1 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                      activeStudentKelasId ? 'text-red-300' : 'text-amber-300'
+                    }`}
+                  >
+                    {activeStudentKelasId ? 'Navigasi Ruang Tuton' : 'Pengelolaan Kelas Dosen'}
                   </div>
-                  {STUDENT_CLASS_NAV_ITEMS.map((sub) => {
-                    const SubIcon = sub.icon;
-                    return (
-                      <NavLink
-                        key={sub.slug}
-                        to={`/elearning/kelas/${activeStudentKelasId}/${sub.slug}`}
-                        className={({ isActive }) =>
-                          `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${isActive
-                            ? 'bg-[#DC171F] text-white font-bold'
-                            : 'text-zinc-300 hover:bg-white/10 hover:text-white'
-                          }`
-                        }
-                      >
-                        <SubIcon className="w-4 h-4 shrink-0" />
-                        <span className="truncate">{sub.label}</span>
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              )}
-
-              {activeLecturerKelasId && (
-                <div className="pt-3 mt-2 border-t border-white/10 space-y-1">
-                  <div className="px-3 pb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                    Pengelolaan Kelas Dosen
-                  </div>
-                  {LECTURER_CLASS_NAV_ITEMS.map((sub) => {
-                    const SubIcon = sub.icon;
-                    return (
-                      <NavLink
-                        key={sub.slug}
-                        to={`/elearning/dosen/kelas/${activeLecturerKelasId}/${sub.slug}`}
-                        className={({ isActive }) =>
-                          `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${isActive
-                            ? 'bg-amber-500 text-[#18181B] font-bold'
-                            : 'text-zinc-300 hover:bg-white/10 hover:text-white'
-                          }`
-                        }
-                      >
-                        <SubIcon className="w-4 h-4 shrink-0" />
-                        <span className="truncate">{sub.label}</span>
-                      </NavLink>
-                    );
-                  })}
+                  {(activeStudentKelasId ? STUDENT_CLASS_NAV_ITEMS : LECTURER_CLASS_NAV_ITEMS).map(
+                    (sub) => {
+                      const SubIcon = sub.icon;
+                      const base = activeStudentKelasId
+                        ? `/elearning/kelas/${activeStudentKelasId}`
+                        : `/elearning/dosen/kelas/${activeLecturerKelasId}`;
+                      const activeClass = activeStudentKelasId
+                        ? 'bg-[#DC171F] text-white font-bold'
+                        : 'bg-amber-500 text-[#18181B] font-bold';
+                      return (
+                        <NavLink
+                          key={sub.slug}
+                          to={`${base}/${sub.slug}`}
+                          className={({ isActive }) =>
+                            `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                              isActive ? activeClass : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                            }`
+                          }
+                        >
+                          <SubIcon className="w-4 h-4 shrink-0" />
+                          <span className="truncate">{sub.label}</span>
+                        </NavLink>
+                      );
+                    }
+                  )}
                 </div>
               )}
 
@@ -414,6 +424,7 @@ export function ElearningLayout() {
         </aside>
 
         <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
+          <BookPageTransitionOverlay />
           <Outlet
             context={
               {

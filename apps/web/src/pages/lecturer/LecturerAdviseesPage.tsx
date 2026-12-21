@@ -2,6 +2,7 @@ import { CheckCircle2, GraduationCap, Search, Users, XCircle } from 'lucide-reac
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminPaginationBar } from '../../components/admin/AdminPaginationBar';
 import { lecturerApi, type AdviseeItem } from '../../lib/lecturerApi';
+import { formatKrsStatus } from '../../lib/uiLabels';
 
 export function LecturerAdviseesPage() {
   const [advisees, setAdvisees] = useState<AdviseeItem[]>([]);
@@ -11,6 +12,8 @@ export function LecturerAdviseesPage() {
   const [search, setSearch] = useState('');
   const [filterDraftOnly, setFilterDraftOnly] = useState(false);
   const [page, setPage] = useState(1);
+  const [busyEnrollmentId, setBusyEnrollmentId] = useState<string | null>(null);
+  const [confirmDropId, setConfirmDropId] = useState<string | null>(null);
   const pageSize = 8;
 
   const loadAdvisees = useCallback(async () => {
@@ -33,14 +36,18 @@ export function LecturerAdviseesPage() {
   const handleUpdateKrs = async (enrollmentId: string, status: 'approved' | 'dropped') => {
     setError(null);
     setNotice(null);
+    setBusyEnrollmentId(enrollmentId);
     try {
       await lecturerApi.updateKrsStatus(enrollmentId, status);
       setNotice(
-        status === 'approved' ? 'KRS mahasiswa berhasil disetujui.' : 'KRS mahasiswa di-drop.'
+        status === 'approved' ? 'KRS mahasiswa berhasil disetujui.' : 'KRS mahasiswa dibatalkan.'
       );
+      setConfirmDropId(null);
       await loadAdvisees();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memperbarui status KRS');
+    } finally {
+      setBusyEnrollmentId(null);
     }
   };
 
@@ -60,7 +67,7 @@ export function LecturerAdviseesPage() {
   const pagedAdvisees = filteredAdvisees.slice((page - 1) * pageSize, page * pageSize);
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <section className="max-w-7xl mx-auto px-4 sm:px-5 py-4 sm:py-5 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase">
@@ -227,7 +234,7 @@ export function LecturerAdviseesPage() {
                                       : 'bg-red-100 text-red-700'
                                 }`}
                               >
-                                {enr.status}
+                                {formatKrsStatus(enr.status)}
                               </span>
                             </td>
                             <td className="py-2.5">
@@ -235,21 +242,43 @@ export function LecturerAdviseesPage() {
                                 {enr.status === 'draft' && (
                                   <button
                                     type="button"
+                                    disabled={busyEnrollmentId === enr.id}
                                     onClick={() => void handleUpdateKrs(enr.id, 'approved')}
-                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase hover:bg-emerald-700 cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
                                   >
-                                    <CheckCircle2 className="w-3 h-3" /> Setujui
+                                    <CheckCircle2 className="w-3 h-3" />{' '}
+                                    {busyEnrollmentId === enr.id ? '...' : 'Setujui'}
                                   </button>
                                 )}
-                                {enr.status !== 'dropped' && (
-                                  <button
-                                    type="button"
-                                    onClick={() => void handleUpdateKrs(enr.id, 'dropped')}
-                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 font-mono text-[10px] font-bold uppercase hover:bg-red-100 cursor-pointer"
-                                  >
-                                    <XCircle className="w-3 h-3" /> Drop
-                                  </button>
-                                )}
+                                {enr.status !== 'dropped' &&
+                                  (confirmDropId === enr.id ? (
+                                    <div className="inline-flex items-center gap-1">
+                                      <button
+                                        type="button"
+                                        disabled={busyEnrollmentId === enr.id}
+                                        onClick={() => void handleUpdateKrs(enr.id, 'dropped')}
+                                        className="px-2.5 py-1 rounded-full bg-red-600 text-white font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-50"
+                                      >
+                                        {busyEnrollmentId === enr.id ? '...' : 'Yakin?'}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDropId(null)}
+                                        className="px-2.5 py-1 rounded-full border border-zinc-300 bg-white text-zinc-600 font-mono text-[10px] font-bold uppercase cursor-pointer"
+                                      >
+                                        Batal
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled={busyEnrollmentId === enr.id}
+                                      onClick={() => setConfirmDropId(enr.id)}
+                                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 font-mono text-[10px] font-bold uppercase hover:bg-red-100 cursor-pointer disabled:opacity-50"
+                                    >
+                                      <XCircle className="w-3 h-3" /> Drop
+                                    </button>
+                                  ))}
                               </div>
                             </td>
                           </tr>

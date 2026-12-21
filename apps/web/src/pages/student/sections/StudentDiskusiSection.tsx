@@ -9,6 +9,7 @@ import {
   type DiscussionRoomItem,
 } from '../../../lib/studentApi';
 import { validateWithSchema } from '../../../lib/validation';
+import { formatRoleLabel } from '../../../lib/uiLabels';
 import { useStudentClassContext } from '../StudentClassLayout';
 
 export function StudentDiskusiSection() {
@@ -19,6 +20,7 @@ export function StudentDiskusiSection() {
   const [activeRoomId, setActiveRoomId] = useState('');
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [chatText, setChatText] = useState('');
+  const [sending, setSending] = useState(false);
 
   const { connected: socketConnected, sendViaSocket } = useDiscussionSocket(
     activeRoomId,
@@ -65,6 +67,7 @@ export function StudentDiskusiSection() {
       return;
     }
     setError(null);
+    setSending(true);
     try {
       const sentRealTime = await sendViaSocket(parsed.data.message ?? '');
       if (!sentRealTime) {
@@ -76,6 +79,8 @@ export function StudentDiskusiSection() {
       void refreshClassData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengirim pesan diskusi');
+    } finally {
+      setSending(false);
     }
   };
 
@@ -112,7 +117,7 @@ export function StudentDiskusiSection() {
               socketConnected ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100 text-zinc-500'
             }`}
           >
-            {socketConnected ? '● Real-time Aktif' : 'Mode HTTP'}
+            {socketConnected ? '● Real-time Aktif' : 'Koneksi Standar'}
           </span>
         </div>
       </div>
@@ -141,7 +146,7 @@ export function StudentDiskusiSection() {
               <div className="font-bold text-[#18181B]">
                 {m.sender.namaLengkap}{' '}
                 <span className="font-mono text-[10px] text-zinc-500">
-                  ({m.sender.primaryRole})
+                  ({formatRoleLabel(m.sender.primaryRole)})
                 </span>
               </div>
               <p className="text-zinc-700 mt-1">{m.message}</p>
@@ -160,9 +165,10 @@ export function StudentDiskusiSection() {
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase cursor-pointer"
+            disabled={sending}
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
           >
-            <Send className="w-3.5 h-3.5" /> Kirim
+            <Send className="w-3.5 h-3.5" /> {sending ? 'Mengirim...' : 'Kirim'}
           </button>
         </form>
       )}

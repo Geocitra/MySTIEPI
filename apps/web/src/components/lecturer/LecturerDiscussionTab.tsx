@@ -44,12 +44,17 @@ export function LecturerDiscussionTab({
     }
   );
 
+  const [busyAction, setBusyAction] = useState<'room' | 'chat' | 'announcement' | null>(null);
+
   const loadData = useCallback(async () => {
     try {
       const [dRes, aRes, fbRes] = await Promise.all([
         lecturerApi.listDiscussionsByKelas(kelasId),
         lecturerApi.listAnnouncements(kelasId),
-        lecturerApi.getTutorFeedbackSummary(kelasId).catch(() => null),
+        lecturerApi.getTutorFeedbackSummary(kelasId).catch((err) => {
+          onError(err instanceof Error ? err.message : 'Gagal memuat ringkasan umpan balik tutor');
+          return null;
+        }),
       ]);
       setRooms(dRes.data);
       setAnnouncements(aRes.data);
@@ -71,8 +76,11 @@ export function LecturerDiscussionTab({
     void lecturerApi
       .listMessages(activeRoomId)
       .then((res) => setMessages(res.data))
-      .catch(() => setMessages([]));
-  }, [activeRoomId]);
+      .catch((err) => {
+        setMessages([]);
+        onError(err instanceof Error ? err.message : 'Gagal memuat pesan diskusi');
+      });
+  }, [activeRoomId, onError]);
 
   const handleCreateRoom = async (e: FormEvent) => {
     e.preventDefault();
@@ -86,6 +94,7 @@ export function LecturerDiscussionTab({
     }
     onError(null);
     onNotice(null);
+    setBusyAction('room');
     try {
       const res = await lecturerApi.createDiscussion(kelasId, parsed.data);
       setNewRoomName('');
@@ -94,6 +103,8 @@ export function LecturerDiscussionTab({
       await loadData();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal membuat ruang diskusi');
+    } finally {
+      setBusyAction(null);
     }
   };
 
@@ -106,6 +117,7 @@ export function LecturerDiscussionTab({
       return;
     }
     onError(null);
+    setBusyAction('chat');
     try {
       const sentRealTime = await sendViaSocket(parsed.data.message ?? '');
       if (!sentRealTime) {
@@ -116,6 +128,8 @@ export function LecturerDiscussionTab({
       setChatText('');
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal mengirim pesan diskusi');
+    } finally {
+      setBusyAction(null);
     }
   };
 
@@ -133,6 +147,7 @@ export function LecturerDiscussionTab({
     }
     onError(null);
     onNotice(null);
+    setBusyAction('announcement');
     try {
       await lecturerApi.createAnnouncement(parsed.data);
       setAnnJudul('');
@@ -141,13 +156,15 @@ export function LecturerDiscussionTab({
       await loadData();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal mempublikasikan pengumuman');
+    } finally {
+      setBusyAction(null);
     }
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div className="space-y-6">
       {/* Real-time Forum Diskusi */}
-      <div className="lg:col-span-7 bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
+      <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-[#DC171F]" />
@@ -160,7 +177,7 @@ export function LecturerDiscussionTab({
                 : 'bg-zinc-100 text-zinc-500'
             }`}
           >
-            {socketConnected ? '● Real-time Aktif' : 'Mode HTTP'}
+            {socketConnected ? '● Real-time Aktif' : 'Koneksi Standar'}
           </span>
         </div>
 
@@ -175,9 +192,10 @@ export function LecturerDiscussionTab({
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase cursor-pointer"
+            disabled={busyAction === 'room'}
+            className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
           >
-            <PlusCircle className="w-3.5 h-3.5" /> Buat Topik
+            <PlusCircle className="w-3.5 h-3.5" /> {busyAction === 'room' ? 'Membuat...' : 'Buat Topik'}
           </button>
         </form>
 
@@ -225,16 +243,17 @@ export function LecturerDiscussionTab({
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase cursor-pointer"
+              disabled={busyAction === 'chat'}
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
             >
-              <Send className="w-3.5 h-3.5" /> Kirim
+              <Send className="w-3.5 h-3.5" /> {busyAction === 'chat' ? 'Mengirim...' : 'Kirim'}
             </button>
           </form>
         )}
       </div>
 
       {/* Pengumuman Kelas */}
-      <div className="lg:col-span-5 bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
+      <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
         <div className="flex items-center gap-2">
           <Bell className="w-4 h-4 text-amber-600" />
           <h2 className="font-display font-extrabold text-lg uppercase">Pengumuman Kelas</h2>
@@ -259,9 +278,10 @@ export function LecturerDiscussionTab({
           />
           <button
             type="submit"
-            className="w-full py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase hover:bg-zinc-800 cursor-pointer"
+            disabled={busyAction === 'announcement'}
+            className="w-full py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
           >
-            Publikasikan Pengumuman
+            {busyAction === 'announcement' ? 'Mempublikasikan...' : 'Publikasikan Pengumuman'}
           </button>
         </form>
 

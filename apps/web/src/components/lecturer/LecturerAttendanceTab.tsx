@@ -4,7 +4,6 @@ import {
   PRESENSI_STATUSES,
   type PresensiStatus,
 } from '@mystiepi/shared';
-import { Lock, Play, Save } from 'lucide-react';
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   lecturerApi,
@@ -13,9 +12,11 @@ import {
 } from '../../lib/lecturerApi';
 import type { LiveSessionItem, SesiKuliahItem } from '../../lib/studentApi';
 import { validateWithSchema } from '../../lib/validation';
+import { LecturerAttendanceControlCard } from './LecturerAttendanceControlCard';
 import { LecturerAttendanceLiveCard } from './LecturerAttendanceLiveCard';
 import { LecturerAttendanceMatrixCard } from './LecturerAttendanceMatrixCard';
 import { LecturerAttendanceRosterCard } from './LecturerAttendanceRosterCard';
+import { LecturerBapFormCard } from './LecturerBapFormCard';
 
 interface LecturerAttendanceTabProps {
   kelasId: string;
@@ -43,6 +44,8 @@ export function LecturerAttendanceTab({
   const [bapSummary, setBapSummary] = useState('');
   const [liveJudul, setLiveJudul] = useState('');
   const [liveExternalUrl, setLiveExternalUrl] = useState('');
+  const [subTab, setSubTab] = useState<'presensi' | 'live' | 'bap'>('presensi');
+  const [busyAction, setBusyAction] = useState<string | null>(null);
   const [bulkUploading, setBulkUploading] = useState(false);
 
   useEffect(() => {
@@ -101,6 +104,7 @@ export function LecturerAttendanceTab({
     if (!selectedSesiId) return;
     onError(null);
     onNotice(null);
+    setBusyAction('close');
     try {
       const res = await lecturerApi.controlSesiAttendance(selectedSesiId, {
         action: 'close_now',
@@ -114,6 +118,8 @@ export function LecturerAttendanceTab({
       await Promise.all([loadRosterAndLive(), onRefreshClass()]);
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal menutup presensi sesi');
+    } finally {
+      setBusyAction(null);
     }
   };
 
@@ -143,12 +149,15 @@ export function LecturerAttendanceTab({
     if (!selectedSesiId) return;
     onError(null);
     onNotice(null);
+    setBusyAction('bap');
     try {
       await lecturerApi.saveSesiBap(selectedSesiId, { bap_summary: bapSummary });
       onNotice('Berita Acara Perkuliahan (BAP) & bukti mengajar tersimpan.');
       await loadRosterAndLive();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal menyimpan BAP');
+    } finally {
+      setBusyAction(null);
     }
   };
 
@@ -297,89 +306,75 @@ export function LecturerAttendanceTab({
   if (sesiList.length === 0) {
     return (
       <div className="bg-white border border-zinc-200 rounded-2xl p-6 text-sm text-zinc-600">
-        Buat minimal satu sesi kuliah di tab <strong>Sesi &amp; Bahan Ajar RBV</strong> terlebih dahulu.
+        Buat minimal satu sesi kuliah di tab <strong>Pertemuan &amp; Materi</strong> terlebih dahulu.
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Session Selector & Live Controls */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display font-extrabold text-lg uppercase">
-              Kontrol Buka/Tutup Presensi
-            </h2>
-            <select
-              value={selectedSesiId}
-              onChange={(e) => setSelectedSesiId(e.target.value)}
-              className="px-3.5 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs font-medium"
-            >
-              {sesiList.map((s) => (
-                <option key={s.id} value={s.id}>
-                  Pertemuan {s.pertemuanKe}: {s.judul}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-                PIN Presensi Opsional (4-10 karakter)
-              </label>
-              <input
-                type="text"
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value)}
-                placeholder="Kosongkan jika tanpa PIN"
-                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs font-mono"
-              />
-            </div>
-            <div className="flex items-end">
-              <label className="flex items-center gap-2 text-xs text-zinc-700 cursor-pointer pb-2">
-                <input
-                  type="checkbox"
-                  checked={markAlphaOnClose}
-                  onChange={(e) => setMarkAlphaOnClose(e.target.checked)}
-                />
-                <span>Otomatis tandai Alpha yang belum absen saat tutup</span>
-              </label>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2.5">
+    <div className="space-y-5">
+      <div className="bg-white border border-zinc-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              { id: 'presensi', label: '1. Presensi & Daftar Hadir' },
+              { id: 'live', label: `2. Kelas Tatap Muka Maya (${liveSessions.length})` },
+              { id: 'bap', label: '3. Rekap Matriks & BAP' },
+            ] as const
+          ).map((t) => (
             <button
+              key={t.id}
               type="button"
-              onClick={() => void handleOpenNow()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-600 text-white font-mono text-xs font-bold uppercase hover:bg-emerald-700 cursor-pointer"
+              onClick={() => setSubTab(t.id)}
+              className={`px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer transition-colors ${
+                subTab === t.id
+                  ? 'bg-[#18181B] text-white'
+                  : 'bg-[#F7F5F0] text-zinc-700 hover:bg-zinc-200'
+              }`}
             >
-              <Play className="w-3.5 h-3.5" /> Buka Presensi Sekarang
+              {t.label}
             </button>
-            <button
-              type="button"
-              onClick={() => void handleCloseNow()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-red-600 text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
-            >
-              <Lock className="w-3.5 h-3.5" /> Tutup Presensi
-            </button>
-          </div>
-
-          {rosterData?.sesi && (
-            <div className="text-[11px] font-mono text-zinc-500 pt-1">
-              Jadwal saat ini:{' '}
-              {rosterData.sesi.unlockAt
-                ? new Date(rosterData.sesi.unlockAt).toLocaleString('id-ID')
-                : 'Belum diatur'}{' '}
-              {rosterData.sesi.lockAt
-                ? `s/d ${new Date(rosterData.sesi.lockAt).toLocaleString('id-ID')}`
-                : '• Terbuka'}
-              {rosterData.sesi.attendancePin ? ` • PIN Aktif: ${rosterData.sesi.attendancePin}` : ''}
-            </div>
-          )}
+          ))}
         </div>
+        <select
+          aria-label="Pilih Pertemuan Presensi"
+          value={selectedSesiId}
+          onChange={(e) => setSelectedSesiId(e.target.value)}
+          className="px-3.5 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs font-medium"
+        >
+          {sesiList.map((s) => (
+            <option key={s.id} value={s.id}>
+              Pertemuan {s.pertemuanKe}: {s.judul}
+            </option>
+          ))}
+        </select>
+      </div>
 
+      {subTab === 'presensi' && (
+        <div className="space-y-5">
+          <LecturerAttendanceControlCard
+            rosterSesi={rosterData?.sesi}
+            pinInput={pinInput}
+            onChangePinInput={setPinInput}
+            markAlphaOnClose={markAlphaOnClose}
+            onChangeMarkAlphaOnClose={setMarkAlphaOnClose}
+            busyAction={busyAction}
+            onOpenNow={() => void handleOpenNow()}
+            onCloseNow={() => void handleCloseNow()}
+          />
+
+          <LecturerAttendanceRosterCard
+            rosterData={rosterData}
+            loading={loading}
+            bulkUploading={bulkUploading}
+            onDownloadCsvTemplate={handleDownloadCsvTemplate}
+            onUploadCsv={(e) => void handleUploadCsv(e)}
+            onManualStatus={(mhsId, status, reason) => void handleManualStatus(mhsId, status, reason)}
+          />
+        </div>
+      )}
+
+      {subTab === 'live' && (
         <LecturerAttendanceLiveCard
           liveJudul={liveJudul}
           onChangeLiveJudul={setLiveJudul}
@@ -389,55 +384,27 @@ export function LecturerAttendanceTab({
           onStartLive={handleStartLive}
           onEndLive={(id) => void handleEndLive(id)}
         />
-      </div>
-
-      <LecturerAttendanceRosterCard
-        rosterData={rosterData}
-        loading={loading}
-        bulkUploading={bulkUploading}
-        onDownloadCsvTemplate={handleDownloadCsvTemplate}
-        onUploadCsv={(e) => void handleUploadCsv(e)}
-        onManualStatus={(mhsId, status, reason) => void handleManualStatus(mhsId, status, reason)}
-      />
-
-      {matrixData && (
-        <LecturerAttendanceMatrixCard
-          matrixData={matrixData}
-          selectedSesiId={selectedSesiId}
-          onDownloadMatrixCsv={handleDownloadClassMatrixCsv}
-        />
       )}
 
-      {/* Berita Acara Perkuliahan (BAP) */}
-      <form
-        onSubmit={handleSaveBap}
-        className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display font-extrabold text-lg uppercase">
-            Berita Acara Perkuliahan (BAP) — Bukti Mengajar Dosen
-          </h2>
-          {rosterData?.sesi.bapRecordedAt && (
-            <span className="font-mono text-[11px] text-emerald-700 font-bold">
-              Tersimpan: {new Date(rosterData.sesi.bapRecordedAt).toLocaleString('id-ID')}
-            </span>
+      {subTab === 'bap' && (
+        <div className="space-y-5">
+          {matrixData && (
+            <LecturerAttendanceMatrixCard
+              matrixData={matrixData}
+              selectedSesiId={selectedSesiId}
+              onDownloadMatrixCsv={handleDownloadClassMatrixCsv}
+            />
           )}
+
+          <LecturerBapFormCard
+            bapSummary={bapSummary}
+            onChangeBapSummary={setBapSummary}
+            bapRecordedAt={rosterData?.sesi.bapRecordedAt}
+            saving={busyAction === 'bap'}
+            onSubmit={handleSaveBap}
+          />
         </div>
-        <textarea
-          required
-          rows={3}
-          value={bapSummary}
-          onChange={(e) => setBapSummary(e.target.value)}
-          placeholder="Catat ringkasan materi yang disampaikan, metode perkuliahan, dan catatan evaluasi kelas (min. 10 karakter)..."
-          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-        />
-        <button
-          type="submit"
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase hover:bg-zinc-800 cursor-pointer"
-        >
-          <Save className="w-3.5 h-3.5" /> Simpan BAP Mengajar
-        </button>
-      </form>
+      )}
     </div>
   );
 }

@@ -4,14 +4,12 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PendahuluanSection } from '../../../components/student/sesi/PendahuluanSection';
 import { SessionContentCard } from '../../../components/student/sesi/SessionContentCard';
 import { SessionGateBanner } from '../../../components/student/sesi/SessionGateBanner';
-import {
-  computeSessionWindow,
-  formatCountdown,
-  getTabLabel,
-} from '../../../components/student/sesi/sesiWindow';
+import { StudentSesiFooterNav } from '../../../components/student/sesi/StudentSesiFooterNav';
+import { computeSessionWindow, formatCountdown, getTabLabel } from '../../../components/student/sesi/sesiWindow';
 import { VideoPlayerModal } from '../../../components/student/sesi/VideoPlayerModal';
-import { downloadAuthenticatedFile } from '../../../lib/api';
+import { openStudentMaterialItem } from '../../../lib/studentMaterialActions';
 import { studentApi, type SesiKuliahItem } from '../../../lib/studentApi';
+import { formatDeliveryMode, formatPresensiStatus } from '../../../lib/uiLabels';
 import { useStudentClassContext } from '../StudentClassLayout';
 
 export function StudentSesiSection() {
@@ -35,6 +33,7 @@ export function StudentSesiSection() {
     resolveInitialSesiId(sesiList, sectionParam)
   );
   const [pinBySesi, setPinBySesi] = useState<Record<string, string>>({});
+  const [recordingSesiId, setRecordingSesiId] = useState<string | null>(null);
   const [acceptingTataTertib, setAcceptingTataTertib] = useState(false);
   const [videoModal, setVideoModal] = useState<{ title: string; fileUrl: string } | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -94,14 +93,10 @@ export function StudentSesiSection() {
   }, [sesiList, recordedSesiSet]);
 
   const getSessionWindow = (s: SesiKuliahItem) =>
-    computeSessionWindow(
-      s,
-      nowMs,
-      presensi?.policy?.attendance_open_before_min ?? 15,
-      presensi?.policy?.attendance_tolerance_min ?? 15
-    );
+    computeSessionWindow(s, nowMs, presensi?.policy?.attendance_open_before_min ?? 15, presensi?.policy?.attendance_tolerance_min ?? 15);
 
   const handlePresensi = async (sesiId: string) => {
+    setRecordingSesiId(sesiId);
     setError(null);
     setNotice(null);
     try {
@@ -112,22 +107,21 @@ export function StudentSesiSection() {
       await refreshClassData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mencatat presensi');
+    } finally {
+      setRecordingSesiId(null);
     }
   };
 
   const handleOpenMaterial = async (bahanId: string, fileUrl: string, judul: string) => {
     setError(null);
     try {
-      await studentApi.trackBahanAjarAccess(bahanId);
-      const isVideoUrl =
-        /\.(mp4|webm)(\?.*)?$/i.test(fileUrl) ||
-        /(youtube\.com|youtu\.be|vimeo\.com|drive\.google\.com)/i.test(fileUrl);
-      if (isVideoUrl) {
-        setVideoModal({ title: judul, fileUrl });
-      } else {
-        await downloadAuthenticatedFile(fileUrl, judul);
-      }
-      await refreshClassData();
+      await openStudentMaterialItem({
+        bahanId,
+        fileUrl,
+        judul,
+        onOpenVideo: setVideoModal,
+        onRefresh: refreshClassData,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal membuka materi');
     }
@@ -246,7 +240,7 @@ export function StudentSesiSection() {
                         {s.pertemuanKe === 0 ? 'Pendahuluan (Sesi 0)' : `Pertemuan ${s.pertemuanKe}`}
                       </span>
                       <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-[#DC171F]">
-                        {s.deliveryMode}
+                        {formatDeliveryMode(s.deliveryMode)}
                       </span>
                       {s.isRescheduled && (
                         <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
@@ -265,7 +259,11 @@ export function StudentSesiSection() {
                       )}
                     </div>
                     <h3 className="font-display font-bold text-base sm:text-lg">{s.judul}</h3>
-                    {s.deskripsi && <p className="text-xs text-zinc-600">{s.deskripsi}</p>}
+                    {s.deskripsi && (
+                      <div className="rounded-xl bg-[#F7F5F0] border border-zinc-200 px-3 py-2 text-xs text-zinc-700 leading-relaxed">
+                        {s.deskripsi}
+                      </div>
+                    )}
                     {s.isRescheduled && s.rescheduleReason && (
                       <p className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[11px] text-amber-900">
                         <strong>Pindah Jadwal:</strong> {s.rescheduleReason}
@@ -282,7 +280,7 @@ export function StudentSesiSection() {
                       rec.status === 'alpha' ? (
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-100 text-red-700 font-mono text-xs font-bold uppercase">
-                            <XCircle className="w-4 h-4" /> ALPHA
+                            <XCircle className="w-4 h-4" /> Tidak Hadir (Alpha)
                           </span>
                           <button
                             type="button"
@@ -303,7 +301,7 @@ export function StudentSesiSection() {
                           <CheckCircle2 className="w-4 h-4" />
                           {rec.status === 'terlambat'
                             ? `Telat ${rec.lateMinutes ?? 0} menit`
-                            : `${rec.status.toUpperCase()} (${new Date(rec.recordedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })})`}
+                            : `${formatPresensiStatus(rec.status)} (${new Date(rec.recordedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })})`}
                         </span>
                       )
                     ) : win.state === 'not_open' ? (
@@ -341,14 +339,19 @@ export function StudentSesiSection() {
                         )}
                         <button
                           type="button"
+                          disabled={recordingSesiId === s.id}
                           onClick={() => void handlePresensi(s.id)}
-                          className={`px-4 py-2 rounded-full text-white font-mono text-xs font-bold uppercase cursor-pointer ${
+                          className={`px-4 py-2 rounded-full text-white font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-50 ${
                             win.state === 'open_late'
                               ? 'bg-amber-600 hover:bg-amber-700'
                               : 'bg-[#18181B] hover:bg-zinc-800'
                           }`}
                         >
-                          {win.state === 'open_late' ? 'Catat Presensi (Telat)' : '1. Catat Kehadiran'}
+                          {recordingSesiId === s.id
+                            ? 'Mencatat...'
+                            : win.state === 'open_late'
+                              ? 'Catat Presensi (Telat)'
+                              : '1. Catat Kehadiran'}
                         </button>
                       </div>
                     )}
@@ -422,6 +425,14 @@ export function StudentSesiSection() {
               </div>
             );
           })
+      )}
+
+      {activeSesiId && (
+        <StudentSesiFooterNav
+          sesiList={sesiList}
+          activeSesiId={activeSesiId}
+          onSelectSesi={handleSelectSesi}
+        />
       )}
 
       {videoModal && (

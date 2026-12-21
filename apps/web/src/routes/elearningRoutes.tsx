@@ -30,9 +30,14 @@ const StudentDispensasiSection = lazy(() =>
     default: m.StudentDispensasiSection,
   }))
 );
-const StudentMateriAiSection = lazy(() =>
-  import('../pages/student/sections/StudentMateriAiSection').then((m) => ({
-    default: m.StudentMateriAiSection,
+const StudentMateriSection = lazy(() =>
+  import('../pages/student/sections/StudentMateriSection').then((m) => ({
+    default: m.StudentMateriSection,
+  }))
+);
+const StudentTanyaAiSection = lazy(() =>
+  import('../pages/student/sections/StudentTanyaAiSection').then((m) => ({
+    default: m.StudentTanyaAiSection,
   }))
 );
 const StudentDiskusiSection = lazy(() =>
@@ -98,6 +103,11 @@ const LecturerExamSection = lazy(() =>
     default: m.LecturerExamSection,
   }))
 );
+const LecturerBankSoalSection = lazy(() =>
+  import('../pages/lecturer/sections/LecturerClassWrappers').then((m) => ({
+    default: m.LecturerBankSoalSection,
+  }))
+);
 
 export function renderElearningRoutes() {
   return (
@@ -123,7 +133,8 @@ export function renderElearningRoutes() {
           <Route path="sesi" element={<StudentSesiSection />} />
           <Route path="tugas" element={<StudentTugasSection />} />
           <Route path="izin" element={<StudentDispensasiSection />} />
-          <Route path="materi" element={<StudentMateriAiSection />} />
+          <Route path="materi" element={<StudentMateriSection />} />
+          <Route path="tanya-ai" element={<StudentTanyaAiSection />} />
           <Route path="diskusi" element={<StudentDiskusiSection />} />
           <Route path="online" element={<StudentOnlineClassSection />} />
           <Route path="ujian" element={<StudentUjianSection />} />
@@ -146,6 +157,7 @@ export function renderElearningRoutes() {
           <Route path="presensi" element={<LecturerAttendanceSection />} />
           <Route path="tugas" element={<LecturerTugasSection />} />
           <Route path="ujian" element={<LecturerExamSection />} />
+          <Route path="bank-soal" element={<LecturerBankSoalSection />} />
           <Route path="diskusi" element={<LecturerDiscussionSection />} />
           <Route path="izin" element={<LecturerDispensasiSection />} />
           <Route path="nilai" element={<LecturerNilaiSection />} />

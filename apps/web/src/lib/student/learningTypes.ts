@@ -1,5 +1,22 @@
 import type { GradingMode } from '@mystiepi/shared';
 
+export interface SubModulSesiItem {
+  id: string;
+  sesiId: string;
+  judul: string;
+  deskripsi: string | null;
+  urutan: number;
+  bahanAjars: Array<{
+    id: string;
+    judul: string;
+    tipe: string;
+    fileUrl: string;
+    urutan?: number;
+    subModulId?: string | null;
+    isLibraryMaster: boolean;
+  }>;
+}
+
 export interface SesiKuliahItem {
   id: string;
   pertemuanKe: number;
@@ -14,11 +31,14 @@ export interface SesiKuliahItem {
   rescheduleReason?: string | null;
   isRescheduled?: boolean;
   requires_pin?: boolean;
+  subModuls?: SubModulSesiItem[];
   bahanAjars?: Array<{
     id: string;
     judul: string;
     tipe: string;
     fileUrl: string;
+    urutan?: number;
+    subModulId?: string | null;
     isLibraryMaster: boolean;
   }>;
   tugasList?: Array<{
@@ -212,6 +232,7 @@ export interface AnnouncementItem {
 export interface LiveSessionItem {
   id: string;
   kelasId: string;
+  sesiId?: string | null;
   judul: string;
   roomName: string;
   externalJoinUrl?: string | null;

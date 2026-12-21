@@ -2,7 +2,12 @@ import { CheckCircle2, Info, Save, ShieldAlert } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { formatSkemaLayananLabel } from '../../lib/uiLabels';
+import {
+  formatJenisPengambilan,
+  formatKrsStatus,
+  formatSkemaLayananLabel,
+  formatTransactionStatus,
+} from '../../lib/uiLabels';
 import { studentApi, type TutonConsentResponse } from '../../lib/studentApi';
 
 export function StudentTutonConsentPage() {
@@ -234,7 +239,7 @@ export function StudentTutonConsentPage() {
                                 {item.nomor_billing}
                               </div>
                               <div className="font-mono text-[10px] uppercase text-zinc-500">
-                                {item.billing_status ?? '-'}
+                                {formatTransactionStatus(item.billing_status)}
                               </div>
                             </div>
                           ) : (
@@ -248,7 +253,7 @@ export function StudentTutonConsentPage() {
                         </td>
                         <td className="p-4">
                           <div className="font-mono text-[11px] font-bold text-[#DC171F]">
-                            {item.kode_mk} • {item.sks} SKS ({item.jenis_pengambilan})
+                            {item.kode_mk} • {item.sks} SKS ({formatJenisPengambilan(item.jenis_pengambilan)})
                           </div>
                           <div className="font-bold text-[#18181B]">{item.nama_mk}</div>
                           <div className="font-mono text-[10px] text-zinc-500">
@@ -263,7 +268,7 @@ export function StudentTutonConsentPage() {
                                 : 'bg-amber-100 text-amber-800'
                             }`}
                           >
-                            {item.status_mata_kuliah}
+                            {formatKrsStatus(item.status_mata_kuliah)}
                           </span>
                         </td>
                         <td className="p-4">
@@ -277,7 +282,7 @@ export function StudentTutonConsentPage() {
                             </span>
                           ) : (
                             <span className="font-mono text-[10px] uppercase text-amber-700">
-                              Menunggu Lunas/Approval
+                              Menunggu Pembayaran / Persetujuan PA
                             </span>
                           )}
                         </td>

@@ -1,13 +1,11 @@
 import {
-  Award,
+  BookOpen,
   Bot,
-  CalendarCheck,
-  ClipboardList,
-  MessageSquare,
-  ShieldCheck,
+  GraduationCap,
+  Layers,
+  ShieldAlert,
   Timer,
   type LucideIcon,
-  Video,
 } from 'lucide-react';
 
 export interface StudentClassNavItem {
@@ -20,50 +18,38 @@ export interface StudentClassNavItem {
 export const STUDENT_CLASS_NAV_ITEMS: readonly StudentClassNavItem[] = [
   {
     slug: 'sesi',
-    label: 'Sesi & Presensi',
-    helper: 'Lihat jadwal pertemuan, unduh materi sesi, dan catat kehadiran.',
-    icon: CalendarCheck,
+    label: 'Sesi & Belajar (0–8)',
+    helper: 'Ikuti materi, presensi, diskusi, tugas, dan kelas live tiap pertemuan.',
+    icon: BookOpen,
   },
   {
-    slug: 'tugas',
-    label: 'Tugas Kuliah',
-    helper: 'Unduh lampiran soal, kumpulkan jawaban tugas, dan pantau nilai dosen.',
-    icon: ClipboardList,
+    slug: 'materi',
+    label: 'Materi & Bahan Ajar',
+    helper: 'Akses sub-modul per sesi perkuliahan dan unduh bahan ajar referensi.',
+    icon: Layers,
+  },
+  {
+    slug: 'tanya-ai',
+    label: 'Tanya Asisten AI',
+    helper: 'Diskusikan konsep kuliah, ringkasan materi, dan latihan soal bersama AI.',
+    icon: Bot,
+  },
+  {
+    slug: 'ujian',
+    label: 'Ujian & Kuis Kelas',
+    helper: 'Kerjakan kuis, UTS, atau UAS yang dijadwalkan oleh dosen.',
+    icon: Timer,
   },
   {
     slug: 'izin',
     label: 'Izin & Dispensasi',
-    helper: 'Ajukan izin ketidakhadiran sesi atau perpanjangan tenggat tugas.',
-    icon: ShieldCheck,
-  },
-  {
-    slug: 'materi',
-    label: 'Materi & Asisten AI',
-    helper: 'Akses Ruang Baca Virtual (RBV) dan tanya Asisten Belajar AI kelas.',
-    icon: Bot,
-  },
-  {
-    slug: 'diskusi',
-    label: 'Forum Diskusi',
-    helper: 'Berdiskusi secara langsung bersama dosen pengampu dan teman sekelas.',
-    icon: MessageSquare,
-  },
-  {
-    slug: 'online',
-    label: 'Kelas Online',
-    helper: 'Buka ruang video simulasi untuk bertemu dosen dan teman sekelas.',
-    icon: Video,
-  },
-  {
-    slug: 'ujian',
-    label: 'Ujian Online',
-    helper: 'Ikuti kuis, UTS, atau UAS sesuai jadwal yang ditentukan.',
-    icon: Timer,
+    helper: 'Ajukan izin sakit/dinas atau perpanjangan tenggat tugas.',
+    icon: ShieldAlert,
   },
   {
     slug: 'nilai',
     label: 'Nilai & Progres',
-    helper: 'Pantau bobot penilaian, progres Tuton, dan nilai berjalan kelas.',
-    icon: Award,
+    helper: 'Pantau bobot kehadiran, diskusi, tugas, dan capaian nilai akhir.',
+    icon: GraduationCap,
   },
 ];

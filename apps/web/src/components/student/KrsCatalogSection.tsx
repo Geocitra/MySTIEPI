@@ -1,5 +1,8 @@
-import { CheckCircle2, PlusCircle } from 'lucide-react';
+import { CheckCircle2, PlusCircle, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import type { KelasKuliahItem, KrsEnrollmentItem } from '../../lib/studentApi';
+import { formatDeliveryMode, formatKrsStatus } from '../../lib/uiLabels';
+import { PortalPaginationBar } from '../ui/PortalPaginationBar';
 
 interface KrsCatalogSectionProps {
   kelasList: KelasKuliahItem[];
@@ -16,11 +19,47 @@ export function KrsCatalogSection({
   enrollingId,
   onEnroll,
 }: KrsCatalogSectionProps) {
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
+
+  const filteredKelas = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return kelasList;
+    return kelasList.filter(
+      (k) =>
+        k.mataKuliah.kodeMk.toLowerCase().includes(q) ||
+        k.mataKuliah.namaMk.toLowerCase().includes(q) ||
+        k.dosen.user.namaLengkap.toLowerCase().includes(q)
+    );
+  }, [kelasList, search]);
+
+  const pagedKelas = filteredKelas.slice((page - 1) * pageSize, page * pageSize);
+
   return (
     <div className="space-y-4">
-      <h2 className="font-display font-extrabold text-lg uppercase">Katalog Kelas Dibuka</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-display font-extrabold text-lg uppercase">
+          Katalog Kelas Dibuka ({filteredKelas.length})
+        </h2>
+        {kelasList.length > 0 && (
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Cari kode MK, nama, atau dosen..."
+              className="pl-8 pr-3 py-1.5 rounded-xl bg-white border border-zinc-300 text-xs w-60"
+            />
+          </div>
+        )}
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {kelasList.map((k) => {
+        {pagedKelas.map((k) => {
           const existing = enrolledMap.get(k.id);
           const examSlot = k.mataKuliah.kodeWaktuUjian?.trim().toUpperCase();
           const isExamSlotClashing =
@@ -76,13 +115,13 @@ export function KrsCatalogSection({
                 <div className="text-[11px] font-mono text-zinc-500">
                   {k.hari ? `${k.hari}` : 'Jadwal Fleksibel'}{' '}
                   {k.jamMulai && k.jamSelesai ? `(${k.jamMulai}–${k.jamSelesai})` : ''} •{' '}
-                  {k.metodePembelajaran || 'Tuweb / Tuton'} • {k.lokasi || 'LMS MySTIEPI'}
+                  {formatDeliveryMode(k.metodePembelajaran)} • {k.lokasi || 'LMS MySTIEPI'}
                 </div>
               </div>
 
               {existing && existing.status !== 'dropped' ? (
                 <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-emerald-700 shrink-0">
-                  <CheckCircle2 className="w-4 h-4" /> {existing.status}
+                  <CheckCircle2 className="w-4 h-4" /> {formatKrsStatus(existing.status)}
                 </span>
               ) : (
                 <button
@@ -105,6 +144,12 @@ export function KrsCatalogSection({
           );
         })}
       </div>
+      <PortalPaginationBar
+        page={page}
+        pageSize={pageSize}
+        totalItems={filteredKelas.length}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

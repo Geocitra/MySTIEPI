@@ -1,5 +1,80 @@
 import type { PrismaClient } from '@prisma/client';
 
+interface SeedSubModulSpec {
+  urutan: number;
+  judul: string;
+  deskripsi: string;
+  materials: Array<{
+    judul: string;
+    tipe: 'pdf' | 'slide' | 'video' | 'link';
+    fileUrl: string;
+  }>;
+}
+
+async function seedSessionSubModuls(
+  prisma: PrismaClient,
+  params: {
+    mataKuliahId: string;
+    sesiId: string;
+    dosenUserId: string;
+    specs: SeedSubModulSpec[];
+  }
+): Promise<void> {
+  const { mataKuliahId, sesiId, dosenUserId, specs } = params;
+  let firstSubModulId: string | null = null;
+
+  for (const smDef of specs) {
+    let sm = await prisma.subModulSesi.findFirst({
+      where: { sesiId, urutan: smDef.urutan },
+    });
+    if (!sm) {
+      sm = await prisma.subModulSesi.create({
+        data: {
+          sesiId,
+          judul: smDef.judul,
+          deskripsi: smDef.deskripsi,
+          urutan: smDef.urutan,
+        },
+      });
+    }
+    if (smDef.urutan === 1) firstSubModulId = sm.id;
+
+    for (let idx = 0; idx < smDef.materials.length; idx++) {
+      const mat = smDef.materials[idx];
+      const existingMat = await prisma.bahanAjar.findFirst({
+        where: { sesiId, judul: mat.judul },
+      });
+      if (!existingMat) {
+        await prisma.bahanAjar.create({
+          data: {
+            mataKuliahId,
+            sesiId,
+            subModulId: sm.id,
+            judul: mat.judul,
+            tipe: mat.tipe,
+            fileUrl: mat.fileUrl,
+            urutan: idx + 1,
+            isLibraryMaster: false,
+            uploadedById: dosenUserId,
+          },
+        });
+      } else if (!existingMat.subModulId) {
+        await prisma.bahanAjar.update({
+          where: { id: existingMat.id },
+          data: { subModulId: sm.id, urutan: idx + 1 },
+        });
+      }
+    }
+  }
+
+  if (firstSubModulId) {
+    await prisma.bahanAjar.updateMany({
+      where: { sesiId, subModulId: null },
+      data: { subModulId: firstSubModulId },
+    });
+  }
+}
+
 export async function seedTutorialExtras(
   prisma: PrismaClient,
   params: {
@@ -24,22 +99,49 @@ export async function seedTutorialExtras(
     const sesi2 = firstClass.sesiKuliahs.find((s) => s.pertemuanKe === 2);
 
     if (sesi1) {
-      const existingVideo = await prisma.bahanAjar.findFirst({
-        where: { sesiId: sesi1.id, tipe: 'video' },
-      });
-      if (!existingVideo) {
-        await prisma.bahanAjar.create({
-          data: {
-            mataKuliahId: firstClass.mataKuliahId,
-            sesiId: sesi1.id,
-            judul: 'Video Pembelajaran: Pengantar Manajemen Strategis',
-            tipe: 'video',
-            fileUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-            isLibraryMaster: false,
-            uploadedById: dosen1UserId,
+      await seedSessionSubModuls(prisma, {
+        mataKuliahId: firstClass.mataKuliahId,
+        sesiId: sesi1.id,
+        dosenUserId: dosen1UserId,
+        specs: [
+          {
+            urutan: 1,
+            judul: 'Konsep Dasar & Kerangka Manajemen Strategis',
+            deskripsi:
+              'Pengenalan ruang lingkup manajemen strategis, visi-misi organisasi, dan kerangka analisis kompetitif.',
+            materials: [
+              {
+                judul: 'Modul Pengantar: Konsep & Proses Manajemen Strategis',
+                tipe: 'pdf',
+                fileUrl: '/api/v1/storage/files/public-docs/buku-panduan-akademik-mystiepi.pdf',
+              },
+              {
+                judul: 'Video Pembelajaran: Pengantar Manajemen Strategis',
+                tipe: 'video',
+                fileUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+              },
+            ],
           },
-        });
-      }
+          {
+            urutan: 2,
+            judul: 'Analisis Lingkungan Eksternal & Internal (SWOT)',
+            deskripsi:
+              'Pemetaan peluang, ancaman industri (Five Forces), serta kekuatan dan kelemahan internal perusahaan.',
+            materials: [
+              {
+                judul: 'Slide Inisiasi 1.2: Matriks SWOT & Five Forces',
+                tipe: 'slide',
+                fileUrl: '/api/v1/storage/files/public-docs/buku-panduan-akademik-mystiepi.pdf',
+              },
+              {
+                judul: 'Referensi Studi Kasus: Analisis Strategi Perbankan Syariah',
+                tipe: 'link',
+                fileUrl: 'https://pustaka.ut.ac.id/lib/',
+              },
+            ],
+          },
+        ],
+      });
 
       await prisma.presensi.upsert({
         where: { sesiId_mahasiswaId: { sesiId: sesi1.id, mahasiswaId: mhs1Id } },
@@ -58,6 +160,47 @@ export async function seedTutorialExtras(
           overrideReason: 'Hadir fisik di kelas, kendala sinyal HP saat scan',
           overriddenById: dosen1UserId,
         },
+      });
+    }
+
+    if (sesi2) {
+      await seedSessionSubModuls(prisma, {
+        mataKuliahId: firstClass.mataKuliahId,
+        sesiId: sesi2.id,
+        dosenUserId: dosen1UserId,
+        specs: [
+          {
+            urutan: 1,
+            judul: 'Perumusan Strategi Tingkat Bisnis & Korporat',
+            deskripsi:
+              'Strategi keunggulan biaya, diferensiasi, dan diversifikasi portofolio bisnis.',
+            materials: [
+              {
+                judul: 'Modul Sesi 2.1: Strategi Generik & Keunggulan Kompetitif',
+                tipe: 'pdf',
+                fileUrl: '/api/v1/storage/files/public-docs/buku-panduan-akademik-mystiepi.pdf',
+              },
+              {
+                judul: 'Video Penjelasan: Positioning & Value Chain',
+                tipe: 'video',
+                fileUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+              },
+            ],
+          },
+          {
+            urutan: 2,
+            judul: 'Evaluasi Kinerja & Balanced Scorecard',
+            deskripsi:
+              'Pengukuran kinerja strategis dari empat perspektif: keuangan, pelanggan, proses internal, dan pembelajaran.',
+            materials: [
+              {
+                judul: 'Slide Sesi 2.2: Implementasi Balanced Scorecard',
+                tipe: 'slide',
+                fileUrl: '/api/v1/storage/files/public-docs/buku-panduan-akademik-mystiepi.pdf',
+              },
+            ],
+          },
+        ],
       });
     }
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { studentApi, type ExamItem } from '../../../lib/studentApi';
+import { formatExamType } from '../../../lib/uiLabels';
 import { useStudentClassContext } from '../StudentClassLayout';
 
 export function StudentUjianSection() {
@@ -92,7 +93,7 @@ export function StudentUjianSection() {
                           : 'bg-[#F7F5F0] text-[#18181B]'
                       }`}
                     >
-                      {isTryout ? 'SIMULASI TRY OUT' : ex.jenis}
+                      {isTryout ? 'SIMULASI TRY OUT' : formatExamType(ex.jenis)}
                     </span>
                   </div>
                   <h3 className="font-display font-bold text-base mt-2">{ex.judul}</h3>

@@ -5,6 +5,7 @@ import {
   type ControlSesiAttendanceInput,
   type CreateBahanAjarInput,
   type CreateSesiKuliahInput,
+  type CreateSubModulInput,
   type CreateTugasInput,
   type GradeTugasInput,
   type InitTutonTemplateInput,
@@ -15,6 +16,7 @@ import {
   type SubmitTutorFeedbackInput,
   type UpdateBahanAjarInput,
   type UpdateSesiKuliahInput,
+  type UpdateSubModulInput,
 } from '@mystiepi/shared';
 import { AppError } from '../../shared/errors/AppError.js';
 import { sendSuccess } from '../../shared/utils/response.js';
@@ -349,4 +351,39 @@ export async function listAdminRescheduledSessionsController(
 ): Promise<Response> {
   const data = await learningService.listAdminRescheduledSessions();
   return sendSuccess(res, { message: 'Daftar riwayat pindah jadwal sesi', data });
+}
+
+export async function createSubModulSesiController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.createSubModulSesi(
+    req.params.id as string,
+    req.body as CreateSubModulInput,
+    actor.id,
+    actor.role,
+    req.ip
+  );
+  return sendSuccess(res, { statusCode: 201, message: 'Sub-modul sesi berhasil dibuat', data });
+}
+
+export async function updateSubModulSesiController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.updateSubModulSesi(
+    req.params.id as string,
+    req.body as UpdateSubModulInput,
+    actor.id,
+    actor.role,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Sub-modul sesi diperbarui', data });
+}
+
+export async function deleteSubModulSesiController(req: Request, res: Response): Promise<Response> {
+  const actor = getActor(req);
+  const data = await learningService.deleteSubModulSesi(
+    req.params.id as string,
+    actor.id,
+    actor.role,
+    req.ip
+  );
+  return sendSuccess(res, { message: 'Sub-modul sesi dihapus', data });
 }

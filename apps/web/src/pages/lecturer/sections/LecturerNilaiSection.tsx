@@ -1,13 +1,18 @@
 import { UpsertNilaiAkhirSchema } from '@mystiepi/shared';
-import { Download } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { lecturerApi } from '../../../lib/lecturerApi';
+import { Download, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { LecturerAttendanceMatrixCard } from '../../../components/lecturer/LecturerAttendanceMatrixCard';
+import { PortalPaginationBar } from '../../../components/ui/PortalPaginationBar';
+import { lecturerApi, type KelasAttendanceMatrixResult } from '../../../lib/lecturerApi';
 import { validateWithSchema } from '../../../lib/validation';
+import { formatGradingMode } from '../../../lib/uiLabels';
 import { useLecturerClassContext } from '../LecturerClassLayout';
 
 export function LecturerNilaiSection() {
-  const { kelas, enrollments, refreshBaseData, setError, setNotice } = useLecturerClassContext();
+  const { kelasId, kelas, enrollments, refreshBaseData, setError, setNotice } =
+    useLecturerClassContext();
   const isUtTuton = kelas?.gradingMode === 'UT_TUTON';
+  const [matrixData, setMatrixData] = useState<KelasAttendanceMatrixResult | null>(null);
 
   const [nilaiInputs, setNilaiInputs] = useState<
     Record<string, { presensi: string; diskusi: string; tugas: string; uts: string; uas: string }>
@@ -23,6 +28,26 @@ export function LecturerNilaiSection() {
       }
     >
   >({});
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [confirmFinalizeId, setConfirmFinalizeId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
+  useEffect(() => {
+    let active = true;
+    lecturerApi
+      .getKelasPresensiMatrix(kelasId)
+      .then((res) => {
+        if (active) setMatrixData(res.data);
+      })
+      .catch(() => {
+        if (active) setMatrixData(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [kelasId]);
 
   useEffect(() => {
     const nextNilai: Record<
@@ -79,28 +104,45 @@ export function LecturerNilaiSection() {
     }
     setError(null);
     setNotice(null);
+    setBusyKey(`save:${enrollmentId}`);
     try {
       await lecturerApi.upsertNilaiAkhir(enrollmentId, parsed.data);
       setNotice('Draf nilai akhir berhasil disimpan.');
       await refreshBaseData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan nilai akhir');
+    } finally {
+      setBusyKey(null);
     }
   };
 
   const handleFinalizeNilai = async (nilaiId: string) => {
     setError(null);
     setNotice(null);
+    setBusyKey(`finalize:${nilaiId}`);
     try {
       await lecturerApi.finalizeNilaiAkhir(nilaiId);
       setNotice('Nilai akhir berhasil difinalisasi ke transkrip mahasiswa.');
+      setConfirmFinalizeId(null);
       await refreshBaseData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memfinalisasi nilai');
+    } finally {
+      setBusyKey(null);
     }
   };
 
   const approvedEnrollments = enrollments.filter((e) => e.status === 'approved');
+  const filteredEnrollments = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return approvedEnrollments;
+    return approvedEnrollments.filter(
+      (e) =>
+        e.mahasiswa.user.namaLengkap.toLowerCase().includes(q) ||
+        e.mahasiswa.nim.toLowerCase().includes(q)
+    );
+  }, [approvedEnrollments, search]);
+  const pagedEnrollments = filteredEnrollments.slice((page - 1) * pageSize, page * pageSize);
   const fields = isUtTuton
     ? (['presensi', 'diskusi', 'tugas', 'uas'] as const)
     : (['presensi', 'tugas', 'uts', 'uas'] as const);
@@ -131,12 +173,47 @@ export function LecturerNilaiSection() {
     URL.revokeObjectURL(url);
   };
 
+  const handleDownloadMatrixCsv = () => {
+    if (!matrixData) return;
+    const sesiHeaders = matrixData.sessions.map((s) => `P${s.pertemuan_ke}`);
+    const lines = [
+      ['nim', 'nama_lengkap', ...sesiHeaders, 'hadir', 'terlambat', 'izin_sakit', 'alpha', 'persentase', 'layak_uas'].join(','),
+      ...matrixData.students.map((st) =>
+        [
+          st.nim,
+          `"${st.nama_lengkap.replace(/"/g, '""')}"`,
+          ...matrixData.sessions.map((s) => st.by_sesi[s.id] ?? '-'),
+          st.hadir_count,
+          st.terlambat_count,
+          st.izin_sakit_count,
+          st.alpha_count,
+          `${st.attendance_percent}%`,
+          st.eligible_uas ? 'YA' : 'TIDAK',
+        ].join(',')
+      ),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rekap-kehadiran-${kelasId.slice(0, 8)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-5">
+      {matrixData && (
+        <LecturerAttendanceMatrixCard
+          matrixData={matrixData}
+          selectedSesiId=""
+          onDownloadMatrixCsv={handleDownloadMatrixCsv}
+        />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         {isUtTuton ? (
           <div className="flex-1 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-900 font-mono">
-            Mode Penilaian Kelas: <strong>UT_TUTON</strong> — 20% Presensi + 30% Diskusi + 50% Tugas
+            Mode Penilaian Kelas: <strong>{formatGradingMode(kelas?.gradingMode)}</strong> — 20% Presensi + 30% Diskusi + 50% Tugas
             (Kontribusi {kelas?.tutonContributionPercent ?? 30}% jika UAS ≥{' '}
             {kelas?.minUasForTuton ?? 30}).
           </div>
@@ -146,19 +223,35 @@ export function LecturerNilaiSection() {
           </div>
         )}
         {approvedEnrollments.length > 0 && (
-          <button
-            type="button"
-            onClick={handleExportGradesCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-zinc-300 text-xs font-mono font-bold uppercase text-zinc-700 hover:border-[#18181B] cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" /> Export Ledger Nilai (CSV)
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Cari NIM / nama..."
+                className="pl-8 pr-3 py-1.5 rounded-xl bg-white border border-zinc-300 text-xs w-48"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handleExportGradesCsv}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-zinc-300 text-xs font-mono font-bold uppercase text-zinc-700 hover:border-[#18181B] cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" /> Export Ledger Nilai (CSV)
+            </button>
+          </div>
         )}
       </div>
-      {approvedEnrollments.length === 0 ? (
+      {filteredEnrollments.length === 0 ? (
         <p className="text-sm text-zinc-500">Belum ada mahasiswa terdaftar aktif di kelas ini.</p>
       ) : (
-        approvedEnrollments.map((enr) => {
+        <>
+          {pagedEnrollments.map((enr) => {
           const vals = nilaiInputs[enr.id] ?? {
             presensi: '0',
             diskusi: '0',
@@ -233,26 +326,53 @@ export function LecturerNilaiSection() {
                 <div className="flex gap-1.5">
                   <button
                     type="button"
-                    disabled={locked}
+                    disabled={locked || busyKey === `save:${enr.id}`}
                     onClick={() => void handleSaveNilai(enr.id)}
                     className="flex-1 px-3 py-2 rounded-full bg-[#18181B] text-white font-mono font-bold uppercase disabled:opacity-40 cursor-pointer"
                   >
-                    Simpan
+                    {busyKey === `save:${enr.id}` ? '...' : 'Simpan'}
                   </button>
-                  {enr.nilaiAkhir && !locked && (
-                    <button
-                      type="button"
-                      onClick={() => void handleFinalizeNilai(enr.nilaiAkhir!.id)}
-                      className="px-3 py-2 rounded-full bg-[#DC171F] text-white font-mono font-bold uppercase cursor-pointer"
-                    >
-                      Finalisasi
-                    </button>
-                  )}
+                  {enr.nilaiAkhir &&
+                    !locked &&
+                    (confirmFinalizeId === enr.nilaiAkhir.id ? (
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={busyKey === `finalize:${enr.nilaiAkhir.id}`}
+                          onClick={() => void handleFinalizeNilai(enr.nilaiAkhir!.id)}
+                          className="px-2.5 py-2 rounded-full bg-red-700 text-white font-mono font-bold uppercase cursor-pointer disabled:opacity-40"
+                        >
+                          {busyKey === `finalize:${enr.nilaiAkhir.id}` ? '...' : 'Yakin?'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmFinalizeId(null)}
+                          className="px-2.5 py-2 rounded-full border border-zinc-300 bg-white text-zinc-600 font-mono font-bold uppercase cursor-pointer"
+                        >
+                          Batal
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmFinalizeId(enr.nilaiAkhir!.id)}
+                        className="px-3 py-2 rounded-full bg-[#DC171F] text-white font-mono font-bold uppercase cursor-pointer"
+                      >
+                        Finalisasi
+                      </button>
+                    ))}
                 </div>
               </div>
             </div>
           );
-        })
+        })}
+          <PortalPaginationBar
+            page={page}
+            pageSize={pageSize}
+            totalItems={filteredEnrollments.length}
+            onPageChange={setPage}
+          />
+        </>
       )}
     </div>
   );

@@ -5,6 +5,7 @@ import {
   ControlSesiAttendanceSchema,
   CreateBahanAjarSchema,
   CreateSesiKuliahSchema,
+  CreateSubModulSchema,
   CreateTugasSchema,
   GradeTugasSchema,
   InitTutonTemplateSchema,
@@ -16,6 +17,7 @@ import {
   SubmitTutorFeedbackSchema,
   UpdateBahanAjarSchema,
   UpdateSesiKuliahSchema,
+  UpdateSubModulSchema,
   UuidParamSchema,
 } from '@mystiepi/shared';
 import { requireAuth, requireRole } from '../../shared/middlewares/auth.middleware.js';
@@ -26,9 +28,11 @@ import {
   controlSesiAttendanceController,
   createBahanAjarController,
   createSesiKuliahController,
+  createSubModulSesiController,
   createTugasController,
   deleteBahanAjarController,
   deleteSesiKuliahController,
+  deleteSubModulSesiController,
   getAdminBapRecapController,
   getKelasPresensiMatrixController,
   getMyPresensiSummaryController,
@@ -50,6 +54,7 @@ import {
   trackBahanAjarAccessController,
   updateBahanAjarController,
   updateSesiKuliahController,
+  updateSubModulSesiController,
 } from './learning.controller.js';
 
 const router = Router();
@@ -137,6 +142,24 @@ router.post(
   requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
   validateRequest({ params: UuidParamSchema, body: RescheduleSesiKuliahSchema }),
   rescheduleSesiKuliahController
+);
+router.post(
+  '/sesi/:id/sub-moduls',
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
+  validateRequest({ params: UuidParamSchema, body: CreateSubModulSchema }),
+  createSubModulSesiController
+);
+router.patch(
+  '/sub-moduls/:id',
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
+  validateRequest({ params: UuidParamSchema, body: UpdateSubModulSchema }),
+  updateSubModulSesiController
+);
+router.delete(
+  '/sub-moduls/:id',
+  requireRole([...ROLE_GROUPS.ELEARNING_STAFF]),
+  validateRequest({ params: UuidParamSchema }),
+  deleteSubModulSesiController
 );
 
 // Presensi

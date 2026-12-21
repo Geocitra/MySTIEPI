@@ -186,13 +186,36 @@ export async function createBahanAjar(
     }
   }
 
+  if (input.sub_modul_id) {
+    if (!input.sesi_id) {
+      throw new AppError(
+        400,
+        ERROR_CODES.VALIDATION_ERROR,
+        'Sub-modul hanya dapat ditautkan jika sesi kuliah dipilih'
+      );
+    }
+    const subModul = await prisma.subModulSesi.findUnique({
+      where: { id: input.sub_modul_id },
+      select: { id: true, sesiId: true },
+    });
+    if (!subModul || subModul.sesiId !== input.sesi_id) {
+      throw new AppError(
+        400,
+        ERROR_CODES.VALIDATION_ERROR,
+        'Sub-modul tidak sesuai dengan sesi kuliah yang dipilih'
+      );
+    }
+  }
+
   const bahan = await prisma.bahanAjar.create({
     data: {
       mataKuliahId: input.mata_kuliah_id,
       sesiId: input.sesi_id ?? null,
+      subModulId: input.sub_modul_id ?? null,
       judul: input.judul,
       tipe: input.tipe,
       fileUrl: input.file_url,
+      urutan: input.urutan ?? 0,
       isLibraryMaster: input.is_library_master,
       uploadedById: actorUserId,
     },
@@ -277,6 +300,28 @@ export async function updateBahanAjar(
     }
   }
 
+  const effectiveSesiId = input.sesi_id !== undefined ? input.sesi_id : existing.sesiId;
+  if (input.sub_modul_id) {
+    if (!effectiveSesiId) {
+      throw new AppError(
+        400,
+        ERROR_CODES.VALIDATION_ERROR,
+        'Sub-modul hanya dapat ditautkan jika sesi kuliah dipilih'
+      );
+    }
+    const subModul = await prisma.subModulSesi.findUnique({
+      where: { id: input.sub_modul_id },
+      select: { id: true, sesiId: true },
+    });
+    if (!subModul || subModul.sesiId !== effectiveSesiId) {
+      throw new AppError(
+        400,
+        ERROR_CODES.VALIDATION_ERROR,
+        'Sub-modul tidak sesuai dengan sesi kuliah tujuan'
+      );
+    }
+  }
+
   const updated = await prisma.bahanAjar.update({
     where: { id: bahanId },
     data: {
@@ -287,6 +332,8 @@ export async function updateBahanAjar(
         ? { isLibraryMaster: input.is_library_master }
         : {}),
       ...(input.sesi_id !== undefined ? { sesiId: input.sesi_id } : {}),
+      ...(input.sub_modul_id !== undefined ? { subModulId: input.sub_modul_id } : {}),
+      ...(input.urutan !== undefined ? { urutan: input.urutan } : {}),
     },
   });
 

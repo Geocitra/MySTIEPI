@@ -23,8 +23,39 @@ export async function listSesiByKelas(
   const rows = await prisma.sesiKuliah.findMany({
     where: { kelasId },
     include: {
+      subModuls: {
+        select: {
+          id: true,
+          sesiId: true,
+          judul: true,
+          deskripsi: true,
+          urutan: true,
+          bahanAjars: {
+            select: {
+              id: true,
+              judul: true,
+              tipe: true,
+              fileUrl: true,
+              urutan: true,
+              subModulId: true,
+              isLibraryMaster: true,
+            },
+            orderBy: [{ urutan: 'asc' }, { createdAt: 'asc' }],
+          },
+        },
+        orderBy: [{ urutan: 'asc' }, { createdAt: 'asc' }],
+      },
       bahanAjars: {
-        select: { id: true, judul: true, tipe: true, fileUrl: true, isLibraryMaster: true },
+        select: {
+          id: true,
+          judul: true,
+          tipe: true,
+          fileUrl: true,
+          urutan: true,
+          subModulId: true,
+          isLibraryMaster: true,
+        },
+        orderBy: [{ urutan: 'asc' }, { createdAt: 'asc' }],
       },
       tugasList: {
         select: { id: true, judul: true, deadlineAt: true, allowLate: true },
@@ -80,7 +111,14 @@ export async function listSesiByKelas(
       ])
     : [null, null];
 
-  const allMaterialIds = rows.flatMap((r) => r.bahanAjars.map((b) => b.id));
+  const allMaterialIds = Array.from(
+    new Set(
+      rows.flatMap((r) => [
+        ...r.bahanAjars.map((b) => b.id),
+        ...r.subModuls.flatMap((sm) => sm.bahanAjars.map((b) => b.id)),
+      ])
+    )
+  );
   const allDiscussionIds = rows.flatMap((r) => r.discussions.map((d) => d.id));
   const allTugasIds = rows.flatMap((r) => r.tugasList.map((t) => t.id));
   const allExamIds = rows.flatMap((r) => r.exams.map((ex) => ex.id));

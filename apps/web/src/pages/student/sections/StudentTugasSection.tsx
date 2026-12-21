@@ -1,9 +1,11 @@
 import { SubmitTugasSchema } from '@mystiepi/shared';
-import { FileText, FileUp } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { FileText, FileUp, Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { PortalPaginationBar } from '../../../components/ui/PortalPaginationBar';
 import { downloadAuthenticatedFile } from '../../../lib/api';
 import { studentApi, type TugasSubmissionItem } from '../../../lib/studentApi';
+import { formatSubmissionStatus } from '../../../lib/uiLabels';
 import { validateWithSchema } from '../../../lib/validation';
 import { useStudentClassContext } from '../StudentClassLayout';
 
@@ -14,6 +16,11 @@ export function StudentTugasSection() {
   const [tugasFileUrl, setTugasFileUrl] = useState('');
   const [tugasSha256, setTugasSha256] = useState('');
   const [uploadingTugas, setUploadingTugas] = useState(false);
+  const [submittingTugasId, setSubmittingTugasId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'submitted'>('all');
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
 
   const loadSubmissions = useCallback(async () => {
     const results = await Promise.allSettled(
@@ -59,6 +66,7 @@ export function StudentTugasSection() {
     }
     setError(null);
     setNotice(null);
+    setSubmittingTugasId(tugasId);
     try {
       await studentApi.submitTugas(tugasId, parsed.data);
       setNotice('Tugas berhasil dikumpulkan.');
@@ -68,17 +76,64 @@ export function StudentTugasSection() {
       await loadSubmissions();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Pengumpulan tugas gagal');
+    } finally {
+      setSubmittingTugasId(null);
     }
   };
 
+  const filteredTugas = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return tugasList.filter((t) => {
+      const hasSub = Boolean(submissions[t.id]);
+      if (statusFilter === 'pending' && hasSub) return false;
+      if (statusFilter === 'submitted' && !hasSub) return false;
+      if (!q) return true;
+      return t.judul.toLowerCase().includes(q) || t.instruksi.toLowerCase().includes(q);
+    });
+  }, [tugasList, submissions, search, statusFilter]);
+
+  const pagedTugas = filteredTugas.slice((page - 1) * pageSize, page * pageSize);
+
   return (
     <div className="space-y-4">
-      {tugasList.length === 0 ? (
+      {tugasList.length > 0 && (
+        <div className="bg-white border border-zinc-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Cari judul tugas..."
+              className="pl-8 pr-3 py-1.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs w-52"
+            />
+          </div>
+          <select
+            aria-label="Filter status tugas"
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value as 'all' | 'pending' | 'submitted');
+              setPage(1);
+            }}
+            className="px-3 py-1.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+          >
+            <option value="all">Semua Tugas</option>
+            <option value="pending">Belum Dikumpulkan</option>
+            <option value="submitted">Sudah Dikumpulkan</option>
+          </select>
+        </div>
+      )}
+
+      {filteredTugas.length === 0 ? (
         <p className="text-sm text-zinc-500 bg-white border border-zinc-200 rounded-2xl p-6">
-          Belum ada tugas di kelas ini.
+          Belum ada tugas yang cocok di kelas ini.
         </p>
       ) : (
-        tugasList.map((t) => {
+        <>
+          {pagedTugas.map((t) => {
           const sub = submissions[t.id];
           const linkedSesi = sesiList.find((s) => s.id === t.sesiId);
           return (
@@ -114,7 +169,10 @@ export function StudentTugasSection() {
                     <button
                       type="button"
                       onClick={() =>
-                        void downloadAuthenticatedFile(t.lampiranUrl!, `lampiran-${t.judul}`)
+                        void downloadAuthenticatedFile(t.lampiranUrl!, `lampiran-${t.judul}`).catch(
+                          (err) =>
+                            setError(err instanceof Error ? err.message : 'Gagal mengunduh lampiran')
+                        )
                       }
                       className="inline-flex items-center gap-1 font-bold text-[#DC171F] hover:underline cursor-pointer"
                     >
@@ -134,7 +192,7 @@ export function StudentTugasSection() {
               {sub ? (
                 <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1">
                   <div className="font-bold text-emerald-800">
-                    Sudah Dikumpulkan ({sub.status})
+                    {formatSubmissionStatus(sub.status)}
                     {sub.nilai ? ` • Nilai: ${sub.nilai}` : ''}
                   </div>
                   {sub.feedbackDosen && (
@@ -162,17 +220,25 @@ export function StudentTugasSection() {
                   {activeTugasId === t.id && tugasFileUrl && (
                     <button
                       type="button"
+                      disabled={submittingTugasId === t.id}
                       onClick={() => void handleSubmitTugas(t.id)}
-                      className="px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase cursor-pointer"
+                      className="px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
                     >
-                      Kumpulkan Sekarang
+                      {submittingTugasId === t.id ? 'Mengirim...' : 'Kumpulkan Sekarang'}
                     </button>
                   )}
                 </div>
               )}
             </div>
           );
-        })
+        })}
+          <PortalPaginationBar
+            page={page}
+            pageSize={pageSize}
+            totalItems={filteredTugas.length}
+            onPageChange={setPage}
+          />
+        </>
       )}
     </div>
   );

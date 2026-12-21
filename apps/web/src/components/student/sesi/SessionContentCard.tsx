@@ -2,7 +2,6 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardList,
-  FileText,
   GraduationCap,
   Lock,
   MessageSquare,
@@ -10,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { studentApi, type SesiKuliahItem } from '../../../lib/studentApi';
+import { StudentSubModulList } from './StudentSubModulList';
 
 interface SessionContentCardProps {
   kelasId: string;
@@ -46,6 +46,10 @@ export function SessionContentCard({
   const materialsLocked = gate ? !gate.materials_unlocked : false;
   const forumLockedByGate = gate ? !gate.forum_unlocked : false;
   const feedbackSubmitted = Boolean(sesi.student_progress?.tutor_feedback_submitted);
+  const totalMaterialsCount = new Set([
+    ...(sesi.bahanAjars ?? []).map((b) => b.id),
+    ...(sesi.subModuls ?? []).flatMap((sm) => sm.bahanAjars.map((b) => b.id)),
+  ]).size;
 
   const [ratingPenguasaan, setRatingPenguasaan] = useState(5);
   const [ratingRespon, setRatingRespon] = useState(5);
@@ -81,7 +85,7 @@ export function SessionContentCard({
           <div className="font-mono text-[10px] font-bold uppercase text-zinc-500 flex items-center justify-between gap-1.5">
             <span className="inline-flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5 text-[#DC171F]" />
-              2. Materi Inisiasi ({sesi.bahanAjars?.length ?? 0})
+              2. Materi Inisiasi ({totalMaterialsCount})
             </span>
             {materialsLocked && (
               <span className="inline-flex items-center gap-1 text-amber-700">
@@ -89,44 +93,12 @@ export function SessionContentCard({
               </span>
             )}
           </div>
-          {!sesi.bahanAjars || sesi.bahanAjars.length === 0 ? (
-            <p className="text-zinc-500 text-[11px]">Belum ada modul khusus pada sesi ini.</p>
-          ) : (
-            <div className="space-y-1.5">
-              {sesi.bahanAjars.map((b) => {
-                const isRead = accessedSet.has(b.id);
-                return (
-                  <button
-                    key={b.id}
-                    type="button"
-                    disabled={materialsLocked}
-                    onClick={() => void onOpenMaterial(b.id, b.fileUrl, b.judul)}
-                    className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-zinc-200 hover:border-[#DC171F] disabled:opacity-60 disabled:cursor-not-allowed text-left cursor-pointer"
-                  >
-                    <span className="inline-flex items-center gap-1.5 font-medium truncate">
-                      {materialsLocked ? (
-                        <Lock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                      ) : (
-                        <FileText className="w-3.5 h-3.5 text-[#DC171F] shrink-0" />
-                      )}
-                      <span className="truncate">{b.judul}</span>
-                    </span>
-                    <span
-                      className={`font-mono text-[10px] font-bold uppercase shrink-0 ${
-                        materialsLocked
-                          ? 'text-zinc-400'
-                          : isRead
-                            ? 'text-emerald-700'
-                            : 'text-zinc-500'
-                      }`}
-                    >
-                      {materialsLocked ? 'Terkunci' : isRead ? 'Sudah Dibaca ✓' : 'Buka'}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          <StudentSubModulList
+            sesi={sesi}
+            accessedSet={accessedSet}
+            materialsLocked={materialsLocked}
+            onOpenMaterial={onOpenMaterial}
+          />
         </div>
 
         {/* Step 3: Forum Diskusi Sesi */}

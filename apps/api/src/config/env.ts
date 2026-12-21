@@ -21,6 +21,7 @@ const EnvSchema = z.object({
   GEMINI_API_KEY: z.string().optional(),
   PUBLIC_TRAINING_PORTAL_URL: z.string().url().optional(),
   EXTERNAL_SYNC_SECRET: z.string().min(16).optional(),
+  MYSTIEPI_SSO_SHARED_SECRET: z.string().min(32).optional(),
   MIDTRANS_SERVER_KEY: z.string().optional(),
   MIDTRANS_IS_PRODUCTION: z
     .enum(['true', 'false'])

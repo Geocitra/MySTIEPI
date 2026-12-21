@@ -9,6 +9,7 @@ import type {
   CreateExamInput,
   CreateLiveSessionInput,
   CreateSesiKuliahInput,
+  CreateSubModulInput,
   CreateTugasInput,
   GradeAssessorAttemptInput,
   GradeTugasInput,
@@ -23,6 +24,7 @@ import type {
   UpdateDiscussionInput,
   UpdateBahanAjarInput,
   UpdateSesiKuliahInput,
+  UpdateSubModulInput,
   UpsertNilaiAkhirInput,
 } from '@mystiepi/shared';
 import { apiRequest } from '../api';
@@ -238,6 +240,23 @@ export const lecturerApi = {
     }),
   deleteBahanAjar: (bahanId: string) =>
     apiRequest<{ deleted_id: string }>(`/learning/bahan-ajar/${bahanId}`, {
+      method: 'DELETE',
+      auth: true,
+    }),
+  createSubModul: (sesiId: string, payload: CreateSubModulInput) =>
+    apiRequest<{ id: string }>(`/learning/sesi/${sesiId}/sub-moduls`, {
+      method: 'POST',
+      auth: true,
+      body: JSON.stringify(payload),
+    }),
+  updateSubModul: (subModulId: string, payload: UpdateSubModulInput) =>
+    apiRequest<{ id: string }>(`/learning/sub-moduls/${subModulId}`, {
+      method: 'PATCH',
+      auth: true,
+      body: JSON.stringify(payload),
+    }),
+  deleteSubModul: (subModulId: string) =>
+    apiRequest<{ deleted_id: string }>(`/learning/sub-moduls/${subModulId}`, {
       method: 'DELETE',
       auth: true,
     }),

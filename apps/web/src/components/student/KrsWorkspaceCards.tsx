@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STUDY_SERVICE_SCHEMES, type StudyServiceScheme } from '@mystiepi/shared';
 import type { KrsWorkspaceMeta } from '../../lib/studentApi';
+import { formatSkemaLayananLabel } from '../../lib/uiLabels';
 import type { PaymentModalData } from '../billing/PaymentModal';
 
 const WILAYAH_UJIAN_OPTIONS = [
@@ -16,12 +17,6 @@ const WILAYAH_UJIAN_OPTIONS = [
 ];
 
 const SKEMA_UJIAN_OPTIONS = ['Objektif', 'Uraian / THE', 'Campuran'] as const;
-
-const SCHEME_LABEL: Record<StudyServiceScheme, string> = {
-  SIPAS_NON_TTM: 'SIPAS Non-TTM (Paket Tuton)',
-  SIPAS_TTM: 'SIPAS TTM / Tuweb (Paket Tatap Muka)',
-  REGULER_NON_PAKET: 'Reguler Non-Paket (Per SKS)',
-};
 
 interface KrsWorkspaceCardsProps {
   workspace: KrsWorkspaceMeta;
@@ -112,7 +107,7 @@ export function KrsWorkspaceCards({
 
         <div className="text-xs text-zinc-600">
           Skema Aktif:{' '}
-          <strong className="text-[#18181B]">{SCHEME_LABEL[preferences.skema_layanan]}</strong>
+          <strong className="text-[#18181B]">{formatSkemaLayananLabel(preferences.skema_layanan)}</strong>
         </div>
       </div>
 
@@ -144,7 +139,7 @@ export function KrsWorkspaceCards({
             >
               {STUDY_SERVICE_SCHEMES.map((s) => (
                 <option key={s} value={s}>
-                  {SCHEME_LABEL[s]}
+                  {formatSkemaLayananLabel(s)}
                 </option>
               ))}
             </select>

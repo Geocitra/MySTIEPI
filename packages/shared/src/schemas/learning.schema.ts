@@ -96,13 +96,27 @@ export const RescheduleSesiKuliahSchema = z
     path: ['new_lock_at'],
   });
 
+export const CreateSubModulSchema = z.object({
+  judul: z.string().trim().min(3).max(160),
+  deskripsi: z.string().trim().max(2000).nullable().optional(),
+  urutan: z.coerce.number().int().min(0).max(999).default(0),
+});
+
+export const UpdateSubModulSchema = z.object({
+  judul: z.string().trim().min(3).max(160).optional(),
+  deskripsi: z.string().trim().max(2000).nullable().optional(),
+  urutan: z.coerce.number().int().min(0).max(999).optional(),
+});
+
 export const CreateBahanAjarSchema = z
   .object({
     mata_kuliah_id: z.string().uuid(),
     sesi_id: z.string().uuid().optional(),
+    sub_modul_id: z.string().uuid().nullable().optional(),
     judul: z.string().trim().min(3).max(160),
     tipe: z.enum(BAHAN_AJAR_TYPES),
     file_url: z.string().trim().min(1).max(500),
+    urutan: z.coerce.number().int().min(0).max(999).default(0),
     is_library_master: z.boolean().default(false),
   })
   .refine(
@@ -122,6 +136,8 @@ export const UpdateBahanAjarSchema = z.object({
   file_url: z.string().trim().min(1).max(500).optional(),
   is_library_master: z.boolean().optional(),
   sesi_id: z.string().uuid().nullable().optional(),
+  sub_modul_id: z.string().uuid().nullable().optional(),
+  urutan: z.coerce.number().int().min(0).max(999).optional(),
 });
 
 export const RecordPresensiSchema = z.object({
@@ -246,6 +262,8 @@ export type SubmitTutorFeedbackInput = z.infer<typeof SubmitTutorFeedbackSchema>
 export type CreateSesiKuliahInput = z.infer<typeof CreateSesiKuliahSchema>;
 export type UpdateSesiKuliahInput = z.infer<typeof UpdateSesiKuliahSchema>;
 export type RescheduleSesiKuliahInput = z.infer<typeof RescheduleSesiKuliahSchema>;
+export type CreateSubModulInput = z.infer<typeof CreateSubModulSchema>;
+export type UpdateSubModulInput = z.infer<typeof UpdateSubModulSchema>;
 export type CreateBahanAjarInput = z.infer<typeof CreateBahanAjarSchema>;
 export type UpdateBahanAjarInput = z.infer<typeof UpdateBahanAjarSchema>;
 export type RecordPresensiInput = z.infer<typeof RecordPresensiSchema>;

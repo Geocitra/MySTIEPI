@@ -1,3 +1,6 @@
+export * from './lecturerLabels';
+export * from './studentLabels';
+
 export function formatRoleLabel(role: string | null | undefined): string {
   switch (role) {
     case 'super_admin':

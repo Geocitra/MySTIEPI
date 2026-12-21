@@ -1,20 +1,16 @@
-import {
-  CreateBankSoalSchema,
-  CreateExamSchema,
-  GradeAssessorAttemptSchema,
-  type ExamType,
-  type SoalType,
-} from '@mystiepi/shared';
-import { FileQuestion, PlusCircle, Timer } from 'lucide-react';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { GradeAssessorAttemptSchema } from '@mystiepi/shared';
+import { Plus } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { lecturerApi, type ExamAttemptAdminItem, type LecturerBankSoalItem } from '../../lib/lecturerApi';
 import type { ExamItem } from '../../lib/studentApi';
 import { validateWithSchema } from '../../lib/validation';
+import { LecturerCreateExamModal, LecturerCreateSoalModal } from './LecturerExamModals';
 import { LecturerExamResultsSection } from './LecturerExamResultsSection';
 
 interface LecturerExamTabProps {
   kelasId: string;
   mataKuliahId: string;
+  mode?: 'ujian' | 'bank_soal';
   onError: (msg: string | null) => void;
   onNotice: (msg: string | null) => void;
 }
@@ -22,6 +18,7 @@ interface LecturerExamTabProps {
 export function LecturerExamTab({
   kelasId,
   mataKuliahId,
+  mode,
   onError,
   onNotice,
 }: LecturerExamTabProps) {
@@ -32,31 +29,20 @@ export function LecturerExamTab({
   const [scoreInputs, setScoreInputs] = useState<Record<string, { score: string; note: string }>>(
     {}
   );
-
-  // Bank Soal state
-  const [soalTipe, setSoalTipe] = useState<SoalType>('pg');
-  const [pertanyaan, setPertanyaan] = useState('');
-  const [opsiA, setOpsiA] = useState('');
-  const [opsiB, setOpsiB] = useState('');
-  const [opsiC, setOpsiC] = useState('');
-  const [opsiD, setOpsiD] = useState('');
-  const [kunciJawaban, setKunciJawaban] = useState('A');
-  const [bobotPoin, setBobotPoin] = useState(10);
-
-  // Create Exam state
-  const [examJenis, setExamJenis] = useState<ExamType>('quiz');
-  const [examJudul, setExamJudul] = useState('');
-  const [windowStart, setWindowStart] = useState('');
-  const [windowEnd, setWindowEnd] = useState('');
-  const [durasiMenit, setDurasiMenit] = useState(60);
-  const [jumlahSoal, setJumlahSoal] = useState(5);
-  const [passingGrade, setPassingGrade] = useState(70);
+  const [subTab, setSubTab] = useState<'ujian' | 'bank_soal'>(mode ?? 'ujian');
+  const activeTab = mode ?? subTab;
+  const [soalModalOpen, setSoalModalOpen] = useState(false);
+  const [examModalOpen, setExamModalOpen] = useState(false);
+  const [busyReviewId, setBusyReviewId] = useState<string | null>(null);
+  const [busyDeleteSoalId, setBusyDeleteSoalId] = useState<string | null>(null);
 
   const loadExams = useCallback(async () => {
     try {
       const [res, soalRes] = await Promise.all([
         lecturerApi.listExamsByKelas(kelasId),
-        mataKuliahId ? lecturerApi.listBankSoalsByMk(mataKuliahId) : Promise.resolve({ data: [] as LecturerBankSoalItem[] }),
+        mataKuliahId
+          ? lecturerApi.listBankSoalsByMk(mataKuliahId)
+          : Promise.resolve({ data: [] as LecturerBankSoalItem[] }),
       ]);
       setExams(res.data);
       setBankSoals(soalRes.data);
@@ -80,46 +66,16 @@ export function LecturerExamTab({
     void lecturerApi
       .listExamAttempts(selectedExamId)
       .then((res) => setAttempts(res.data))
-      .catch(() => setAttempts([]));
-  }, [selectedExamId]);
-
-  const handleCreateSoal = async (e: FormEvent) => {
-    e.preventDefault();
-    const opsiJson =
-      soalTipe === 'pg'
-        ? { A: opsiA.trim(), B: opsiB.trim(), C: opsiC.trim(), D: opsiD.trim() }
-        : undefined;
-    const parsed = validateWithSchema(CreateBankSoalSchema, {
-      mata_kuliah_id: mataKuliahId,
-      tipe: soalTipe,
-      pertanyaan,
-      ...(opsiJson ? { opsi_json: opsiJson } : {}),
-      kunci_jawaban: kunciJawaban,
-      bobot_poin: bobotPoin,
-    });
-    if ('message' in parsed) {
-      onError(parsed.message);
-      return;
-    }
-    onError(null);
-    onNotice(null);
-    try {
-      await lecturerApi.createBankSoal(parsed.data);
-      onNotice('Soal berhasil ditambahkan ke Bank Soal mata kuliah.');
-      setPertanyaan('');
-      setOpsiA('');
-      setOpsiB('');
-      setOpsiC('');
-      setOpsiD('');
-      await loadExams();
-    } catch (err) {
-      onError(err instanceof Error ? err.message : 'Gagal menambah soal');
-    }
-  };
+      .catch((err) => {
+        setAttempts([]);
+        onError(err instanceof Error ? err.message : 'Gagal memuat daftar peserta ujian');
+      });
+  }, [selectedExamId, onError]);
 
   const handleDeleteSoal = async (soalId: string) => {
     onError(null);
     onNotice(null);
+    setBusyDeleteSoalId(soalId);
     try {
       const res = await lecturerApi.deleteBankSoal(soalId);
       onNotice(
@@ -130,35 +86,8 @@ export function LecturerExamTab({
       await loadExams();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal menghapus soal');
-    }
-  };
-
-  const handleCreateExam = async (e: FormEvent) => {
-    e.preventDefault();
-    const parsed = validateWithSchema(CreateExamSchema, {
-      kelas_id: kelasId,
-      jenis: examJenis,
-      judul: examJudul,
-      window_start: windowStart ? new Date(windowStart) : new Date(),
-      window_end: windowEnd ? new Date(windowEnd) : new Date(Date.now() + 2 * 60 * 60 * 1000),
-      durasi_menit: durasiMenit,
-      jumlah_soal: jumlahSoal,
-      passing_grade: passingGrade,
-    });
-    if ('message' in parsed) {
-      onError(parsed.message);
-      return;
-    }
-    onError(null);
-    onNotice(null);
-    try {
-      const res = await lecturerApi.createExam(parsed.data);
-      onNotice('Jadwal ujian kelas berhasil dibuat.');
-      setExamJudul('');
-      setSelectedExamId(res.data.id);
-      await loadExams();
-    } catch (err) {
-      onError(err instanceof Error ? err.message : 'Gagal menjadwalkan ujian');
+    } finally {
+      setBusyDeleteSoalId(null);
     }
   };
 
@@ -174,6 +103,7 @@ export function LecturerExamTab({
     }
     onError(null);
     onNotice(null);
+    setBusyReviewId(attemptId);
     try {
       await lecturerApi.reviewAssessorAttempt(attemptId, parsed.data);
       onNotice('Skor koreksi esai/ujian berhasil disimpan.');
@@ -181,241 +111,114 @@ export function LecturerExamTab({
       setAttempts(res.data);
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Gagal menyimpan koreksi ujian');
+    } finally {
+      setBusyReviewId(null);
     }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Form Tambah Bank Soal */}
-        <form
-          onSubmit={handleCreateSoal}
-          className="lg:col-span-6 bg-white border border-zinc-200 rounded-2xl p-5 space-y-3"
-        >
-          <div className="flex items-center gap-2">
-            <FileQuestion className="w-4 h-4 text-[#DC171F]" />
-            <h2 className="font-display font-extrabold text-lg uppercase">
-              Tambah Soal ke Bank Soal MK
+    <div className="space-y-5">
+      <div className="bg-white border border-zinc-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        {mode ? (
+          <div>
+            <h2 className="font-display font-extrabold text-base uppercase">
+              {mode === 'bank_soal'
+                ? `Bank Soal Mata Kuliah (${bankSoals.length} Soal)`
+                : `Jadwal Ujian & Koreksi (${exams.length} Ujian)`}
             </h2>
+            <p className="text-xs text-zinc-500">
+              {mode === 'bank_soal'
+                ? 'Soal di sini otomatis tersedia untuk Quiz Sesi maupun UTS/UAS.'
+                : 'Pilih ujian untuk mengoreksi jawaban esai dan melihat skor peserta.'}
+            </p>
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <select
-              value={soalTipe}
-              onChange={(e) => {
-                const next = e.target.value as SoalType;
-                setSoalTipe(next);
-                setKunciJawaban(next === 'pg' ? 'A' : '');
-              }}
-              className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setSubTab('ujian')}
+              className={`px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer transition-colors ${
+                activeTab === 'ujian'
+                  ? 'bg-[#18181B] text-white'
+                  : 'bg-[#F7F5F0] text-zinc-700 hover:bg-zinc-200'
+              }`}
             >
-              <option value="pg">Pilihan Ganda (PG)</option>
-              <option value="esai">Esai (Koreksi Manual)</option>
-              <option value="studi_kasus">Studi Kasus</option>
-            </select>
-            <input
-              type="number"
-              min={1}
-              max={100}
-              value={bobotPoin}
-              onChange={(e) => setBobotPoin(Number(e.target.value))}
-              placeholder="Bobot poin"
-              className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-            />
+              1. Ujian &amp; Koreksi ({exams.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('bank_soal')}
+              className={`px-4 py-2 rounded-full font-mono text-xs font-bold uppercase cursor-pointer transition-colors ${
+                activeTab === 'bank_soal'
+                  ? 'bg-[#18181B] text-white'
+                  : 'bg-[#F7F5F0] text-zinc-700 hover:bg-zinc-200'
+              }`}
+            >
+              2. Bank Soal MK ({bankSoals.length})
+            </button>
           </div>
+        )}
 
-          <textarea
-            required
-            rows={2}
-            value={pertanyaan}
-            onChange={(e) => setPertanyaan(e.target.value)}
-            placeholder="Tulis pertanyaan ujian (min. 5 karakter)..."
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-          />
-
-          {soalTipe === 'pg' && (
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                required
-                value={opsiA}
-                onChange={(e) => setOpsiA(e.target.value)}
-                placeholder="Opsi A"
-                className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-              />
-              <input
-                type="text"
-                required
-                value={opsiB}
-                onChange={(e) => setOpsiB(e.target.value)}
-                placeholder="Opsi B"
-                className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-              />
-              <input
-                type="text"
-                required
-                value={opsiC}
-                onChange={(e) => setOpsiC(e.target.value)}
-                placeholder="Opsi C"
-                className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-              />
-              <input
-                type="text"
-                required
-                value={opsiD}
-                onChange={(e) => setOpsiD(e.target.value)}
-                placeholder="Opsi D"
-                className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-              />
-            </div>
+        <div className="flex flex-wrap gap-2">
+          {(!mode || mode === 'bank_soal') && (
+            <button
+              type="button"
+              onClick={() => setSoalModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase hover:bg-zinc-800 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Tambah Soal
+            </button>
           )}
-
-          {soalTipe === 'pg' ? (
-            <select
-              value={kunciJawaban}
-              onChange={(e) => setKunciJawaban(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
+          {(!mode || mode === 'ujian') && (
+            <button
+              type="button"
+              onClick={() => setExamModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
             >
-              <option value="A">Kunci Jawaban: A</option>
-              <option value="B">Kunci Jawaban: B</option>
-              <option value="C">Kunci Jawaban: C</option>
-              <option value="D">Kunci Jawaban: D</option>
-            </select>
-          ) : (
-            <input
-              type="text"
-              required
-              value={kunciJawaban}
-              onChange={(e) => setKunciJawaban(e.target.value)}
-              placeholder="Pedoman / kata kunci jawaban esai..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-            />
+              <Plus className="w-3.5 h-3.5" /> Jadwalkan Ujian
+            </button>
           )}
-
-          <button
-            type="submit"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase cursor-pointer"
-          >
-            <PlusCircle className="w-3.5 h-3.5" /> Simpan ke Bank Soal
-          </button>
-        </form>
-
-        {/* Form Jadwalkan Ujian */}
-        <form
-          onSubmit={handleCreateExam}
-          className="lg:col-span-6 bg-white border border-zinc-200 rounded-2xl p-5 space-y-3"
-        >
-          <div className="flex items-center gap-2">
-            <Timer className="w-4 h-4 text-[#DC171F]" />
-            <h2 className="font-display font-extrabold text-lg uppercase">
-              Jadwalkan Ujian Kelas (Quiz / UTS / UAS)
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <select
-              value={examJenis}
-              onChange={(e) => setExamJenis(e.target.value as ExamType)}
-              className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-            >
-              <option value="quiz">Quiz</option>
-              <option value="uts">UTS</option>
-              <option value="uas">UAS</option>
-            </select>
-            <input
-              type="text"
-              required
-              value={examJudul}
-              onChange={(e) => setExamJudul(e.target.value)}
-              placeholder="Judul ujian..."
-              className="px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-                Waktu Buka Ujian
-              </label>
-              <input
-                type="datetime-local"
-                required
-                value={windowStart}
-                onChange={(e) => setWindowStart(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-              />
-            </div>
-            <div>
-              <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-                Waktu Tutup Ujian
-              </label>
-              <input
-                type="datetime-local"
-                required
-                value={windowEnd}
-                onChange={(e) => setWindowEnd(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="block font-mono text-[10px] text-zinc-500 mb-1">Durasi (mnt)</label>
-              <input
-                type="number"
-                min={5}
-                max={360}
-                value={durasiMenit}
-                onChange={(e) => setDurasiMenit(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-              />
-            </div>
-            <div>
-              <label className="block font-mono text-[10px] text-zinc-500 mb-1">Jumlah Soal</label>
-              <input
-                type="number"
-                min={1}
-                max={200}
-                value={jumlahSoal}
-                onChange={(e) => setJumlahSoal(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-              />
-            </div>
-            <div>
-              <label className="block font-mono text-[10px] text-zinc-500 mb-1">Passing Grade</label>
-              <input
-                type="number"
-                min={0}
-                max={100}
-                value={passingGrade}
-                onChange={(e) => setPassingGrade(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            className="px-5 py-2.5 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
-          >
-            Publikasikan Ujian
-          </button>
-        </form>
+        </div>
       </div>
 
+      <LecturerCreateSoalModal
+        open={soalModalOpen}
+        mataKuliahId={mataKuliahId}
+        onClose={() => setSoalModalOpen(false)}
+        onError={onError}
+        onNotice={onNotice}
+        onCreated={loadExams}
+      />
+
+      <LecturerCreateExamModal
+        open={examModalOpen}
+        kelasId={kelasId}
+        onClose={() => setExamModalOpen(false)}
+        onError={onError}
+        onNotice={onNotice}
+        onCreated={async (examId) => {
+          setSelectedExamId(examId);
+          setSubTab('ujian');
+          await loadExams();
+        }}
+      />
+
       <LecturerExamResultsSection
+        activeSubTab={activeTab}
         bankSoals={bankSoals}
         exams={exams}
         selectedExamId={selectedExamId}
         attempts={attempts}
         scoreInputs={scoreInputs}
+        busyReviewId={busyReviewId}
+        busyDeleteSoalId={busyDeleteSoalId}
         onDeleteSoal={(id) => void handleDeleteSoal(id)}
         onSelectExamId={setSelectedExamId}
         onScoreInputChange={(id, next) =>
           setScoreInputs((prev) => ({ ...prev, [id]: next }))
         }
         onReviewAttempt={(id) => void handleReviewAttempt(id)}
+        onError={onError}
       />
     </div>
   );

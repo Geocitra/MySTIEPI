@@ -657,7 +657,8 @@ model SesiKuliah {
   createdAt     DateTime     @default(now()) @map("created_at")
   updatedAt    DateTime     @updatedAt @map("updated_at")
 
-  kelas        KelasKuliah   @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  kelas        KelasKuliah    @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  subModuls    SubModulSesi[]
   bahanAjars   BahanAjar[]
   presensis    Presensi[]
   tugasList    Tugas[]
@@ -669,13 +670,31 @@ model SesiKuliah {
   @@map("sesi_kuliahs")
 }
 
+model SubModulSesi {
+  id        String   @id @default(uuid()) @db.Uuid
+  sesiId    String   @map("sesi_id") @db.Uuid
+  judul     String   @db.VarChar(160)
+  deskripsi String?  @db.Text
+  urutan    Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  sesi       SesiKuliah  @relation(fields: [sesiId], references: [id], onDelete: Cascade)
+  bahanAjars BahanAjar[]
+
+  @@index([sesiId, urutan])
+  @@map("sub_modul_sesis")
+}
+
 model BahanAjar {
   id              String        @id @default(uuid()) @db.Uuid
   mataKuliahId    String        @map("mata_kuliah_id") @db.Uuid
   sesiId          String?       @map("sesi_id") @db.Uuid
+  subModulId      String?       @map("sub_modul_id") @db.Uuid
   judul           String        @db.VarChar(160)
   tipe            BahanAjarType
   fileUrl         String        @map("file_url") @db.VarChar(500)
+  urutan          Int           @default(0)
   isLibraryMaster Boolean       @default(false) @map("is_library_master")
   uploadedById    String        @map("uploaded_by_id") @db.Uuid
   createdAt       DateTime      @default(now()) @map("created_at")
@@ -683,11 +702,13 @@ model BahanAjar {
 
   mataKuliah       MataKuliah       @relation(fields: [mataKuliahId], references: [id], onDelete: Restrict)
   sesi             SesiKuliah?      @relation(fields: [sesiId], references: [id], onDelete: SetNull)
+  subModul         SubModulSesi?    @relation(fields: [subModulId], references: [id], onDelete: SetNull)
   uploadedBy       User             @relation("BahanAjarUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
   materialAccesses MaterialAccess[]
 
   @@index([mataKuliahId, isLibraryMaster])
   @@index([sesiId])
+  @@index([subModulId])
   @@index([uploadedById])
   @@map("bahan_ajars")
 }

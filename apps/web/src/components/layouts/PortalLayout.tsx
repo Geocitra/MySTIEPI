@@ -9,6 +9,7 @@ import {
 } from '../../config/portalNavigation';
 import { PortalSidebar } from './PortalSidebar';
 import { PortalTopbar } from './PortalTopbar';
+import { BookPageTransitionOverlay } from '../ui/BookPageTransitionOverlay';
 
 const ROLE_BADGE_MAP: Record<UserRole, { label: string; badgeClass: string }> = {
   super_admin: { label: 'SUPER ADMIN', badgeClass: 'bg-[#18181B] text-amber-300' },
@@ -199,6 +200,7 @@ export function PortalLayout() {
         />
 
         <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
+          <BookPageTransitionOverlay />
           <Outlet />
         </main>
       </div>

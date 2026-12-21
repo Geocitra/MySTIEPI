@@ -3,6 +3,7 @@ import type { SkemaSertifikasiItem } from '../api';
 
 export interface ExamItem {
   id: string;
+  sesiId?: string | null;
   judul: string;
   jenis: string;
   durasiMenit: number;

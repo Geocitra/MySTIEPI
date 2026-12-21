@@ -4,12 +4,30 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { downloadAuthenticatedFile } from '../../lib/api';
 import { studentApi, type StudentOverviewResponse } from '../../lib/studentApi';
+import { formatExamType } from '../../lib/uiLabels';
 
 export function StudentKtpuPage() {
   const { user } = useAuth();
   const [overview, setOverview] = useState<StudentOverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const handleDownloadPdf = async () => {
+    if (!user) return;
+    setDownloading(true);
+    setError(null);
+    try {
+      await downloadAuthenticatedFile(
+        '/api/v1/academic/student/ktpu/pdf',
+        `KTPU-${user.mahasiswaProfile?.nim ?? 'mahasiswa'}.pdf`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal mengunduh PDF KTPU');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -38,15 +56,12 @@ export function StudentKtpuPage() {
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <button
             type="button"
-            onClick={() =>
-              void downloadAuthenticatedFile(
-                '/api/v1/academic/student/ktpu/pdf',
-                `KTPU-${user.mahasiswaProfile?.nim ?? 'mahasiswa'}.pdf`
-              )
-            }
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
+            disabled={downloading}
+            onClick={() => void handleDownloadPdf()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 disabled:opacity-50 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Unduh PDF Resmi
+            <Download className="w-3.5 h-3.5" />
+            {downloading ? 'Mengunduh...' : 'Unduh PDF Resmi'}
           </button>
           <button
             type="button"
@@ -204,7 +219,7 @@ export function StudentKtpuPage() {
                       </td>
                       <td className="py-3.5 pr-4">
                         <span className="inline-block font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#F7F5F0] mb-1">
-                          {ex.tipe}
+                          {formatExamType(ex.tipe)}
                         </span>
                         <div className="font-medium text-[#18181B]">{ex.judul}</div>
                         <div className="text-zinc-500">{ex.durasi_menit} menit</div>

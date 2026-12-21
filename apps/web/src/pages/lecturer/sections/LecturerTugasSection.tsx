@@ -1,5 +1,8 @@
-import { CreateTugasSchema, GradeTugasSchema } from '@mystiepi/shared';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { GradeTugasSchema } from '@mystiepi/shared';
+import { Plus, Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { LecturerCreateTugasModal } from '../../../components/lecturer/LecturerCreateTugasModal';
+import { PortalPaginationBar } from '../../../components/ui/PortalPaginationBar';
 import { downloadAuthenticatedFile } from '../../../lib/api';
 import { lecturerApi, type TugasSubmissionAdminItem } from '../../../lib/lecturerApi';
 import type { TugasItem } from '../../../lib/studentApi';
@@ -13,14 +16,11 @@ export function LecturerTugasSection() {
   const [selectedTugasId, setSelectedTugasId] = useState('');
   const [submissions, setSubmissions] = useState<TugasSubmissionAdminItem[]>([]);
 
-  const [tugasSesiId, setTugasSesiId] = useState('');
-  const [tugasJudul, setTugasJudul] = useState('');
-  const [tugasInstruksi, setTugasInstruksi] = useState('');
-  const [tugasDeadline, setTugasDeadline] = useState('');
-  const [tugasAllowLate, setTugasAllowLate] = useState(false);
-  const [tugasHardCutoff, setTugasHardCutoff] = useState('');
-  const [tugasAttachmentFile, setTugasAttachmentFile] = useState<File | null>(null);
-  const [tugasUploading, setTugasUploading] = useState(false);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [gradingId, setGradingId] = useState<string | null>(null);
+  const [subSearch, setSubSearch] = useState('');
+  const [subPage, setSubPage] = useState(1);
+  const subPageSize = 8;
 
   const [gradeInputs, setGradeInputs] = useState<
     Record<string, { nilai: string; feedback: string; status: 'graded' | 'revision_needed' }>
@@ -44,60 +44,15 @@ export function LecturerTugasSection() {
 
   useEffect(() => {
     if (!selectedTugasId) return;
+    setSubPage(1);
     void lecturerApi
       .listSubmissionsByTugas(selectedTugasId)
       .then((res) => setSubmissions(res.data))
-      .catch(() => setSubmissions([]));
-  }, [selectedTugasId]);
-
-  const handleCreateTugas = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setNotice(null);
-
-    let lampiranUrl: string | undefined;
-    if (tugasAttachmentFile) {
-      setTugasUploading(true);
-      try {
-        const uploaded = await lecturerApi.uploadTugasAttachment(tugasAttachmentFile);
-        lampiranUrl = uploaded.data.file_url;
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Gagal mengunggah lampiran tugas');
-        setTugasUploading(false);
-        return;
-      }
-      setTugasUploading(false);
-    }
-
-    const parsed = validateWithSchema(CreateTugasSchema, {
-      sesi_id: tugasSesiId || undefined,
-      judul: tugasJudul,
-      instruksi: tugasInstruksi,
-      lampiran_url: lampiranUrl,
-      deadline_at: tugasDeadline,
-      allow_late: tugasAllowLate,
-      hard_cutoff_at: tugasAllowLate && tugasHardCutoff ? tugasHardCutoff : undefined,
-    });
-    if ('message' in parsed) {
-      setError(parsed.message);
-      return;
-    }
-
-    try {
-      await lecturerApi.createTugas(kelasId, parsed.data);
-      setNotice('Tugas baru berhasil dipublikasikan.');
-      setTugasSesiId('');
-      setTugasJudul('');
-      setTugasInstruksi('');
-      setTugasDeadline('');
-      setTugasAllowLate(false);
-      setTugasHardCutoff('');
-      setTugasAttachmentFile(null);
-      await loadTugas();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal membuat tugas');
-    }
-  };
+      .catch((err) => {
+        setSubmissions([]);
+        setError(err instanceof Error ? err.message : 'Gagal memuat daftar pengumpulan tugas');
+      });
+  }, [selectedTugasId, setError]);
 
   const handleGradeSubmission = async (
     sub: { id: string; nilai: string | number | null; feedbackDosen: string | null }
@@ -117,6 +72,7 @@ export function LecturerTugasSection() {
     }
     setError(null);
     setNotice(null);
+    setGradingId(sub.id);
     try {
       await lecturerApi.gradeSubmission(sub.id, parsed.data);
       setNotice('Nilai tugas mahasiswa berhasil disimpan.');
@@ -124,112 +80,63 @@ export function LecturerTugasSection() {
       setSubmissions(res.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menilai tugas mahasiswa');
+    } finally {
+      setGradingId(null);
     }
   };
 
   const selectedTugas = tugasList.find((t) => t.id === selectedTugasId);
+  const filteredSubmissions = useMemo(() => {
+    const q = subSearch.trim().toLowerCase();
+    if (!q) return submissions;
+    return submissions.filter(
+      (s) =>
+        s.mahasiswa.user.namaLengkap.toLowerCase().includes(q) ||
+        s.mahasiswa.nim.toLowerCase().includes(q)
+    );
+  }, [submissions, subSearch]);
+  const pagedSubmissions = filteredSubmissions.slice(
+    (subPage - 1) * subPageSize,
+    subPage * subPageSize
+  );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div className="lg:col-span-5">
-        <form
-          onSubmit={handleCreateTugas}
-          className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3"
+    <div className="space-y-4">
+      <div className="bg-white border border-zinc-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display font-extrabold text-lg uppercase">
+            Tugas &amp; Koreksi Mahasiswa ({tugasList.length} Tugas)
+          </h2>
+          <p className="text-xs text-zinc-500">
+            Pilih tugas untuk mengoreksi pengumpulan, atau buat tugas baru untuk kelas ini.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setCreateModalOpen(true)}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase hover:bg-zinc-800 cursor-pointer"
         >
-          <h2 className="font-display font-extrabold text-lg uppercase">Buat Tugas Baru</h2>
-          <div>
-            <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-              Tautkan ke Pertemuan (Opsional)
-            </label>
-            <select
-              value={tugasSesiId}
-              onChange={(e) => setTugasSesiId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-            >
-              <option value="">Tugas Umum Kelas (Tanpa Sesi)</option>
-              {sesiList.map((s) => (
-                <option key={s.id} value={s.id}>
-                  Pertemuan {s.pertemuanKe}: {s.judul}
-                </option>
-              ))}
-            </select>
-          </div>
-          <input
-            type="text"
-            required
-            value={tugasJudul}
-            onChange={(e) => setTugasJudul(e.target.value)}
-            placeholder="Judul tugas..."
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-          />
-          <textarea
-            required
-            rows={3}
-            value={tugasInstruksi}
-            onChange={(e) => setTugasInstruksi(e.target.value)}
-            placeholder="Instruksi pengerjaan..."
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-          />
-          <div>
-            <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-              Lampiran Soal / Modul Tugas (Opsional)
-            </label>
-            <input
-              type="file"
-              onChange={(e) => setTugasAttachmentFile(e.target.files?.[0] ?? null)}
-              className="w-full text-xs text-zinc-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-zinc-200 file:text-xs file:font-bold"
-            />
-          </div>
-          <div>
-            <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-              Batas Waktu Utama
-            </label>
-            <input
-              type="datetime-local"
-              required
-              value={tugasDeadline}
-              onChange={(e) => setTugasDeadline(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-            />
-          </div>
-          <label className="flex items-center gap-2 text-xs font-medium text-zinc-700 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={tugasAllowLate}
-              onChange={(e) => setTugasAllowLate(e.target.checked)}
-              className="rounded border-zinc-300"
-            />
-            Izinkan pengumpulan terlambat
-          </label>
-          {tugasAllowLate && (
-            <div>
-              <label className="block font-mono text-[10px] font-bold uppercase text-zinc-500 mb-1">
-                Batas Akhir Terlambat (Opsional)
-              </label>
-              <input
-                type="datetime-local"
-                value={tugasHardCutoff}
-                onChange={(e) => setTugasHardCutoff(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs"
-              />
-            </div>
-          )}
-          <button
-            type="submit"
-            disabled={tugasUploading}
-            className="px-5 py-2.5 rounded-full bg-[#18181B] text-white font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
-          >
-            {tugasUploading ? 'Mengunggah...' : 'Publikasikan Tugas'}
-          </button>
-        </form>
+          <Plus className="w-3.5 h-3.5" /> Buat Tugas Baru
+        </button>
       </div>
 
-      <div className="lg:col-span-7 space-y-4">
-        <select
-          value={selectedTugasId}
-          onChange={(e) => setSelectedTugasId(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-xl bg-white border border-zinc-300 text-xs font-bold"
-        >
+      <LecturerCreateTugasModal
+        open={createModalOpen}
+        kelasId={kelasId}
+        sesiList={sesiList}
+        onClose={() => setCreateModalOpen(false)}
+        onError={setError}
+        onNotice={setNotice}
+        onCreated={loadTugas}
+      />
+
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={selectedTugasId}
+            onChange={(e) => setSelectedTugasId(e.target.value)}
+            className="flex-1 min-w-[240px] px-4 py-2.5 rounded-xl bg-white border border-zinc-300 text-xs font-bold"
+          >
           <option value="">-- Pilih Tugas untuk Dikoreksi --</option>
           {tugasList.map((t) => {
             const sesi = sesiList.find((s) => s.id === t.sesiId);
@@ -241,6 +148,22 @@ export function LecturerTugasSection() {
             );
           })}
         </select>
+        {submissions.length > 0 && (
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={subSearch}
+              onChange={(e) => {
+                setSubSearch(e.target.value);
+                setSubPage(1);
+              }}
+              placeholder="Cari nama / NIM..."
+              className="pl-8 pr-3 py-2.5 rounded-xl bg-white border border-zinc-300 text-xs w-56"
+            />
+          </div>
+        )}
+        </div>
 
         {selectedTugas && (
           <div className="bg-[#F7F5F0] border border-zinc-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -267,10 +190,11 @@ export function LecturerTugasSection() {
           </div>
         )}
 
-        {submissions.length === 0 ? (
+        {filteredSubmissions.length === 0 ? (
           <p className="text-xs text-zinc-500">Belum ada tugas yang dikumpulkan mahasiswa.</p>
         ) : (
-          submissions.map((sub) => (
+          <div className="space-y-3">
+            {pagedSubmissions.map((sub) => (
             <div
               key={sub.id}
               className="bg-white border border-zinc-200 rounded-2xl p-4 space-y-3 text-xs"
@@ -346,14 +270,22 @@ export function LecturerTugasSection() {
                 />
                 <button
                   type="button"
+                  disabled={gradingId === sub.id}
                   onClick={() => void handleGradeSubmission(sub)}
-                  className="px-4 py-1.5 rounded-full bg-[#18181B] text-white font-mono font-bold uppercase cursor-pointer"
+                  className="px-4 py-1.5 rounded-full bg-[#18181B] text-white font-mono font-bold uppercase cursor-pointer disabled:opacity-50"
                 >
-                  Simpan Nilai
+                  {gradingId === sub.id ? 'Menyimpan...' : 'Simpan Nilai'}
                 </button>
               </div>
             </div>
-          ))
+          ))}
+            <PortalPaginationBar
+              page={subPage}
+              pageSize={subPageSize}
+              totalItems={filteredSubmissions.length}
+              onPageChange={setSubPage}
+            />
+          </div>
         )}
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { ExternalLink, Hand, Mic, MicOff, PhoneOff, Radio, Video, VideoOff } from 'lucide-react';
 import { useState } from 'react';
+import { formatLiveStatus } from '../../../lib/uiLabels';
 import { useStudentClassContext } from '../StudentClassLayout';
 
 export function StudentOnlineClassSection() {
@@ -69,10 +70,9 @@ export function StudentOnlineClassSection() {
                   <div className="space-y-1">
                     <div className="font-bold text-sm text-[#18181B]">{ls.judul}</div>
                     <div className="font-mono text-[10px] uppercase text-zinc-500 flex flex-wrap items-center gap-2">
-                      <span>Status: {ls.status}</span>
-                      <span>Room: {ls.roomName}</span>
+                      <span>Status: {formatLiveStatus(ls.status)}</span>
                       {ls.externalJoinUrl && (
-                        <span className="text-emerald-700 font-bold">Mode Fallback Eksternal Siap</span>
+                        <span className="text-emerald-700 font-bold">Tautan Meeting Eksternal Siap</span>
                       )}
                     </div>
                   </div>

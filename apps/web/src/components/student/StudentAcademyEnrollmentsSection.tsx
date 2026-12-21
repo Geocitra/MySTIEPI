@@ -2,6 +2,11 @@ import { FileCheck2 } from 'lucide-react';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import { Link } from 'react-router-dom';
 import type { MyCertificateItem, MyEnrollmentItem } from '../../lib/studentApi';
+import {
+  formatAcademyCategory,
+  formatAssessorStatus,
+  formatDeliveryMode,
+} from '../../lib/uiLabels';
 
 interface StudentAcademyEnrollmentsSectionProps {
   enrollments: MyEnrollmentItem[];
@@ -57,7 +62,8 @@ export function StudentAcademyEnrollmentsSection({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#F7F5F0]">
-                    {enr.skema.kodeSkema} • {enr.skema.programKind} • {enr.skema.deliveryMode}
+                    {enr.skema.kodeSkema} • {formatAcademyCategory(enr.skema.programKind)} •{' '}
+                    {formatDeliveryMode(enr.skema.deliveryMode)}
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {issuedCert && (
@@ -213,7 +219,7 @@ export function StudentAcademyEnrollmentsSection({
                         Pra-Asesmen APL-01/02
                       </span>
                       <span className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
-                        {enr.praAsesmenStatus}
+                        {formatAssessorStatus(enr.praAsesmenStatus)}
                       </span>
                     </div>
                     {enr.praAsesmenNote && (
@@ -248,9 +254,9 @@ export function StudentAcademyEnrollmentsSection({
                         <button
                           type="submit"
                           disabled={busySkemaId === enr.id}
-                          className="px-3.5 py-1.5 rounded-full bg-[#18181B] text-white font-mono text-[10px] font-bold uppercase cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-[#18181B] text-white font-mono text-[10px] font-bold uppercase cursor-pointer disabled:opacity-50"
                         >
-                          Ajukan Pra-Asesmen
+                          {busySkemaId === enr.id ? 'Mengajukan...' : 'Ajukan Pra-Asesmen'}
                         </button>
                       </form>
                     )}

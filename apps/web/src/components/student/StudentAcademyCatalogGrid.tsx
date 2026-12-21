@@ -1,6 +1,7 @@
 import { Calendar, CheckCircle2, Clock, Lock, MapPin } from 'lucide-react';
 import type { SkemaSertifikasiItem } from '../../lib/api';
 import type { MyEnrollmentItem } from '../../lib/studentApi';
+import { formatDeliveryMode, formatTargetAudience } from '../../lib/uiLabels';
 
 interface StudentAcademyCatalogGridProps {
   skemas: SkemaSertifikasiItem[];
@@ -47,10 +48,10 @@ export function StudentAcademyCatalogGrid({
                   {s.kodeSkema}
                 </span>
                 <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-red-50 text-[#DC171F]">
-                  {s.deliveryMode}
+                  {formatDeliveryMode(s.deliveryMode)}
                 </span>
                 <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-700">
-                  {s.targetAudience}
+                  {formatTargetAudience(s.targetAudience)}
                 </span>
                 {isClosed && (
                   <span className="font-mono text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-zinc-200 text-zinc-700">

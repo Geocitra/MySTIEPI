@@ -1,5 +1,6 @@
-import { Calendar, Megaphone } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Calendar, Megaphone, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { PortalPaginationBar } from '../../components/ui/PortalPaginationBar';
 import { AcademicCalendarWidget } from '../../components/academic/AcademicCalendarWidget';
 import {
   studentApi,
@@ -13,6 +14,18 @@ export function StudentPengumumanPage() {
   const [selectedPeriod, setSelectedPeriod] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
+
+  const filteredAnnouncements = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return announcements;
+    return announcements.filter(
+      (a) => a.judul.toLowerCase().includes(q) || a.konten.toLowerCase().includes(q)
+    );
+  }, [announcements, search]);
+  const pagedAnnouncements = filteredAnnouncements.slice((page - 1) * pageSize, page * pageSize);
 
   useEffect(() => {
     setLoading(true);
@@ -33,7 +46,7 @@ export function StudentPengumumanPage() {
   }, [selectedPeriod]);
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <section className="max-w-7xl mx-auto px-4 sm:px-5 py-4 sm:py-5 space-y-4">
       <div>
         <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#DC171F]">
           DASHBOARD // PENGUMUMAN &amp; KALENDER
@@ -55,20 +68,40 @@ export function StudentPengumumanPage() {
 
       {/* Card 1: Daftar Pengumuman */}
       <div className="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 pb-3 border-b border-zinc-200">
-          <Megaphone className="w-4 h-4 text-[#DC171F]" />
-          <h2 className="font-display font-extrabold text-base text-[#18181B]">Pengumuman</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-200">
+          <div className="flex items-center gap-2">
+            <Megaphone className="w-4 h-4 text-[#DC171F]" />
+            <h2 className="font-display font-extrabold text-base text-[#18181B]">
+              Pengumuman ({filteredAnnouncements.length})
+            </h2>
+          </div>
+          {announcements.length > 0 && (
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Cari pengumuman..."
+                className="pl-8 pr-3 py-1.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs w-48"
+              />
+            </div>
+          )}
         </div>
 
         {loading && announcements.length === 0 ? (
           <div className="text-xs text-zinc-500 py-4">Memuat pengumuman...</div>
-        ) : announcements.length === 0 ? (
+        ) : filteredAnnouncements.length === 0 ? (
           <div className="text-xs text-zinc-500 py-6 text-center bg-zinc-50 rounded-xl border border-dashed border-zinc-200">
             Belum ada Pengumuman
           </div>
         ) : (
-          <div className="divide-y divide-zinc-100">
-            {announcements.map((a) => (
+          <>
+            <div className="divide-y divide-zinc-100">
+              {pagedAnnouncements.map((a) => (
               <article key={a.id} className="py-3.5 first:pt-0 last:pb-0 space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display font-bold text-sm text-[#18181B]">{a.judul}</h3>
@@ -85,7 +118,14 @@ export function StudentPengumumanPage() {
                 </p>
               </article>
             ))}
-          </div>
+            </div>
+            <PortalPaginationBar
+              page={page}
+              pageSize={pageSize}
+              totalItems={filteredAnnouncements.length}
+              onPageChange={setPage}
+            />
+          </>
         )}
       </div>
 

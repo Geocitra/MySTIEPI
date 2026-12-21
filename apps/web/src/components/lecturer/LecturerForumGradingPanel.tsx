@@ -1,10 +1,11 @@
-import { Lock, Save, Star } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { Lock, Save, Search, Star } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toLocalInputValue } from '../../lib/dateTime';
 import {
   lecturerApi,
   type DiscussionGradingParticipantsResponse,
 } from '../../lib/lecturerApi';
+import { PortalPaginationBar } from '../ui/PortalPaginationBar';
 
 interface LecturerForumGradingPanelProps {
   kelasId: string;
@@ -29,6 +30,20 @@ export function LecturerForumGradingPanel({
   const [loading, setLoading] = useState(true);
   const [savingScores, setSavingScores] = useState(false);
   const [savingDeadline, setSavingDeadline] = useState(false);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
+  const filteredParticipants = useMemo(() => {
+    const list = data?.participants ?? [];
+    const q = search.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (p) => p.nama_lengkap.toLowerCase().includes(q) || p.nim.toLowerCase().includes(q)
+    );
+  }, [data, search]);
+
+  const pagedParticipants = filteredParticipants.slice((page - 1) * pageSize, page * pageSize);
 
   const loadPanel = useCallback(async () => {
     if (!discussionId) return;
@@ -148,6 +163,21 @@ export function LecturerForumGradingPanel({
         <div className="p-4 text-xs text-zinc-500">Belum ada mahasiswa terdaftar di kelas ini.</div>
       ) : (
         <div className="space-y-3">
+          <div className="flex justify-end">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Cari NIM / nama..."
+                className="pl-8 pr-3 py-1.5 rounded-xl bg-[#F7F5F0] border border-zinc-300 text-xs w-48"
+              />
+            </div>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-[#F7F5F0] font-mono text-[10px] uppercase text-zinc-600">
@@ -160,7 +190,7 @@ export function LecturerForumGradingPanel({
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200">
-                {data.participants.map((p) => {
+                {pagedParticipants.map((p) => {
                   const draft = scoresDraft[p.enrollment_id] ?? { nilai: '', feedback: '' };
                   return (
                     <tr key={p.enrollment_id}>
@@ -218,6 +248,13 @@ export function LecturerForumGradingPanel({
               </tbody>
             </table>
           </div>
+
+          <PortalPaginationBar
+            page={page}
+            pageSize={pageSize}
+            totalItems={filteredParticipants.length}
+            onPageChange={setPage}
+          />
 
           <div className="flex justify-end">
             <button

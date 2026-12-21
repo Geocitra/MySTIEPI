@@ -1,6 +1,6 @@
 import { CheckCircle2, CreditCard, Receipt, Search, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AdminPaginationBar } from '../../components/admin/AdminPaginationBar';
+import { PortalPaginationBar } from '../../components/ui/PortalPaginationBar';
 import { PaymentModal, type PaymentModalData } from '../../components/billing/PaymentModal';
 import { useAuth } from '../../context/AuthContext';
 import { studentApi, type StudentBillingSummary } from '../../lib/studentApi';
@@ -38,16 +38,28 @@ export function StudentBillingPage() {
 
   const filteredTx = useMemo(() => {
     const list = summary?.transactions ?? [];
-    if (statusFilter === 'ALL') return list;
-    if (statusFilter === 'pending') return list.filter((t) => t.status === 'pending');
-    if (statusFilter === 'settlement') return list.filter((t) => t.status === 'settlement');
-    return list.filter((t) => t.status !== 'pending' && t.status !== 'settlement');
-  }, [summary, statusFilter]);
+    const byStatus =
+      statusFilter === 'ALL'
+        ? list
+        : statusFilter === 'pending'
+          ? list.filter((t) => t.status === 'pending')
+          : statusFilter === 'settlement'
+            ? list.filter((t) => t.status === 'settlement')
+            : list.filter((t) => t.status !== 'pending' && t.status !== 'settlement');
+    const q = search.trim().toLowerCase();
+    if (!q) return byStatus;
+    return byStatus.filter(
+      (tx) =>
+        tx.orderId.toLowerCase().includes(q) ||
+        (tx.billingTitle ?? '').toLowerCase().includes(q) ||
+        formatTransactionItemType(tx.itemType).toLowerCase().includes(q)
+    );
+  }, [summary, statusFilter, search]);
 
   if (!user) return null;
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6">
+    <section className="max-w-7xl mx-auto px-4 sm:px-5 py-4 sm:py-5 space-y-4">
       <div>
         <div className="font-mono text-[11px] font-bold uppercase text-[#DC171F]">
           REGISTRASI // INFO BILLING &amp; PEMBAYARAN
@@ -196,15 +208,6 @@ export function StudentBillingPage() {
                   </tr>
                 ) : (
                   filteredTx
-                    .filter((tx) => {
-                      const q = search.trim().toLowerCase();
-                      if (!q) return true;
-                      return (
-                        tx.orderId.toLowerCase().includes(q) ||
-                        (tx.billingTitle ?? '').toLowerCase().includes(q) ||
-                        formatTransactionItemType(tx.itemType).toLowerCase().includes(q)
-                      );
-                    })
                     .slice((page - 1) * pageSize, page * pageSize)
                     .map((tx, idx) => (
                     <tr key={tx.id}>
@@ -257,7 +260,9 @@ export function StudentBillingPage() {
                                 transactionId: tx.id,
                                 orderId: tx.orderId,
                                 amount: Number(tx.amount),
-                                itemName: tx.billingTitle ?? `${tx.itemType} — ${tx.orderId}`,
+                                itemName:
+                                  tx.billingTitle ??
+                                  `${formatTransactionItemType(tx.itemType)} — ${tx.orderId}`,
                               })
                             }
                             className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#DC171F] text-white font-mono text-[10px] font-bold uppercase cursor-pointer hover:bg-red-700"
@@ -278,20 +283,10 @@ export function StudentBillingPage() {
           </div>
         )}
         <div className="px-4 pb-4">
-          <AdminPaginationBar
+          <PortalPaginationBar
             page={page}
             pageSize={pageSize}
-            totalItems={
-              filteredTx.filter((tx) => {
-                const q = search.trim().toLowerCase();
-                if (!q) return true;
-                return (
-                  tx.orderId.toLowerCase().includes(q) ||
-                  (tx.billingTitle ?? '').toLowerCase().includes(q) ||
-                  formatTransactionItemType(tx.itemType).toLowerCase().includes(q)
-                );
-              }).length
-            }
+            totalItems={filteredTx.length}
             onPageChange={setPage}
           />
         </div>

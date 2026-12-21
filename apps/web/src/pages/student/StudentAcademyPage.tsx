@@ -47,16 +47,23 @@ export function StudentAcademyPage() {
     setLoading(true);
     setError(null);
     try {
+      const warnings: string[] = [];
       const [sRes, cRes, eRes, fRes] = await Promise.all([
         studentApi.listSkemas(),
         studentApi.listMyCertificates(),
-        studentApi.listMyEnrollments().catch(() => ({ data: [] as MyEnrollmentItem[] })),
+        studentApi.listMyEnrollments().catch((err: unknown) => {
+          warnings.push(err instanceof Error ? err.message : 'Daftar pendaftaran gagal dimuat');
+          return { data: [] as MyEnrollmentItem[] };
+        }),
         isMahasiswa ? studentApi.getFourAssetsMe() : Promise.resolve(null),
       ]);
       setSkemas(sRes.data);
       setCertificates(cRes.data);
       setEnrollments(eRes.data);
       if (fRes) setFourAssets(fRes.data);
+      if (warnings.length > 0) {
+        setError(`Sebagian data Academy belum dapat dimuat: ${warnings.join(' • ')}`);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat data STIEPI Academy & LSP');
     } finally {

@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { lecturerApi } from '../../lib/lecturerApi';
+import { formatDeliveryMode } from '../../lib/uiLabels';
 import {
   studentApi,
   type AnnouncementItem,
@@ -133,37 +134,27 @@ export function ElearningDashboardPage() {
   }, [lecturerClasses, searchQuery]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6">
-      {/* Header Banner */}
-      <div className="rounded-3xl bg-[#18181B] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#CCFF00]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-5 py-4 sm:py-5 space-y-4">
+      {/* Compact Workspace Header */}
+      <div className="rounded-2xl bg-white border border-zinc-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-0.5 min-w-0">
+          <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#DC171F]">
             <BookOpen className="w-3.5 h-3.5" /> Dasbor E-Learning &amp; Tutorial Online
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
+          <h1 className="font-display text-lg sm:text-xl font-extrabold uppercase tracking-tight text-[#18181B]">
             Ikhtisar Kelas ({isLecturer ? lecturerClasses.length : enrollments.length})
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-            Ruang belajar terfokus untuk akses Sesi 1–8, presensi kehadiran, forum diskusi, tugas,
-            live Tuweb, dan rekap progres nilai kelas. Untuk administrasi KRS, Billing, KTPU, atau
-            LKAM silakan kembali ke Portal MySTIEPI.
+          <p className="text-xs text-zinc-500">
+            Kelola pertemuan, materi, presensi, diskusi, tugas, dan nilai kelas secara terfokus.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#18181B] px-4 py-2.5 font-mono text-xs font-bold uppercase hover:bg-zinc-200 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Portal MySTIEPI
-          </Link>
-          <Link
-            to="/perpustakaan"
-            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-600 bg-zinc-900 text-white px-4 py-2.5 font-mono text-xs font-bold uppercase hover:bg-zinc-800 transition-colors"
-          >
-            Perpustakaan Digital
-          </Link>
-        </div>
+        <Link
+          to="/dashboard"
+          className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-[#F7F5F0] text-[#18181B] px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase hover:bg-zinc-200 transition-colors shrink-0"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Portal MySTIEPI
+        </Link>
       </div>
 
       {/* Pengumuman Pelaksanaan Tuton */}
@@ -362,7 +353,7 @@ export function ElearningDashboardPage() {
                         <CalendarClock className="w-3 h-3" />
                         {item.kelas.hari
                           ? `${item.kelas.hari} ${item.kelas.jamMulai ?? ''}`
-                          : item.kelas.metodePembelajaran ?? 'Tuton Asinkron'}
+                          : formatDeliveryMode(item.kelas.metodePembelajaran)}
                       </span>
                       {metrics && metrics.pendingTasks > 0 && (
                         <span className="font-bold text-amber-700">

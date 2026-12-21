@@ -1264,7 +1264,9 @@ describe('MySTIEPI Headless UI Smoke Tests (jsdom)', () => {
     const initBtn = await screen.findByRole('button', {
       name: /Inisialisasi Template Tuton \(0–8\)/i,
     });
+    fireEvent.click(screen.getByRole('button', { name: /Unggah Bahan Ajar/i }));
     expect(screen.getByLabelText('Pilih Sesi Perkuliahan')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup dialog' }));
     fireEvent.click(initBtn);
     await waitFor(() => expect(initTemplateCalled).toBe(true));
     expect(await screen.findByText(/9 sesi & 5 forum diskusi dibuat/i)).toBeInTheDocument();
@@ -1573,8 +1575,10 @@ describe('MySTIEPI Headless UI Smoke Tests (jsdom)', () => {
       />
     );
 
+    fireEvent.click(await screen.findByRole('button', { name: /2\. Bank Soal MK/i }));
     expect(await screen.findByText(/Apa definisi Return on Assets \(ROA\)\?/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Hapus soal 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yakin?' }));
 
     await waitFor(() =>
       expect(onNotice).toHaveBeenCalledWith(expect.stringMatching(/diarsipkan \(soft-archive\)/i))
