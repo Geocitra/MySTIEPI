@@ -11,6 +11,7 @@ export const ALLOWED_STORAGE_CATEGORIES = [
   'tugas',
   'dispensasi',
   'pmb',
+  'ticket',
   'mahasiswa-docs',
   'chat',
   'avatar',
@@ -56,6 +57,12 @@ export const STORAGE_POLICIES: Record<StorageCategory, StorageCategoryPolicy> = 
     publicDownload: false,
     uploadRoles: USER_ROLES,
     downloadRoles: [...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN],
+  },
+  ticket: {
+    publicUpload: true,
+    publicDownload: false,
+    uploadRoles: USER_ROLES,
+    downloadRoles: [...ROLE_GROUPS.LSP_ADMIN, ...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN],
   },
   'mahasiswa-docs': {
     publicUpload: false,

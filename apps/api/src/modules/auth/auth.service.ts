@@ -185,34 +185,52 @@ export async function refreshSession(
   }
 
   const tokenHash = hashToken(rawRefreshToken);
-  const stored = await prisma.refreshToken.findUnique({
-    where: { tokenHash },
-    include: {
-      user: {
-        select: { id: true, primaryRole: true, isActive: true },
+
+  return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const stored = await tx.refreshToken.findUnique({
+      where: { tokenHash },
+      include: {
+        user: {
+          select: { id: true, primaryRole: true, isActive: true },
+        },
       },
-    },
-  });
+    });
 
-  if (!stored || stored.revokedAt !== null || stored.expiresAt < new Date()) {
-    throw new AppError(401, ERROR_CODES.TOKEN_EXPIRED, 'Refresh token sudah tidak berlaku');
-  }
+    if (!stored || stored.expiresAt < new Date()) {
+      throw new AppError(401, ERROR_CODES.TOKEN_EXPIRED, 'Refresh token sudah tidak berlaku');
+    }
 
-  if (!stored.user.isActive) {
-    throw new AppError(403, ERROR_CODES.ACCOUNT_INACTIVE, 'Akun Anda sedang dinonaktifkan');
-  }
+    if (stored.revokedAt !== null) {
+      await tx.refreshToken.updateMany({
+        where: { userId: stored.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      throw new AppError(401, ERROR_CODES.TOKEN_EXPIRED, 'Refresh token sudah tidak berlaku');
+    }
 
-  const { pair, refreshExpiresAt } = signTokenPair(
-    stored.user.id,
-    stored.user.primaryRole as UserRole
-  );
+    if (!stored.user.isActive) {
+      throw new AppError(403, ERROR_CODES.ACCOUNT_INACTIVE, 'Akun Anda sedang dinonaktifkan');
+    }
 
-  await prisma.$transaction([
-    prisma.refreshToken.update({
-      where: { id: stored.id },
+    const rotated = await tx.refreshToken.updateMany({
+      where: { id: stored.id, revokedAt: null },
       data: { revokedAt: new Date() },
-    }),
-    prisma.refreshToken.create({
+    });
+
+    if (rotated.count !== 1) {
+      await tx.refreshToken.updateMany({
+        where: { userId: stored.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      throw new AppError(401, ERROR_CODES.TOKEN_EXPIRED, 'Refresh token sudah tidak berlaku');
+    }
+
+    const { pair, refreshExpiresAt } = signTokenPair(
+      stored.user.id,
+      stored.user.primaryRole as UserRole
+    );
+
+    await tx.refreshToken.create({
       data: {
         userId: stored.user.id,
         tokenHash: hashToken(pair.refreshToken),
@@ -220,10 +238,10 @@ export async function refreshSession(
         ipAddress: meta.ipAddress ?? null,
         expiresAt: refreshExpiresAt,
       },
-    }),
-  ]);
+    });
 
-  return pair;
+    return pair;
+  });
 }
 
 export async function logout(rawRefreshToken?: string): Promise<void> {

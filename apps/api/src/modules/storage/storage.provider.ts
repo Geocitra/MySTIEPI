@@ -173,20 +173,33 @@ export class S3StorageProvider implements StorageProvider {
 
   async listObjects(prefix = ''): Promise<StoredObjectInfo[]> {
     const safePrefix = prefix ? normalizeObjectKey(prefix) : undefined;
-    const output = await this.client.send(
-      new ListObjectsV2Command({
-        Bucket: this.bucket,
-        ...(safePrefix ? { Prefix: safePrefix } : {}),
-      })
-    );
-    return (output.Contents ?? [])
-      .filter((item): item is { Key: string; LastModified?: Date } => Boolean(item.Key))
-      .map((item) => ({
-        key: item.Key,
-        lastModifiedMs: item.LastModified ? item.LastModified.getTime() : 0,
-      }));
+    const results: StoredObjectInfo[] = [];
+    let continuationToken: string | undefined;
+
+    do {
+      const output = await this.client.send(
+        new ListObjectsV2Command({
+          Bucket: this.bucket,
+          ...(safePrefix ? { Prefix: safePrefix } : {}),
+          ...(continuationToken ? { ContinuationToken: continuationToken } : {}),
+        })
+      );
+      for (const item of output.Contents ?? []) {
+        if (item.Key) {
+          results.push({
+            key: item.Key,
+            lastModifiedMs: item.LastModified ? item.LastModified.getTime() : 0,
+          });
+        }
+      }
+      continuationToken = output.IsTruncated ? output.NextContinuationToken : undefined;
+    } while (continuationToken);
+
+    return results;
   }
 }
+
+let cachedS3Provider: S3StorageProvider | null = null;
 
 export function getStorageProvider(baseDir?: string): StorageProvider {
   if (!baseDir && env.STORAGE_PROVIDER === 's3') {
@@ -197,14 +210,17 @@ export function getStorageProvider(baseDir?: string): StorageProvider {
         'Konfigurasi S3 tidak lengkap (S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY wajib diisi saat STORAGE_PROVIDER=s3)'
       );
     }
-    return new S3StorageProvider({
-      bucket: env.S3_BUCKET,
-      region: env.S3_REGION,
-      endpoint: env.S3_ENDPOINT,
-      accessKeyId: env.S3_ACCESS_KEY_ID,
-      secretAccessKey: env.S3_SECRET_ACCESS_KEY,
-      forcePathStyle: env.S3_FORCE_PATH_STYLE,
-    });
+    if (!cachedS3Provider) {
+      cachedS3Provider = new S3StorageProvider({
+        bucket: env.S3_BUCKET,
+        region: env.S3_REGION,
+        endpoint: env.S3_ENDPOINT,
+        accessKeyId: env.S3_ACCESS_KEY_ID,
+        secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+        forcePathStyle: env.S3_FORCE_PATH_STYLE,
+      });
+    }
+    return cachedS3Provider;
   }
 
   return new LocalStorageProvider(baseDir);

@@ -4,6 +4,8 @@ export const TRANSACTION_ITEM_TYPES = [
   'CERTIFICATION',
   'ACADEMY_COURSE',
   'TUITION',
+  'PMB_REGISTRATION',
+  'PMB_REREGISTRATION',
 ] as const;
 export type TransactionItemType = (typeof TRANSACTION_ITEM_TYPES)[number];
 

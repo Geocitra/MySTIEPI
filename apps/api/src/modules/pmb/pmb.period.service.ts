@@ -173,7 +173,7 @@ export async function registerPmbApplicant(
       data: {
         orderId,
         userId: actorUser?.id ?? null,
-        itemType: 'TUITION',
+        itemType: 'PMB_REGISTRATION',
         itemId: period.id,
         billingTitle: `Pendaftaran PMB - ${period.namaGelombang}`,
         amount: biaya,

@@ -243,13 +243,17 @@ export async function confirmTransactionManual(
   ip?: string
 ) {
   const outcome = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    await tx.$executeRaw`SELECT id FROM transactions WHERE id = ${transactionId}::uuid FOR UPDATE`;
     const existing = await tx.transaction.findUnique({
       where: { id: transactionId },
     });
     if (!existing) {
       throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Transaksi tidak ditemukan');
     }
-    if (existing.itemType === 'TUITION' && !hasAnyRole(actorRole, ROLE_GROUPS.FINANCE_ADMIN)) {
+    if (
+      ['TUITION', 'PMB_REGISTRATION', 'PMB_REREGISTRATION'].includes(existing.itemType) &&
+      !hasAnyRole(actorRole, ROLE_GROUPS.FINANCE_ADMIN)
+    ) {
       throw new AppError(
         403,
         ERROR_CODES.FORBIDDEN,
@@ -300,6 +304,7 @@ export async function sandboxSettleTransaction(
   }
 
   const outcome = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    await tx.$executeRaw`SELECT id FROM transactions WHERE id = ${transactionId}::uuid FOR UPDATE`;
     const existing = await tx.transaction.findUnique({
       where: { id: transactionId },
     });
@@ -308,7 +313,11 @@ export async function sandboxSettleTransaction(
     }
     const isAdmin = hasAnyRole(actorRole, [...ROLE_GROUPS.FINANCE_ADMIN, 'admin_academy']);
     let isClaimedPmbOwner = false;
-    if (existing.userId === null && existing.itemType === 'TUITION' && existing.orderId.startsWith('PMB-')) {
+    const isPmbTx =
+      existing.itemType === 'PMB_REGISTRATION' ||
+      existing.itemType === 'PMB_REREGISTRATION' ||
+      (existing.itemType === 'TUITION' && existing.orderId.startsWith('PMB-'));
+    if (existing.userId === null && isPmbTx) {
       const pmb = await tx.pmbApplicant.findFirst({
         where: { transactionId: existing.id, userId: actorUserId },
         select: { id: true },
@@ -357,13 +366,18 @@ export async function sandboxSettlePublicPmbTransaction(orderId: string, ip?: st
   }
 
   const outcome = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    await tx.$executeRaw`SELECT id FROM transactions WHERE order_id = ${orderId} FOR UPDATE`;
     const existing = await tx.transaction.findUnique({
       where: { orderId },
     });
     if (!existing) {
       throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Transaksi PMB tidak ditemukan');
     }
-    if (existing.itemType !== 'TUITION' || !existing.orderId.startsWith('PMB-') || existing.userId !== null) {
+    const isPmbTx =
+      existing.itemType === 'PMB_REGISTRATION' ||
+      existing.itemType === 'PMB_REREGISTRATION' ||
+      (existing.itemType === 'TUITION' && existing.orderId.startsWith('PMB-'));
+    if (!isPmbTx || existing.userId !== null) {
       throw new AppError(
         403,
         ERROR_CODES.FORBIDDEN,

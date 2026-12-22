@@ -314,7 +314,7 @@ export function PpidPage() {
                 setUploadingFile(true);
                 setError(null);
                 publicApi
-                  .uploadPmbDocument(file)
+                  .uploadTicketAttachment(file)
                   .then((res) => setLampiranUrl(res.data.file_url))
                   .catch((err) =>
                     setError(err instanceof Error ? err.message : 'Gagal mengunggah lampiran')

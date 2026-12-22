@@ -96,7 +96,14 @@ export async function listExamAttempts(
   if (actorRole === 'dosen' && (!exam.kelas || exam.kelas.dosen.userId !== actorUserId)) {
     throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Anda bukan dosen pengampu ujian ini');
   }
-  if (actorRole === 'instruktur_asesor' && exam.skemaId) {
+  if (actorRole === 'instruktur_asesor') {
+    if (!exam.skemaId) {
+      throw new AppError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'Instruktur/Asesor tidak berwenang mengakses ujian akademik atau PMB'
+      );
+    }
     await assertSkemaAssessorAuthorized(exam.skemaId, actorUserId, actorRole);
   }
 
@@ -158,7 +165,14 @@ export async function getExamAttemptReviewDetail(
     if (!attempt.exam.kelas || attempt.exam.kelas.dosen.userId !== actorUserId) {
       throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Anda bukan dosen pengampu kelas ujian ini');
     }
-  } else if (actorRole === 'instruktur_asesor' && attempt.exam.skemaId) {
+  } else if (actorRole === 'instruktur_asesor') {
+    if (!attempt.exam.skemaId) {
+      throw new AppError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'Instruktur/Asesor tidak berwenang mengakses detail ujian akademik atau PMB'
+      );
+    }
     await assertSkemaAssessorAuthorized(attempt.exam.skemaId, actorUserId, actorRole);
   }
 
@@ -280,10 +294,14 @@ export async function deleteBankSoal(
   if (!soal) {
     throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Soal tidak ditemukan');
   }
-  if (
-    !hasAnyRole(actorRole, [...ROLE_GROUPS.LSP_ADMIN, ...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]) &&
-    soal.createdById !== actorUserId
-  ) {
+  const canDelete =
+    soal.createdById === actorUserId ||
+    (soal.skemaId
+      ? hasAnyRole(actorRole, ROLE_GROUPS.LSP_ADMIN)
+      : soal.pmbPeriodId
+        ? hasAnyRole(actorRole, [...ROLE_GROUPS.ACADEMIC_ADMIN, ...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN])
+        : hasAnyRole(actorRole, ROLE_GROUPS.ACADEMIC_ADMIN));
+  if (!canDelete) {
     throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Anda tidak berhak menghapus soal ini');
   }
 

@@ -2,6 +2,8 @@ import crypto from 'node:crypto';
 import { AccessToken } from 'livekit-server-sdk';
 import {
   ERROR_CODES,
+  hasAnyRole,
+  ROLE_GROUPS,
   type CreateLiveSessionInput,
   type EndLiveSessionInput,
   type UserRole,
@@ -90,7 +92,7 @@ export async function joinLiveSession(
 
   let isHost = false;
 
-  if (actorRole === 'admin_akademik') {
+  if (hasAnyRole(actorRole, ROLE_GROUPS.ACADEMIC_ADMIN)) {
     isHost = true;
   } else if (actorRole === 'dosen') {
     if (session.kelas.dosen.userId !== actorUserId) {

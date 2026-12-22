@@ -103,7 +103,7 @@ export const publicApi = {
         }>;
       }>
     >(`/public-docs/library${qs ? `?${qs}` : ''}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      auth: Boolean(token),
     }).catch(() => null);
   },
   openLibraryMaterial: (id: string) =>
@@ -133,8 +133,18 @@ export const publicApi = {
   createTicket: (payload: CreateTicketInput) =>
     apiRequest<{ id: string; ticketNumber: string; status: string }>('/tickets', {
       method: 'POST',
+      auth: Boolean(getAccessToken()),
       body: JSON.stringify(payload),
     }),
+  uploadTicketAttachment: (file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return apiRequest<{ file_url: string; sha256: string }>('/storage/upload/ticket', {
+      method: 'POST',
+      auth: Boolean(getAccessToken()),
+      body: fd,
+    });
+  },
   trackTicket: (ticketNumber: string) =>
     apiRequest<PublicTicketTrackResult>(`/tickets/track/${encodeURIComponent(ticketNumber)}`),
   verifyCertificate: (token: string) =>

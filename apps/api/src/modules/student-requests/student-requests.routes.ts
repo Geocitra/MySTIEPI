@@ -1,4 +1,5 @@
 import { Router, type Request, type Response } from 'express';
+import { z } from 'zod';
 import {
   CreateDataChangeRequestSchema,
   ERROR_CODES,
@@ -19,11 +20,21 @@ const router = Router();
 
 router.use(requireAuth);
 
-router.get('/', requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]), async (req: Request, res: Response) => {
-  const status = typeof req.query.status === 'string' ? (req.query.status as DataChangeStatus) : undefined;
-  const data = await studentReqService.listAllDataChangeRequests(status);
-  return sendSuccess(res, { message: 'Daftar pengajuan perubahan data mahasiswa', data });
+const ListRequestsQuerySchema = z.object({
+  status: z.enum(['pending', 'approved', 'rejected']).optional(),
 });
+
+router.get(
+  '/',
+  requireRole([...ROLE_GROUPS.STUDENT_AFFAIRS_ADMIN]),
+  validateRequest({ query: ListRequestsQuerySchema }),
+  async (req: Request, res: Response) => {
+    const status =
+      typeof req.query.status === 'string' ? (req.query.status as DataChangeStatus) : undefined;
+    const data = await studentReqService.listAllDataChangeRequests(status);
+    return sendSuccess(res, { message: 'Daftar pengajuan perubahan data mahasiswa', data });
+  }
+);
 
 router.get('/me', requireRole(['mahasiswa']), async (req: Request, res: Response) => {
   if (!req.user) throw new AppError(401, ERROR_CODES.UNAUTHORIZED, 'Autentikasi diperlukan');

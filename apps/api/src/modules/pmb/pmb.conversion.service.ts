@@ -56,7 +56,7 @@ export async function checkoutReRegistration(
       data: {
         orderId,
         userId: actorUserId,
-        itemType: 'TUITION',
+        itemType: 'PMB_REREGISTRATION',
         itemId: applicant.periodId,
         billingTitle: `Daftar Ulang PMB - ${applicant.period.namaGelombang}`,
         dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),

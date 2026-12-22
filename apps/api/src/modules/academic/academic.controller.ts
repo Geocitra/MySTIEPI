@@ -1,6 +1,8 @@
 import type { Request, Response } from 'express';
 import {
   ERROR_CODES,
+  hasAnyRole,
+  ROLE_GROUPS,
   type CreateAcademicCalendarEventInput,
   type CreateAnnouncementInput,
   type CreateKelasKuliahInput,
@@ -154,7 +156,8 @@ export async function listKelasKuliahsController(req: Request, res: Response): P
   const taId =
     typeof req.query.tahun_akademik_id === 'string' ? req.query.tahun_akademik_id : undefined;
   const prodiId = typeof req.query.prodi_id === 'string' ? req.query.prodi_id : undefined;
-  const includeInactive = req.query.include_inactive === 'true' && actor.role === 'admin_akademik';
+  const includeInactive =
+    req.query.include_inactive === 'true' && hasAnyRole(actor.role, ROLE_GROUPS.ACADEMIC_ADMIN);
   const data = await academicService.listKelasKuliahs({
     tahunAkademikId: taId,
     prodiId,
@@ -309,7 +312,8 @@ export async function acceptTataTertibController(req: Request, res: Response): P
 export async function listCalendarEventsController(req: Request, res: Response): Promise<Response> {
   const tahunAkademikId =
     typeof req.query.tahun_akademik_id === 'string' ? req.query.tahun_akademik_id : undefined;
-  const includeDraft = req.user?.role === 'admin_akademik' && req.query.include_draft === 'true';
+  const includeDraft =
+    hasAnyRole(req.user?.role, ROLE_GROUPS.ACADEMIC_ADMIN) && req.query.include_draft === 'true';
   const data = await academicService.listAcademicCalendarEvents(tahunAkademikId, includeDraft);
   return sendSuccess(res, { message: 'Kalender akademik berhasil dimuat', data });
 }

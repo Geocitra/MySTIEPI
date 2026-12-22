@@ -52,6 +52,7 @@ export async function updateUserStatusController(req: Request, res: Response): P
     req.params.id as string,
     req.body as UpdateUserStatusInput,
     actor.id,
+    actor.role,
     req.ip
   );
   return sendSuccess(res, { message: 'Status pengguna diperbarui', data });

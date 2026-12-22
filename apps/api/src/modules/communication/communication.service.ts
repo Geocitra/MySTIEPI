@@ -1,5 +1,7 @@
 import {
   ERROR_CODES,
+  hasAnyRole,
+  ROLE_GROUPS,
   type CreateDiscussionInput,
   type SendChatMessageInput,
   type SendPrivateChatInput,
@@ -33,7 +35,7 @@ export async function canAccessDiscussion(
   });
 
   if (!discussion) return false;
-  if (userRole === 'admin_akademik') return true;
+  if (hasAnyRole(userRole, ROLE_GROUPS.ACADEMIC_ADMIN)) return true;
   if (userRole === 'dosen') return discussion.kelas.dosen.userId === userId;
   if (userRole === 'mahasiswa') {
     const enrolled = await prisma.enrollment.findFirst({
@@ -267,7 +269,7 @@ async function assertPrivateChatPermitted(senderId: string, peerId: string) {
     throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Penerima pesan tidak ditemukan atau non-aktif');
   }
 
-  const adminRoles = new Set(['admin_akademik', 'admin_academy']);
+  const adminRoles = new Set<string>(['super_admin', 'admin_akademik', 'admin_academy']);
   if ((sender && adminRoles.has(sender.primaryRole)) || adminRoles.has(recipient.primaryRole)) {
     return;
   }

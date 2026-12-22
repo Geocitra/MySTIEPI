@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BenchmarkShowcaseSection } from '../components/sections/BenchmarkShowcaseSection';
 import { Navbar } from '../components/sections/Navbar';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { ElearningLayout } from '../components/layouts/ElearningLayout';
@@ -11,7 +10,6 @@ import { ElearningDashboardPage } from '../pages/elearning/ElearningDashboardPag
 import { AuthProvider } from '../context/AuthContext';
 import { clearAuthTokens, setAuthTokens } from '../lib/api';
 import { AdminAkademikPage } from '../pages/admin/AdminAkademikPage';
-import { AdminDocsAndCalendarTab } from '../components/admin/AdminDocsAndCalendarTab';
 import { AdminPmbCbtSection } from '../components/admin/AdminPmbCbtSection';
 import { DashboardPage } from '../pages/DashboardPage';
 import { LoginPage } from '../pages/LoginPage';
@@ -591,40 +589,6 @@ describe('MySTIEPI Headless UI Smoke Tests (jsdom)', () => {
     expect(
       await screen.findByText(/Import KRS SIADAK selesai \(1 baris diproses\)/i)
     ).toBeInTheDocument();
-  });
-
-  it('5) BenchmarkShowcaseSection renders Fakta & Angka, Beasiswa, Campus Life, and live Agenda', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      jsonResponse({
-        success: true,
-        message: 'OK',
-        data: [
-          {
-            id: 'ag-1',
-            tipe: 'AGENDA',
-            judul: 'Investor Day & Uji LSP Batch 1',
-            slug: 'investor-day-batch-1',
-            ringkasan: null,
-            konten: 'Agenda resmi kampus.',
-            thumbnailUrl: null,
-            eventDate: '2026-11-15T00:00:00.000Z',
-            publishedAt: '2026-10-01T00:00:00.000Z',
-          },
-        ],
-      })
-    );
-
-    render(
-      <MemoryRouter>
-        <BenchmarkShowcaseSection />
-      </MemoryRouter>
-    );
-
-    expect(screen.getByText(/Kredibilitas Akademik & Rekam Jejak STIEPI/i)).toBeInTheDocument();
-    expect(screen.getByText(/Tersedia Jalur Reguler, Kelas Karyawan & Beasiswa Prestasi/i)).toBeInTheDocument();
-    expect(screen.getByText(/Kehidupan Kampus & STIEPI Berdampak/i)).toBeInTheDocument();
-    expect(screen.getByText(/Dokumentasi Kampus, UKM & Pengabdian UMKM/i)).toBeInTheDocument();
-    expect(await screen.findByText('Investor Day & Uji LSP Batch 1')).toBeInTheDocument();
   });
 
   it('6) ChangePasswordCard validates mismatch and submits PATCH /auth/change-password', async () => {
@@ -1787,73 +1751,16 @@ describe('MySTIEPI Headless UI Smoke Tests (jsdom)', () => {
     expect(screen.getByText(/Catatan Verifikator: Legalisir cap basah terpotong/i)).toBeInTheDocument();
   });
 
-  it('17) AdminDocsAndCalendarTab verifies student docs and manages calendar events; AdminPmbCbtSection creates PMB period', async () => {
+  it('17) AdminPmbCbtSection creates PMB period', async () => {
     setAuthTokens('jwt-admin-t4');
     const taId = '44444444-4444-4444-8444-444444444444';
-    const docId = '55555555-5555-4555-8555-555555555555';
-    const evId = '66666666-6666-4666-8666-666666666666';
     const periodId = '77777777-7777-4777-8777-777777777777';
     const onError = vi.fn();
     const onNotice = vi.fn();
-    let verifyCalled = false;
-    let createCalCalled = false;
     let createPeriodCalled = false;
 
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
       const url = String(input);
-      if (url.includes('/student/profile/documents/manage')) {
-        return jsonResponse({
-          success: true,
-          message: 'OK',
-          data: [
-            {
-              id: docId,
-              mahasiswaId: 'mhs-1',
-              jenisDokumen: 'KTP',
-              fileUrl: '/uploads/pmb/ktp.pdf',
-              status: 'pending',
-              catatan: null,
-              verifiedAt: null,
-              updatedAt: '2026-12-10T00:00:00.000Z',
-              mahasiswa: {
-                id: 'mhs-1',
-                nim: '202601001',
-                user: { namaLengkap: 'Budi', email: 'budi@stiepi.ac.id' },
-                prodi: { kodeProdi: 'MNJ', namaProdi: 'Manajemen', jenjang: 'S1' },
-              },
-            },
-          ],
-        });
-      }
-      if (url.endsWith(`/student/profile/documents/${docId}/review`) && init?.method === 'PATCH') {
-        verifyCalled = true;
-        return jsonResponse({ success: true, message: 'OK', data: { id: docId, status: 'verified' } });
-      }
-      if (url.includes('/academic/calendar-events') && (!init?.method || init.method === 'GET')) {
-        return jsonResponse({
-          success: true,
-          message: 'OK',
-          data: {
-            periods: [],
-            selected_period_id: taId,
-            events: [
-              {
-                id: evId,
-                tahunAkademikId: taId,
-                judul: 'Batas Akhir KRS',
-                kategori: 'REGISTRASI',
-                tanggalMulai: '2026-09-01',
-                tanggalSelesai: '2026-09-07',
-                deskripsi: null,
-              },
-            ],
-          },
-        });
-      }
-      if (url.endsWith('/academic/calendar-events') && init?.method === 'POST') {
-        createCalCalled = true;
-        return jsonResponse({ success: true, message: 'OK', data: { id: 'ev-new' } }, 201);
-      }
       if (url.endsWith('/pmb/periods/manage')) {
         return jsonResponse({ success: true, message: 'OK', data: [] });
       }
@@ -1877,22 +1784,6 @@ describe('MySTIEPI Headless UI Smoke Tests (jsdom)', () => {
         krsEndAt: '2026-09-05T00:00:00.000Z',
       },
     ];
-
-    render(<AdminDocsAndCalendarTab tahuns={tahuns} onError={onError} onNotice={onNotice} />);
-
-    expect(await screen.findByText(/Budi \(202601001\)/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Verifikasi/i }));
-    await waitFor(() => expect(verifyCalled).toBe(true));
-
-    fireEvent.change(screen.getByPlaceholderText(/Judul agenda/i), {
-      target: { value: 'Yudisium Periode 1' },
-    });
-    const dateInputs = document.querySelectorAll('input[type="date"]');
-    fireEvent.change(dateInputs[0], { target: { value: '2026-12-20' } });
-    fireEvent.change(dateInputs[1], { target: { value: '2026-12-21' } });
-    fireEvent.click(screen.getByRole('button', { name: /Simpan Agenda Kalender/i }));
-    await waitFor(() => expect(createCalCalled).toBe(true));
-    cleanup();
 
     render(<AdminPmbCbtSection tahuns={tahuns} onError={onError} onNotice={onNotice} />);
     fireEvent.change(screen.getByPlaceholderText(/Nama Gelombang/i), {

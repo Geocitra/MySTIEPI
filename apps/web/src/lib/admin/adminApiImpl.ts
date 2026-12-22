@@ -361,7 +361,7 @@ export const adminApi = {
     apiRequest<AdminExamAttemptItem[]>(`/exams/${examId}/attempts`, { auth: true }),
   reviewExamAttempt: (attemptId: string, payload: GradeAssessorAttemptInput) =>
     apiRequest<unknown>(`/exams/attempts/${attemptId}/review`, {
-      method: 'POST',
+      method: 'PATCH',
       auth: true,
       body: JSON.stringify(payload),
     }),

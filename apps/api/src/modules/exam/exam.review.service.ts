@@ -154,7 +154,14 @@ export async function reviewAssessorAttempt(
     if (!attempt.exam.kelas || attempt.exam.kelas.dosen.userId !== actorUserId) {
       throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Anda bukan dosen pengampu kelas ujian ini');
     }
-  } else if (actorRole === 'instruktur_asesor' && attempt.exam.skemaId) {
+  } else if (actorRole === 'instruktur_asesor') {
+    if (!attempt.exam.skemaId) {
+      throw new AppError(
+        403,
+        ERROR_CODES.FORBIDDEN,
+        'Instruktur/Asesor tidak berwenang menilai ujian akademik atau PMB'
+      );
+    }
     await assertSkemaAssessorAuthorized(attempt.exam.skemaId, actorUserId, actorRole);
   }
   if (attempt.status !== 'pending_assessor_review' && attempt.status !== 'submitted') {

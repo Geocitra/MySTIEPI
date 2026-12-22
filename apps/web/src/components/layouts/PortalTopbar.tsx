@@ -2,14 +2,16 @@ import type { UserRole } from '@mystiepi/shared';
 import {
   Bell,
   BookOpen,
+  BriefcaseBusiness,
   LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
   UserCheck,
 } from 'lucide-react';
-import type { RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
+import { authApi } from '../../lib/api';
 import type { AnnouncementItem } from '../../lib/studentApi';
 
 interface PortalTopbarProps {
@@ -38,6 +40,25 @@ export function PortalTopbar({
   onLogout,
 }: PortalTopbarProps) {
   const showElearningLauncher = userRole === 'mahasiswa' || userRole === 'dosen';
+  const showEntrepreneurshipLauncher =
+    userRole === 'mahasiswa' ||
+    userRole === 'dosen' ||
+    userRole === 'super_admin' ||
+    userRole === 'admin_kemahasiswaan';
+  const [ssoLaunching, setSsoLaunching] = useState(false);
+
+  const handleOpenEntrepreneurship = async () => {
+    if (ssoLaunching) return;
+    setSsoLaunching(true);
+    try {
+      const { data } = await authApi.issueSsoCode();
+      const baseUrl =
+        import.meta.env.VITE_ENTREPRENEURSHIP_WEB_URL?.trim() || 'http://localhost:5174';
+      window.location.href = `${baseUrl.replace(/\/+$/, '')}/auth/sso?code=${encodeURIComponent(data.code)}`;
+    } catch {
+      setSsoLaunching(false);
+    }
+  };
 
   return (
     <header className="print:hidden shrink-0 z-30 h-16 backdrop-blur border-b px-4 sm:px-6 flex items-center justify-between gap-4 bg-white/95 text-[#18181B] border-zinc-200">
@@ -82,6 +103,19 @@ export function PortalTopbar({
             <BookOpen className="w-3.5 h-3.5 text-[#CCFF00]" />
             <span>Buka E-Learning</span>
           </Link>
+        )}
+
+        {showEntrepreneurshipLauncher && (
+          <button
+            type="button"
+            onClick={handleOpenEntrepreneurship}
+            disabled={ssoLaunching}
+            className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-zinc-300 bg-white text-[#18181B] text-[11px] font-mono font-bold uppercase hover:bg-[#F7F5F0] transition-colors cursor-pointer disabled:opacity-60"
+            title="Masuk ke Portal Entrepreneurship (Business Lab 3E) via SSO"
+          >
+            <BriefcaseBusiness className="w-3.5 h-3.5 text-[#DC171F]" />
+            <span>{ssoLaunching ? 'Menghubungkan...' : 'Business Lab'}</span>
+          </button>
         )}
 
         <button

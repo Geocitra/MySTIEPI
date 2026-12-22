@@ -1,6 +1,8 @@
 import type { Prisma } from '@prisma/client';
 import {
   ERROR_CODES,
+  hasAnyRole,
+  ROLE_GROUPS,
   type CreateDispensasiInput,
   type DispensationStatus,
   type ReviewDispensasiInput,
@@ -137,7 +139,7 @@ export async function reviewDispensasi(
     throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Pengajuan dispensasi tidak ditemukan');
   }
 
-  if (existing.targetType === 'exam' && actorRole !== 'admin_akademik') {
+  if (existing.targetType === 'exam' && !hasAnyRole(actorRole, ROLE_GROUPS.ACADEMIC_ADMIN)) {
     throw new AppError(
       403,
       ERROR_CODES.FORBIDDEN,

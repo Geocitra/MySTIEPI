@@ -2,6 +2,8 @@ import type { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import {
   ERROR_CODES,
+  ROLE_GROUPS,
+  hasAnyRole,
   type AssignDosenPaInput,
   type CreateDosenInput,
   type CreateInstrukturAsesorInput,
@@ -10,6 +12,7 @@ import {
   type ListUsersQuery,
   type UpdateMahasiswaAcademicInput,
   type UpdateUserStatusInput,
+  type UserRole,
 } from '@mystiepi/shared';
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
@@ -194,6 +197,7 @@ export async function updateUserStatus(
   targetUserId: string,
   input: UpdateUserStatusInput,
   actorUserId: string,
+  actorRole: UserRole,
   ip?: string
 ) {
   if (targetUserId === actorUserId && input.is_active === false) {
@@ -201,6 +205,25 @@ export async function updateUserStatus(
       409,
       ERROR_CODES.CONFLICT,
       'Anda tidak dapat menonaktifkan akun Anda sendiri'
+    );
+  }
+
+  const targetUser = await prisma.user.findUnique({
+    where: { id: targetUserId },
+    select: { id: true, primaryRole: true },
+  });
+  if (!targetUser) {
+    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Pengguna tidak ditemukan');
+  }
+
+  if (
+    hasAnyRole(targetUser.primaryRole, ROLE_GROUPS.STAFF_ANY_ADMIN) &&
+    actorRole !== 'super_admin'
+  ) {
+    throw new AppError(
+      403,
+      ERROR_CODES.FORBIDDEN,
+      'Hanya Super Admin yang dapat mengubah status akun admin lain'
     );
   }
 

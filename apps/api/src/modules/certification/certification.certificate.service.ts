@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import crypto from 'node:crypto';
 import {
   ERROR_CODES,
@@ -13,7 +14,7 @@ import { AppError } from '../../shared/errors/AppError.js';
 import { recordActivityLog } from '../../shared/utils/audit.js';
 import { generateCertificatePdfBuffer } from '../../shared/utils/pdf.service.js';
 import { getMyLkam } from '../grading/grading.service.js';
-import { saveUploadedBuffer } from '../storage/storage.service.js';
+import { readStoredObjectBuffer, saveUploadedBuffer } from '../storage/storage.service.js';
 import { assertSkemaAssessorAuthorized } from './certification.skema.service.js';
 
 export async function issueCertificateForAttempt(
@@ -71,8 +72,39 @@ export async function issueCertificateForAttempt(
     .toUpperCase()}`;
   const verificationToken = crypto.randomUUID();
 
+  const createdOrExisting = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    await tx.$executeRaw`SELECT id FROM exam_attempts WHERE id = ${attempt.id}::uuid FOR UPDATE`;
+    const existingCert = await tx.certificate.findUnique({
+      where: { examAttemptId: attempt.id },
+    });
+    if (existingCert) {
+      return { cert: existingCert, alreadyExisted: true };
+    }
+
+    const created = await tx.certificate.create({
+      data: {
+        userId: attempt.userId,
+        skemaId: skema.id,
+        examAttemptId: attempt.id,
+        nomorSertifikat,
+        verificationToken,
+        certificateType: skema.certificateType,
+        issuerName: skema.issuerName,
+        status: 'active',
+        issuedAt: now,
+        expiredAt,
+        pdfUrl: null,
+      },
+    });
+    return { cert: created, alreadyExisted: false };
+  });
+
+  if (createdOrExisting.alreadyExisted) {
+    return createdOrExisting.cert;
+  }
+
   const pdfBuffer = await generateCertificatePdfBuffer({
-    nomorSertifikat,
+    nomorSertifikat: createdOrExisting.cert.nomorSertifikat,
     namaPeserta: attempt.user.namaLengkap,
     namaSkema: skema.namaSkema,
     kodeSkema: skema.kodeSkema,
@@ -81,7 +113,7 @@ export async function issueCertificateForAttempt(
     status: 'active',
     issuedAt: now,
     expiredAt,
-    verificationUrl: `${env.PUBLIC_WEB_URL.replace(/\/$/, '')}/verify/${verificationToken}`,
+    verificationUrl: `${env.PUBLIC_WEB_URL.replace(/\/$/, '')}/verify/${createdOrExisting.cert.verificationToken}`,
   });
 
   const uploaded = await saveUploadedBuffer({
@@ -90,20 +122,9 @@ export async function issueCertificateForAttempt(
     category: 'certificates',
   });
 
-  const cert = await prisma.certificate.create({
-    data: {
-      userId: attempt.userId,
-      skemaId: skema.id,
-      examAttemptId: attempt.id,
-      nomorSertifikat,
-      verificationToken,
-      certificateType: skema.certificateType,
-      issuerName: skema.issuerName,
-      status: 'active',
-      issuedAt: now,
-      expiredAt,
-      pdfUrl: uploaded.file_url,
-    },
+  const cert = await prisma.certificate.update({
+    where: { id: createdOrExisting.cert.id },
+    data: { pdfUrl: uploaded.file_url },
   });
 
   await recordActivityLog({
@@ -146,6 +167,18 @@ export async function getCertificatePdfForUser(
   }
   if (!isAdminPrivileged && !isAssignedAssessor && cert.userId !== actorUserId) {
     throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Anda tidak berhak mengunduh sertifikat ini');
+  }
+
+  if (cert.pdfUrl) {
+    const match = cert.pdfUrl.match(/\/storage\/files\/certificates\/([a-zA-Z0-9._-]+)$/);
+    if (match?.[1]) {
+      try {
+        const stored = await readStoredObjectBuffer('certificates', match[1]);
+        return { filename: `${cert.nomorSertifikat}.pdf`, buffer: stored.buffer };
+      } catch {
+        // Fallback to regenerate if file is missing from storage
+      }
+    }
   }
 
   const buffer = await generateCertificatePdfBuffer({

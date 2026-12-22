@@ -202,6 +202,15 @@ export async function apiRequest<T>(
     notifyAuthExpired();
   }
 
+  const contentType = res.headers.get('content-type') ?? '';
+  if (!contentType.includes('application/json')) {
+    throw new ApiClientError(
+      res.status,
+      ERROR_CODES.INTERNAL_ERROR,
+      `Server mengembalikan respons non-JSON (HTTP ${res.status})`
+    );
+  }
+
   const json = (await res.json()) as ApiEnvelope<T> & {
     error?: { code?: string; message?: string };
   };

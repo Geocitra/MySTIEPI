@@ -1,4 +1,4 @@
-import { ERROR_CODES, type UserRole } from '@mystiepi/shared';
+import { ERROR_CODES, hasAnyRole, ROLE_GROUPS, type UserRole } from '@mystiepi/shared';
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { recordActivityLog } from '../../shared/utils/audit.js';
@@ -7,15 +7,8 @@ import {
   readStoredObjectBuffer,
 } from '../storage/storage.service.js';
 
-const STUDENT_LIBRARY_ROLES: readonly UserRole[] = [
-  'mahasiswa',
-  'dosen',
-  'admin_akademik',
-  'admin_academy',
-];
-
 export function canAccessStudentLibrary(role?: UserRole): boolean {
-  return Boolean(role && STUDENT_LIBRARY_ROLES.includes(role));
+  return hasAnyRole(role, [...ROLE_GROUPS.LIBRARY_PRIVILEGED, 'admin_academy']);
 }
 
 async function resolveStudentLibraryContext(actor?: { id: string; role: UserRole }) {

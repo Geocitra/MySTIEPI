@@ -155,7 +155,13 @@ export const SUPER_ADMIN_NAV_GROUPS: readonly StudentNavGroupConfig[] = [
     id: 'sup-lsp',
     label: 'Unit Academy & LSP',
     icon: ShieldCheck,
-    to: '/dashboard/admin/academy',
+    children: [
+      { id: 'sup-skema', label: 'Skema & Asesor', to: '/dashboard/admin/academy?tab=skema' },
+      { id: 'sup-ujian', label: 'Bank Soal & Ujian', to: '/dashboard/admin/academy?tab=ujian' },
+      { id: 'sup-sertifikat', label: 'Sertifikat Terbit', to: '/dashboard/admin/academy?tab=sertifikat' },
+      { id: 'sup-transaksi', label: 'Transaksi & Asesor', to: '/dashboard/admin/academy?tab=transaksi' },
+      { id: 'sup-tiket', label: 'Tiket PPID', to: '/dashboard/admin/academy?tab=tiket' },
+    ],
   },
   PROFILE_NAV,
 ];

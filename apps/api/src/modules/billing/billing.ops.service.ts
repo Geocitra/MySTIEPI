@@ -69,21 +69,24 @@ export async function markCommissionPaid(
   actorUserId: string,
   ip?: string
 ) {
-  const tx = await prisma.transaction.findUnique({ where: { id: transactionId } });
-  if (!tx) {
-    throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Transaksi tidak ditemukan');
-  }
-  if (tx.commissionStatus !== 'ELIGIBLE') {
-    throw new AppError(
-      409,
-      ERROR_CODES.INVALID_STATE_TRANSITION,
-      `Komisi berstatus '${tx.commissionStatus}' dan hanya komisi berstatus ELIGIBLE yang dapat dicairkan`
-    );
-  }
+  const updated = await prisma.$transaction(async (txClient: Prisma.TransactionClient) => {
+    await txClient.$executeRaw`SELECT id FROM transactions WHERE id = ${transactionId}::uuid FOR UPDATE`;
+    const tx = await txClient.transaction.findUnique({ where: { id: transactionId } });
+    if (!tx) {
+      throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Transaksi tidak ditemukan');
+    }
+    if (tx.commissionStatus !== 'ELIGIBLE') {
+      throw new AppError(
+        409,
+        ERROR_CODES.INVALID_STATE_TRANSITION,
+        `Komisi berstatus '${tx.commissionStatus}' dan hanya komisi berstatus ELIGIBLE yang dapat dicairkan`
+      );
+    }
 
-  const updated = await prisma.transaction.update({
-    where: { id: transactionId },
-    data: { commissionStatus: 'PAID' },
+    return txClient.transaction.update({
+      where: { id: transactionId },
+      data: { commissionStatus: 'PAID' },
+    });
   });
 
   await recordActivityLog({
@@ -220,6 +223,7 @@ export async function listAdminTuitionTransactions(status?: TransactionStatus) {
   return prisma.transaction.findMany({
     where: {
       itemType: 'TUITION',
+      NOT: { orderId: { startsWith: 'PMB-' } },
       ...(status ? { status } : {}),
     },
     include: {

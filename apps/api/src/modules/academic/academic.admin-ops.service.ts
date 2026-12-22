@@ -1,6 +1,8 @@
 import type { Prisma } from '@prisma/client';
 import {
   ERROR_CODES,
+  hasAnyRole,
+  ROLE_GROUPS,
   type CreateAcademicCalendarEventInput,
   type CreateAnnouncementInput,
   type SiadakImportKrsInput,
@@ -176,7 +178,7 @@ export async function listAnnouncements(
       if (!enrolled) {
         throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Anda bukan peserta terdaftar pada kelas ini');
       }
-    } else if (userRole !== 'admin_akademik') {
+    } else if (!hasAnyRole(userRole, ROLE_GROUPS.ACADEMIC_ADMIN)) {
       throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Akses pengumuman kelas ditolak');
     }
 

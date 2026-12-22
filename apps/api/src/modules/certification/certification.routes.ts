@@ -150,7 +150,7 @@ router.post(
 
 router.post(
   '/attempts/:attemptId/issue',
-  requireRole(['mahasiswa', 'peserta_umum', 'admin_academy', 'instruktur_asesor']),
+  requireRole(['mahasiswa', 'peserta_umum', 'instruktur_asesor', ...ROLE_GROUPS.LSP_ADMIN]),
   validateRequest({ params: AttemptIdParamSchema }),
   issueCertificateController
 );

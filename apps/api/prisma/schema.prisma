@@ -216,6 +216,8 @@ enum TransactionItemType {
   CERTIFICATION
   ACADEMY_COURSE
   TUITION
+  PMB_REGISTRATION
+  PMB_REREGISTRATION
 }
 
 enum TransactionStatus {
@@ -346,6 +348,7 @@ model User {
   materialAccesses         MaterialAccess[]
   gradedForumScores        ForumScore[]              @relation("ForumScoreGrader")
   libraryAnnotations       LibraryAnnotation[]
+  overriddenPresensis      Presensi[]                @relation("PresensiOverrider")
 
   @@index([primaryRole, isActive])
   @@map("users")
@@ -741,11 +744,13 @@ model Presensi {
   recordedAt     DateTime       @default(now()) @map("recorded_at")
   updatedAt   DateTime       @updatedAt @map("updated_at")
 
-  sesi      SesiKuliah       @relation(fields: [sesiId], references: [id], onDelete: Restrict)
-  mahasiswa MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
+  sesi         SesiKuliah       @relation(fields: [sesiId], references: [id], onDelete: Restrict)
+  mahasiswa    MahasiswaProfile @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
+  overriddenBy User?            @relation("PresensiOverrider", fields: [overriddenById], references: [id], onDelete: SetNull)
 
   @@unique([sesiId, mahasiswaId])
   @@index([mahasiswaId])
+  @@index([overriddenById])
   @@map("presensis")
 }
 

@@ -47,6 +47,11 @@ export const authApi = {
       body: JSON.stringify(rt ? { refresh_token: rt } : {}),
     });
   },
+  issueSsoCode: () =>
+    apiRequest<{ code: string; expiresInSeconds: number }>('/sso/issue-code', {
+      method: 'POST',
+      auth: true,
+    }),
 };
 
 export const studentProfileApi = {
