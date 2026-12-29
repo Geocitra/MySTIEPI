@@ -10,6 +10,7 @@ export const ALLOWED_STORAGE_CATEGORIES = [
   'bahan-ajar',
   'tugas',
   'dispensasi',
+  'presensi',
   'pmb',
   'ticket',
   'mahasiswa-docs',
@@ -50,6 +51,12 @@ export const STORAGE_POLICIES: Record<StorageCategory, StorageCategoryPolicy> = 
     publicUpload: false,
     publicDownload: false,
     uploadRoles: ['mahasiswa', ...ROLE_GROUPS.ACADEMIC_ADMIN],
+    downloadRoles: ['mahasiswa', ...ROLE_GROUPS.ELEARNING_STAFF],
+  },
+  presensi: {
+    publicUpload: false,
+    publicDownload: false,
+    uploadRoles: ['mahasiswa', ...ROLE_GROUPS.ELEARNING_STAFF],
     downloadRoles: ['mahasiswa', ...ROLE_GROUPS.ELEARNING_STAFF],
   },
   pmb: {

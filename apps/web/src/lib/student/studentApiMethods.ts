@@ -112,7 +112,26 @@ export const studentApi = {
     apiRequest<SesiKuliahItem[]>(`/learning/kelas/${kelasId}/sesi`, { auth: true }),
   getMyPresensi: (kelasId: string) =>
     apiRequest<PresensiSummary>(`/learning/kelas/${kelasId}/presensi/me`, { auth: true }),
-  recordPresensi: (kelasId: string, sesiId: string, pin?: string) =>
+  uploadPresensiSelfie: (file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return apiRequest<{ file_url: string; sha256: string }>('/storage/upload/presensi', {
+      method: 'POST',
+      auth: true,
+      body: fd,
+    });
+  },
+  recordPresensi: (
+    kelasId: string,
+    sesiId: string,
+    pin?: string,
+    proof?: {
+      latitude?: number;
+      longitude?: number;
+      location_accuracy_m?: number;
+      selfie_url?: string;
+    }
+  ) =>
     apiRequest<unknown>(`/learning/kelas/${kelasId}/presensi`, {
       method: 'POST',
       auth: true,
@@ -120,6 +139,12 @@ export const studentApi = {
         sesi_id: sesiId,
         status: 'hadir',
         ...(pin?.trim() ? { pin: pin.trim() } : {}),
+        ...(proof?.latitude !== undefined ? { latitude: proof.latitude } : {}),
+        ...(proof?.longitude !== undefined ? { longitude: proof.longitude } : {}),
+        ...(proof?.location_accuracy_m !== undefined
+          ? { location_accuracy_m: proof.location_accuracy_m }
+          : {}),
+        ...(proof?.selfie_url ? { selfie_url: proof.selfie_url } : {}),
       }),
     }),
   listTugasByKelas: (kelasId: string) =>

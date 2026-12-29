@@ -5,6 +5,7 @@ import { PendahuluanSection } from '../../../components/student/sesi/Pendahuluan
 import { SessionContentCard } from '../../../components/student/sesi/SessionContentCard';
 import { SessionGateBanner } from '../../../components/student/sesi/SessionGateBanner';
 import { StudentSesiFooterNav } from '../../../components/student/sesi/StudentSesiFooterNav';
+import { StudentPresensiModal } from '../../../components/student/sesi/StudentPresensiModal';
 import { computeSessionWindow, formatCountdown, getTabLabel } from '../../../components/student/sesi/sesiWindow';
 import { VideoPlayerModal } from '../../../components/student/sesi/VideoPlayerModal';
 import { openStudentMaterialItem } from '../../../lib/studentMaterialActions';
@@ -32,8 +33,8 @@ export function StudentSesiSection() {
   const [activeSesiId, setActiveSesiId] = useState<string | null>(() =>
     resolveInitialSesiId(sesiList, sectionParam)
   );
-  const [pinBySesi, setPinBySesi] = useState<Record<string, string>>({});
   const [recordingSesiId, setRecordingSesiId] = useState<string | null>(null);
+  const [presensiModalSesi, setPresensiModalSesi] = useState<SesiKuliahItem | null>(null);
   const [acceptingTataTertib, setAcceptingTataTertib] = useState(false);
   const [videoModal, setVideoModal] = useState<{ title: string; fileUrl: string } | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -95,18 +96,32 @@ export function StudentSesiSection() {
   const getSessionWindow = (s: SesiKuliahItem) =>
     computeSessionWindow(s, nowMs, presensi?.policy?.attendance_open_before_min ?? 15, presensi?.policy?.attendance_tolerance_min ?? 15);
 
-  const handlePresensi = async (sesiId: string) => {
-    setRecordingSesiId(sesiId);
+  const handlePresensi = async (payload: {
+    sesiId: string;
+    pin?: string;
+    latitude?: number;
+    longitude?: number;
+    location_accuracy_m?: number;
+    selfie_url?: string;
+  }) => {
+    setRecordingSesiId(payload.sesiId);
     setError(null);
     setNotice(null);
     try {
-      await studentApi.recordPresensi(kelasId, sesiId, pinBySesi[sesiId]);
-      setNotice('Presensi kehadiran berhasil dicatat.');
+      await studentApi.recordPresensi(kelasId, payload.sesiId, payload.pin, {
+        latitude: payload.latitude,
+        longitude: payload.longitude,
+        location_accuracy_m: payload.location_accuracy_m,
+        selfie_url: payload.selfie_url,
+      });
+      setNotice('Presensi kehadiran berhasil dicatat beserta bukti lokasi & foto.');
+      setPresensiModalSesi(null);
       const pRes = await studentApi.getMyPresensi(kelasId);
       setPresensi(pRes.data);
       await refreshClassData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mencatat presensi');
+      throw err;
     } finally {
       setRecordingSesiId(null);
     }
@@ -162,7 +177,7 @@ export function StudentSesiSection() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 bg-white border border-zinc-200 rounded-2xl p-3">
+          <div data-tour="sesi-tabs" className="flex flex-wrap items-center gap-2 bg-white border border-zinc-200 rounded-2xl p-3">
             {sesiList.map((s) => {
               const sp = s.student_progress;
               const isPresensiDone = Boolean(sp?.presensi_done || recordedSesiSet.has(s.id));
@@ -271,7 +286,7 @@ export function StudentSesiSection() {
                     )}
                   </div>
 
-                  <div className="shrink-0">
+                  <div data-tour="sesi-attendance" className="shrink-0">
                     {s.pertemuanKe === 0 ? (
                       <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-mono text-[10px] font-bold uppercase">
                         Orientasi (Tidak Dihitung Absen UAS)
@@ -325,35 +340,22 @@ export function StudentSesiSection() {
                         Ajukan Izin
                       </button>
                     ) : (
-                      <div className="flex flex-wrap items-center gap-2">
-                        {s.requires_pin && (
-                          <input
-                            type="text"
-                            value={pinBySesi[s.id] ?? ''}
-                            onChange={(e) =>
-                              setPinBySesi((prev) => ({ ...prev, [s.id]: e.target.value }))
-                            }
-                            placeholder="PIN Sesi"
-                            className="w-28 px-3 py-2 rounded-full bg-[#F7F5F0] border border-zinc-300 font-mono text-xs"
-                          />
-                        )}
-                        <button
-                          type="button"
-                          disabled={recordingSesiId === s.id}
-                          onClick={() => void handlePresensi(s.id)}
-                          className={`px-4 py-2 rounded-full text-white font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-50 ${
-                            win.state === 'open_late'
-                              ? 'bg-amber-600 hover:bg-amber-700'
-                              : 'bg-[#18181B] hover:bg-zinc-800'
-                          }`}
-                        >
-                          {recordingSesiId === s.id
-                            ? 'Mencatat...'
-                            : win.state === 'open_late'
-                              ? 'Catat Presensi (Telat)'
-                              : '1. Catat Kehadiran'}
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        disabled={recordingSesiId === s.id}
+                        onClick={() => setPresensiModalSesi(s)}
+                        className={`px-4 py-2 rounded-full text-white font-mono text-xs font-bold uppercase cursor-pointer disabled:opacity-50 ${
+                          win.state === 'open_late'
+                            ? 'bg-amber-600 hover:bg-amber-700'
+                            : 'bg-[#18181B] hover:bg-zinc-800'
+                        }`}
+                      >
+                        {recordingSesiId === s.id
+                          ? 'Mencatat...'
+                          : win.state === 'open_late'
+                            ? 'Catat Presensi (Telat)'
+                            : '1. Catat Kehadiran'}
+                      </button>
                     )}
                   </div>
                 </div>
@@ -397,9 +399,7 @@ export function StudentSesiSection() {
                   <>
                     <SessionGateBanner
                       reason={sp?.gate_status?.reason ?? null}
-                      onGoToPendahuluan={
-                        pendahuluanSesi ? () => handleSelectSesi(pendahuluanSesi) : undefined
-                      }
+                      onGoToPendahuluan={pendahuluanSesi ? () => handleSelectSesi(pendahuluanSesi) : undefined}
                     />
                     <SessionContentCard
                       kelasId={kelasId}
@@ -409,11 +409,7 @@ export function StudentSesiSection() {
                       submittedSet={submittedSet}
                       attemptedExamSet={attemptedExamSet}
                       onOpenMaterial={handleOpenMaterial}
-                      onOpenForum={(discussionId) =>
-                        navigate(
-                          `/elearning/kelas/${kelasId}/diskusi?discussionId=${encodeURIComponent(discussionId)}`
-                        )
-                      }
+                      onOpenForum={(discussionId) => navigate(`/elearning/kelas/${kelasId}/diskusi?discussionId=${encodeURIComponent(discussionId)}`)}
                       onOpenTugas={() => navigate(`/elearning/kelas/${kelasId}/tugas`)}
                       onOpenUjian={() => navigate(`/elearning/kelas/${kelasId}/ujian`)}
                       onRefreshClassData={refreshClassData}
@@ -442,6 +438,8 @@ export function StudentSesiSection() {
           onClose={() => setVideoModal(null)}
         />
       )}
+
+      <StudentPresensiModal open={Boolean(presensiModalSesi)} sesi={presensiModalSesi} requireSelfie={Boolean(presensi?.policy?.require_attendance_selfie)} requireLocation={Boolean(presensi?.policy?.require_attendance_location)} initialPin="" submitting={Boolean(presensiModalSesi && recordingSesiId === presensiModalSesi.id)} onClose={() => setPresensiModalSesi(null)} onSubmit={handlePresensi} />
     </div>
   );
 }

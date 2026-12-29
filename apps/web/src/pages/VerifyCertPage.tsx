@@ -2,6 +2,7 @@ import { Award, CheckCircle2, Search, ShieldAlert } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { publicApi, type CertificateVerifyResult } from '../lib/api';
+import { InfoTooltip } from '../components/ui/InfoTooltip';
 
 export function VerifyCertPage() {
   const { token: paramToken } = useParams<{ token?: string }>();
@@ -50,8 +51,13 @@ export function VerifyCertPage() {
           <div className="inline-flex items-center gap-2 bg-[#DC171F] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] px-3.5 py-1.5">
             <Award className="w-3.5 h-3.5" /> VERIFIKASI SERTIFIKAT RESMI
           </div>
-          <h1 className="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">
-            CEK KEASLIAN SERTIFIKAT LSP &amp; EVENT
+          <h1 className="inline-flex items-center justify-center gap-2 font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">
+            <span>CEK KEASLIAN SERTIFIKAT LSP &amp; EVENT</span>
+            <InfoTooltip
+              title="Cara Cek Sertifikat"
+              description="Scan QR Code di sudut sertifikat untuk membuka tautan verifikasi otomatis, atau salin kode Token UUID yang tercetak di bawah QR Code ke kolom pencarian."
+              align="center"
+            />
           </h1>
           <p className="text-sm text-white/85 max-w-xl mx-auto">
             Masukkan Token UUID dari QR Code pada sertifikat kompetensi BNSP, sertifikat pelatihan,

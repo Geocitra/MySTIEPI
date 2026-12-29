@@ -1,0 +1,15 @@
+-- AlterTable
+ALTER TABLE "academic_policies"
+ADD COLUMN IF NOT EXISTS "require_attendance_selfie" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS "require_attendance_location" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS "campus_latitude" DOUBLE PRECISION,
+ADD COLUMN IF NOT EXISTS "campus_longitude" DOUBLE PRECISION,
+ADD COLUMN IF NOT EXISTS "campus_radius_m" INTEGER NOT NULL DEFAULT 250;
+
+-- AlterTable
+ALTER TABLE "presensis"
+ADD COLUMN IF NOT EXISTS "latitude" DOUBLE PRECISION,
+ADD COLUMN IF NOT EXISTS "longitude" DOUBLE PRECISION,
+ADD COLUMN IF NOT EXISTS "location_accuracy_m" INTEGER,
+ADD COLUMN IF NOT EXISTS "distance_from_campus_m" INTEGER,
+ADD COLUMN IF NOT EXISTS "selfie_url" VARCHAR(500);

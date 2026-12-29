@@ -78,7 +78,7 @@ export function SessionContentCard({
   };
 
   return (
-    <div className="space-y-3 text-xs">
+    <div data-tour="sesi-content" className="space-y-3 text-xs">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Step 2: Materi Inisiasi */}
         <div className="p-3.5 rounded-xl bg-[#F7F5F0] space-y-2">

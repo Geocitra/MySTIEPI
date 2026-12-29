@@ -3,6 +3,8 @@ import {
   Bell,
   BookOpen,
   BriefcaseBusiness,
+  GraduationCap,
+  HelpCircle,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -21,6 +23,8 @@ interface PortalTopbarProps {
   bellOpen: boolean;
   bellRef: RefObject<HTMLDivElement | null>;
   announcements: AnnouncementItem[];
+  hasGuide?: boolean;
+  onOpenGuide?: () => void;
   onOpenMobileSidebar: () => void;
   onToggleDesktopSidebar: () => void;
   onToggleBell: () => void;
@@ -34,6 +38,8 @@ export function PortalTopbar({
   bellOpen,
   bellRef,
   announcements,
+  hasGuide = false,
+  onOpenGuide,
   onOpenMobileSidebar,
   onToggleDesktopSidebar,
   onToggleBell,
@@ -45,20 +51,30 @@ export function PortalTopbar({
     userRole === 'dosen' ||
     userRole === 'super_admin' ||
     userRole === 'admin_kemahasiswaan';
-  const [ssoLaunching, setSsoLaunching] = useState(false);
+  const [ssoLaunching, setSsoLaunching] = useState<'ent' | 'train' | null>(null);
 
-  const handleOpenEntrepreneurship = async () => {
+  const launchSsoTarget = async (target: 'ent' | 'train', baseUrl: string) => {
     if (ssoLaunching) return;
-    setSsoLaunching(true);
+    setSsoLaunching(target);
     try {
       const { data } = await authApi.issueSsoCode();
-      const baseUrl =
-        import.meta.env.VITE_ENTREPRENEURSHIP_WEB_URL?.trim() || 'http://localhost:5174';
       window.location.href = `${baseUrl.replace(/\/+$/, '')}/auth/sso?code=${encodeURIComponent(data.code)}`;
     } catch {
-      setSsoLaunching(false);
+      setSsoLaunching(null);
     }
   };
+
+  const handleOpenEntrepreneurship = () =>
+    launchSsoTarget(
+      'ent',
+      import.meta.env.VITE_ENTREPRENEURSHIP_WEB_URL?.trim() || 'http://localhost:5174'
+    );
+
+  const handleOpenTrainingHub = () =>
+    launchSsoTarget(
+      'train',
+      import.meta.env.VITE_TRAINING_WEB_URL?.trim() || 'http://localhost:5175'
+    );
 
   return (
     <header className="print:hidden shrink-0 z-30 h-16 backdrop-blur border-b px-4 sm:px-6 flex items-center justify-between gap-4 bg-white/95 text-[#18181B] border-zinc-200">
@@ -98,6 +114,7 @@ export function PortalTopbar({
         {showElearningLauncher && (
           <Link
             to="/elearning"
+            data-tour="topbar-elearning"
             className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#18181B] text-white text-[11px] font-mono font-bold uppercase hover:bg-zinc-800 transition-colors"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#CCFF00]" />
@@ -105,17 +122,41 @@ export function PortalTopbar({
           </Link>
         )}
 
-        {showEntrepreneurshipLauncher && (
+        {hasGuide && onOpenGuide && (
           <button
             type="button"
-            onClick={handleOpenEntrepreneurship}
-            disabled={ssoLaunching}
-            className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-zinc-300 bg-white text-[#18181B] text-[11px] font-mono font-bold uppercase hover:bg-[#F7F5F0] transition-colors cursor-pointer disabled:opacity-60"
-            title="Masuk ke Portal Entrepreneurship (Business Lab 3E) via SSO"
+            onClick={onOpenGuide}
+            aria-label="Buka panduan halaman"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-zinc-300 bg-[#F7F5F0] text-[#18181B] text-[11px] font-mono font-bold uppercase hover:bg-zinc-200 transition-colors cursor-pointer"
           >
-            <BriefcaseBusiness className="w-3.5 h-3.5 text-[#DC171F]" />
-            <span>{ssoLaunching ? 'Menghubungkan...' : 'Business Lab'}</span>
+            <HelpCircle className="w-3.5 h-3.5 text-[#DC171F]" />
+            <span className="hidden sm:inline">Panduan</span>
           </button>
+        )}
+
+        {showEntrepreneurshipLauncher && (
+          <>
+            <button
+              type="button"
+              onClick={handleOpenEntrepreneurship}
+              disabled={Boolean(ssoLaunching)}
+              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-zinc-300 bg-white text-[#18181B] text-[11px] font-mono font-bold uppercase hover:bg-[#F7F5F0] transition-colors cursor-pointer disabled:opacity-60"
+              title="Masuk ke Portal Entrepreneurship (Business Lab 3E) via SSO"
+            >
+              <BriefcaseBusiness className="w-3.5 h-3.5 text-[#DC171F]" />
+              <span>{ssoLaunching === 'ent' ? 'Menghubungkan...' : 'Business Lab'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenTrainingHub}
+              disabled={Boolean(ssoLaunching)}
+              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-zinc-300 bg-white text-[#18181B] text-[11px] font-mono font-bold uppercase hover:bg-[#F7F5F0] transition-colors cursor-pointer disabled:opacity-60"
+              title="Masuk ke STIEPI Training & LSP Hub via SSO"
+            >
+              <GraduationCap className="w-3.5 h-3.5 text-emerald-700" />
+              <span>{ssoLaunching === 'train' ? 'Menghubungkan...' : 'Training Hub'}</span>
+            </button>
+          </>
         )}
 
         <button

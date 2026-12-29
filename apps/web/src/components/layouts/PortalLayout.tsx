@@ -7,9 +7,11 @@ import {
   getNavGroupsForRole,
   getPortalNavForRole,
 } from '../../config/portalNavigation';
+import { resolveWalkthroughForRoute } from '../../config/walkthroughRegistry';
 import { PortalSidebar } from './PortalSidebar';
 import { PortalTopbar } from './PortalTopbar';
 import { BookPageTransitionOverlay } from '../ui/BookPageTransitionOverlay';
+import { GuidedWalkthrough } from '../ui/GuidedWalkthrough';
 
 const ROLE_BADGE_MAP: Record<UserRole, { label: string; badgeClass: string }> = {
   super_admin: { label: 'SUPER ADMIN', badgeClass: 'bg-[#18181B] text-amber-300' },
@@ -36,6 +38,7 @@ export function PortalLayout() {
     }
   });
   const [bellOpen, setBellOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [openGroupId, setOpenGroupId] = useState<string | null>(null);
   const bellRef = useRef<HTMLDivElement>(null);
@@ -122,6 +125,10 @@ export function PortalLayout() {
     };
   }, [user]);
 
+  useEffect(() => {
+    setGuideOpen(false);
+  }, [pathname, search]);
+
   if (!user) return null;
 
   const navItems = getPortalNavForRole(user.primary_role);
@@ -154,6 +161,10 @@ export function PortalLayout() {
         description: matchedGroupChild.category,
       }
     : (matchedPortalNav ?? navItems[0]);
+
+  const activeGuide = user
+    ? resolveWalkthroughForRoute(pathname, search, user.primary_role)
+    : null;
 
   const handleLogout = () => {
     void logout();
@@ -193,6 +204,8 @@ export function PortalLayout() {
           bellOpen={bellOpen}
           bellRef={bellRef}
           announcements={announcements}
+          hasGuide={Boolean(activeGuide)}
+          onOpenGuide={() => setGuideOpen(true)}
           onOpenMobileSidebar={() => setSidebarOpen(true)}
           onToggleDesktopSidebar={toggleDesktopSidebar}
           onToggleBell={() => setBellOpen((prev) => !prev)}
@@ -203,6 +216,7 @@ export function PortalLayout() {
           <BookPageTransitionOverlay />
           <Outlet />
         </main>
+        <GuidedWalkthrough guide={activeGuide} open={guideOpen} onClose={() => setGuideOpen(false)} />
       </div>
     </div>
   );

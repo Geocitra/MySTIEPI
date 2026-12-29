@@ -167,6 +167,11 @@ export interface SesiAttendanceRosterResult {
       status: PresensiStatus;
       sumber: string;
       lateMinutes: number;
+      latitude?: number | null;
+      longitude?: number | null;
+      locationAccuracyM?: number | null;
+      distanceFromCampusM?: number | null;
+      selfieUrl?: string | null;
       overrideReason?: string | null;
       recordedAt: string;
     } | null;

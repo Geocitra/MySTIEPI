@@ -1,4 +1,5 @@
 import { Award, ClipboardCheck, FileCheck2 } from 'lucide-react';
+import { InfoTooltip } from '../../components/ui/InfoTooltip';
 import { useCallback, useEffect, useState } from 'react';
 import { AssessorLspReviewTab } from '../../components/assessor/AssessorLspReviewTab';
 import { AssessorPraAsesmenPanel } from '../../components/assessor/AssessorPraAsesmenPanel';
@@ -83,8 +84,12 @@ export function AssessorAcademyPage() {
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6">
       <div>
-        <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase">
-          Workspace Instruktur &amp; Asesor LSP
+        <h1 className="inline-flex items-center gap-2 font-display font-extrabold text-2xl sm:text-3xl uppercase">
+          <span>Workspace Instruktur &amp; Asesor LSP</span>
+          <InfoTooltip
+            title="Alur Instruktur & Asesor"
+            description="Catat kehadiran pelatihan, tinjau berkas Pra-Asesmen APL-01/02, lalu tetapkan status kompeten agar peserta dapat memperoleh sertifikat QR."
+          />
         </h1>
       </div>
 

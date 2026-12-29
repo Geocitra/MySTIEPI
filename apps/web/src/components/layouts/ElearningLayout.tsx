@@ -1,14 +1,16 @@
-import { ArrowLeft, BookOpen, ChevronDown, LayoutGrid, Library, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronDown, HelpCircle, LayoutGrid, Library, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { hasAnyRole, ROLE_GROUPS } from '@mystiepi/shared';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { LECTURER_CLASS_NAV_ITEMS } from '../../config/lecturerClassNav';
 import { STUDENT_CLASS_NAV_ITEMS } from '../../config/studentClassNav';
+import { resolveWalkthroughForRoute } from '../../config/walkthroughRegistry';
 import { useAuth } from '../../context/AuthContext';
 import { lecturerApi } from '../../lib/lecturerApi';
 import { studentApi, type KelasKuliahItem, type KrsEnrollmentItem } from '../../lib/studentApi';
 import { UserAvatar } from '../common/UserAvatar';
 import { BookPageTransitionOverlay } from '../ui/BookPageTransitionOverlay';
+import { GuidedWalkthrough } from '../ui/GuidedWalkthrough';
 
 export type ElearningFontScale = 'sm' | 'base' | 'lg';
 
@@ -30,11 +32,13 @@ const FONT_SIZE_CLASS: Record<ElearningFontScale, string> = {
 
 export function ElearningLayout() {
   const { user, logout } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const activeGuide = user ? resolveWalkthroughForRoute(pathname, search, user.primary_role) : null;
   const [studentEnrollments, setStudentEnrollments] = useState<KrsEnrollmentItem[]>([]);
   const [lecturerClasses, setLecturerClasses] = useState<KelasKuliahItem[]>([]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
@@ -246,6 +250,17 @@ export function ElearningLayout() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0 relative">
+          {activeGuide && (
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              aria-label="Buka panduan halaman"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-zinc-800 border border-zinc-700 text-xs font-mono font-bold uppercase text-white hover:bg-zinc-700 cursor-pointer"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-[#CCFF00]" />
+              <span className="hidden sm:inline">Panduan</span>
+            </button>
+          )}
           {/* Kelasku Quick Switcher */}
           <div className="relative">
             <button
@@ -425,16 +440,9 @@ export function ElearningLayout() {
 
         <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
           <BookPageTransitionOverlay />
-          <Outlet
-            context={
-              {
-                fontScale,
-                studentEnrollments,
-                lecturerClasses,
-              } satisfies ElearningShellContext
-            }
-          />
+          <Outlet context={{ fontScale, studentEnrollments, lecturerClasses } satisfies ElearningShellContext} />
         </main>
+        <GuidedWalkthrough guide={activeGuide} open={guideOpen} onClose={() => setGuideOpen(false)} />
       </div>
     </div>
   );

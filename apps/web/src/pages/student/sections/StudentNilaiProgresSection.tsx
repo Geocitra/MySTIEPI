@@ -1,4 +1,5 @@
 import { Award, BookOpen, CheckCircle2, ClipboardCheck, MessageSquare, TrendingUp } from 'lucide-react';
+import { InfoTooltip } from '../../../components/ui/InfoTooltip';
 import { useEffect, useState } from 'react';
 import { studentApi, type StudentClassGradingSummary } from '../../../lib/studentApi';
 import { useStudentClassContext } from '../StudentClassLayout';
@@ -53,8 +54,12 @@ export function StudentNilaiProgresSection() {
       {isUtTuton && (
         <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-blue-900">
           <div>
-            <div className="font-mono text-[11px] font-bold uppercase">
-              Skema Nilai UT Tuton (20% Kehadiran + 30% Diskusi + 50% Tugas)
+            <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase">
+              <span>Skema Nilai UT Tuton (20% Kehadiran + 30% Diskusi + 50% Tugas)</span>
+              <InfoTooltip
+                title="Kontribusi Nilai Tuton"
+                description="Nilai Tuton otomatis dihitung ke nilai akhir jika nilai UAS mencapai batas minimal. Jika UAS di bawah batas minimal, bobot Tuton tidak dihitung."
+              />
             </div>
             <p className="mt-0.5 text-blue-800">
               Nilai Tuton ({summary.skor_tuton ?? 0}) berkontribusi{' '}

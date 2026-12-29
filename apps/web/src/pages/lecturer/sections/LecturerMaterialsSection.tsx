@@ -123,14 +123,16 @@ export function LecturerMaterialsSection() {
 
   return (
     <div className="space-y-6">
-      <LecturerSessionStepper
-        sesiList={sesiList}
-        selectedSesiId={selectedSesi?.id ?? ''}
-        initializingTuton={initializingTuton}
-        onSelectSesi={setSelectedSesiId}
-        onOpenCreateSesi={() => setCreateModalOpen(true)}
-        onInitTutonTemplate={() => void handleInitTutonTemplate()}
-      />
+      <div data-tour="dosen-sesi-selector">
+        <LecturerSessionStepper
+          sesiList={sesiList}
+          selectedSesiId={selectedSesi?.id ?? ''}
+          initializingTuton={initializingTuton}
+          onSelectSesi={setSelectedSesiId}
+          onOpenCreateSesi={() => setCreateModalOpen(true)}
+          onInitTutonTemplate={() => void handleInitTutonTemplate()}
+        />
+      </div>
 
       {selectedSesi && (
         <div className="bg-white border border-zinc-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
@@ -227,14 +229,16 @@ export function LecturerMaterialsSection() {
       )}
 
       {kelas && (
-        <LecturerBahanAjarCard
-          mataKuliahId={kelas.mataKuliah.id}
-          sesiList={sesiList}
-          defaultSesiId={selectedSesi?.id ?? ''}
-          onRefresh={refreshBaseData}
-          onError={setError}
-          onNotice={setNotice}
-        />
+        <div data-tour="dosen-submodul-area">
+          <LecturerBahanAjarCard
+            mataKuliahId={kelas.mataKuliah.id}
+            sesiList={sesiList}
+            defaultSesiId={selectedSesi?.id ?? ''}
+            onRefresh={refreshBaseData}
+            onError={setError}
+            onNotice={setNotice}
+          />
+        </div>
       )}
 
       {selectedSesi && (

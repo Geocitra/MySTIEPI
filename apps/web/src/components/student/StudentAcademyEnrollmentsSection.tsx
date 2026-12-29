@@ -1,4 +1,5 @@
 import { FileCheck2 } from 'lucide-react';
+import { InfoTooltip } from '../ui/InfoTooltip';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import { Link } from 'react-router-dom';
 import type { MyCertificateItem, MyEnrollmentItem } from '../../lib/studentApi';
@@ -215,8 +216,12 @@ export function StudentAcademyEnrollmentsSection({
                 {enr.skema.programKind === 'SERTIFIKASI_LSP' && enr.status === 'active' && (
                   <div className="p-3 rounded-xl bg-[#F7F5F0] space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] font-bold uppercase text-zinc-600">
-                        Pra-Asesmen APL-01/02
+                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-zinc-600">
+                        <span>Pra-Asesmen APL-01/02</span>
+                        <InfoTooltip
+                          title="Pra-Asesmen LSP"
+                          description="Unggah tautan portofolio (Google Drive/PDF) dan catatan asesmen mandiri sebagai syarat verifikasi asesor sebelum mengikuti uji kompetensi."
+                        />
                       </span>
                       <span className="font-mono text-[10px] font-bold uppercase text-[#DC171F]">
                         {formatAssessorStatus(enr.praAsesmenStatus)}

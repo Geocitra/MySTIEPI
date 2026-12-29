@@ -209,14 +209,16 @@ export function StudentKrsPage() {
       </div>
 
       {workspace && (
-        <KrsWorkspaceCards
-          workspace={workspace}
-          savingPrefs={savingPrefs}
-          generatingBilling={generatingBilling}
-          onSavePreferences={handleSavePreferences}
-          onGenerateBilling={handleGenerateBilling}
-          onOpenPayment={setActivePayment}
-        />
+        <div data-tour="krs-workspace">
+          <KrsWorkspaceCards
+            workspace={workspace}
+            savingPrefs={savingPrefs}
+            generatingBilling={generatingBilling}
+            onSavePreferences={handleSavePreferences}
+            onGenerateBilling={handleGenerateBilling}
+            onOpenPayment={setActivePayment}
+          />
+        </div>
       )}
 
       {error && (
@@ -265,25 +267,29 @@ export function StudentKrsPage() {
         </div>
       )}
 
-      <KrsEnrolledGrid
-        myKrs={myKrs}
-        loading={loading}
-        workspace={workspace}
-        activatingId={activatingId}
-        droppingId={droppingId}
-        confirmDropId={confirmDropId}
-        setConfirmDropId={setConfirmDropId}
-        onActivateTuton={(enrollmentId, kelasId) => void handleActivateTuton(enrollmentId, kelasId)}
-        onDropDraft={(enrollmentId) => void handleDropDraft(enrollmentId)}
-      />
+      <div data-tour="krs-enrolled">
+        <KrsEnrolledGrid
+          myKrs={myKrs}
+          loading={loading}
+          workspace={workspace}
+          activatingId={activatingId}
+          droppingId={droppingId}
+          confirmDropId={confirmDropId}
+          setConfirmDropId={setConfirmDropId}
+          onActivateTuton={(enrollmentId, kelasId) => void handleActivateTuton(enrollmentId, kelasId)}
+          onDropDraft={(enrollmentId) => void handleDropDraft(enrollmentId)}
+        />
+      </div>
 
-      <KrsCatalogSection
-        kelasList={kelasList}
-        enrolledMap={enrolledMap}
-        activeExamSlots={activeExamSlots}
-        enrollingId={enrollingId}
-        onEnroll={(k) => void handleEnroll(k)}
-      />
+      <div data-tour="krs-catalog">
+        <KrsCatalogSection
+          kelasList={kelasList}
+          enrolledMap={enrolledMap}
+          activeExamSlots={activeExamSlots}
+          enrollingId={enrollingId}
+          onEnroll={(k) => void handleEnroll(k)}
+        />
+      </div>
 
       <PaymentModal
         payment={activePayment}

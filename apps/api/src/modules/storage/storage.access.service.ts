@@ -158,6 +158,31 @@ export async function assertStorageDownloadAccess(
     throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Akses berkas tugas ditolak');
   }
 
+  if (category === 'presensi') {
+    if (hasAnyRole(userRole, ROLE_GROUPS.ACADEMIC_ADMIN)) {
+      return;
+    }
+    const pres = await prisma.presensi.findFirst({
+      where: { selfieUrl: fileUrl },
+      select: {
+        mahasiswa: { select: { userId: true } },
+        sesi: { select: { kelas: { select: { dosen: { select: { userId: true } } } } } },
+      },
+    });
+    if (pres) {
+      const isOwner = pres.mahasiswa.userId === userId;
+      const isClassLecturer = userRole === 'dosen' && pres.sesi.kelas.dosen.userId === userId;
+      if (!isOwner && !isClassLecturer) {
+        throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Akses foto presensi ditolak');
+      }
+      return;
+    }
+    if (await isUploaderOfFile(category, safeFilename, userId)) {
+      return;
+    }
+    throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Akses foto presensi ditolak');
+  }
+
   if (category === 'dispensasi') {
     const disp = await prisma.izinDispensasi.findFirst({
       where: { buktiUrl: fileUrl },

@@ -168,12 +168,22 @@ export interface PresensiSummary {
     min_attendance_percent: number;
     attendance_open_before_min: number;
     attendance_tolerance_min: number;
+    require_attendance_selfie?: boolean;
+    require_attendance_location?: boolean;
+    campus_latitude?: number | null;
+    campus_longitude?: number | null;
+    campus_radius_m?: number;
   };
   records: Array<{
     id: string;
     sesiId: string;
     status: 'hadir' | 'terlambat' | 'izin' | 'sakit' | 'alpha';
     lateMinutes?: number;
+    latitude?: number | null;
+    longitude?: number | null;
+    locationAccuracyM?: number | null;
+    distanceFromCampusM?: number | null;
+    selfieUrl?: string | null;
     recordedAt: string;
   }>;
 }

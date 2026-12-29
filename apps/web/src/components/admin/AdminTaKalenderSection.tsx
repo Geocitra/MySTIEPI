@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { adminApi, type TahunAkademikItem } from '../../lib/adminApi';
 import type { AcademicCalendarEventItem } from '../../lib/studentApi';
 import { validateWithSchema } from '../../lib/validation';
+import { AdminAcademicPolicyCard } from './AdminAcademicPolicyCard';
 import { AdminModal } from './AdminModal';
 import { AdminTahunAkademikCard } from './AdminTahunAkademikCard';
 
@@ -184,6 +185,9 @@ export function AdminTaKalenderSection({
           ))}
         </div>
       </div>
+
+      {/* Kebijakan Presensi, GPS & Selfie */}
+      <AdminAcademicPolicyCard onError={onError} onNotice={onNotice} />
 
       {/* Tabel Agenda Kalender Akademik */}
       <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">

@@ -19,6 +19,8 @@ import { StudentMateriSection } from '../pages/student/sections/StudentMateriSec
 import { StudentTanyaAiSection } from '../pages/student/sections/StudentTanyaAiSection';
 import { StudentTugasSection } from '../pages/student/sections/StudentTugasSection';
 import { StudentSubModulList } from '../components/student/sesi/StudentSubModulList';
+import { StudentPresensiModal } from '../components/student/sesi/StudentPresensiModal';
+import { LecturerAttendanceRosterCard } from '../components/lecturer/LecturerAttendanceRosterCard';
 
 const mockStudentApi = vi.hoisted(() => ({
   listKelas: vi.fn(),
@@ -38,6 +40,7 @@ const mockStudentApi = vi.hoisted(() => ({
   listRbv: vi.fn(),
   trackBahanAjarAccess: vi.fn(),
   askAiStudyAssistant: vi.fn(),
+  uploadPresensiSelfie: vi.fn(),
 }));
 
 const mockDownloadAuthenticatedFile = vi.hoisted(() => vi.fn());
@@ -511,5 +514,112 @@ describe('StudentHardening', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Percakapan Baru/i }));
     expect(screen.queryByText(/biaya tetap tidak berubah/i)).toBeNull();
+  });
+
+  it('StudentPresensiModal: mengambil koordinat GPS, mengunggah foto selfie & mengirim payload presensi', async () => {
+    const getCurrentPosition = vi.fn((success: (pos: GeolocationPosition) => void) => {
+      success({
+        coords: { latitude: -0.9035, longitude: 100.3519, accuracy: 18 } as GeolocationCoordinates,
+        timestamp: Date.now(),
+        toJSON: () => ({}),
+      });
+    });
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { getCurrentPosition },
+    });
+
+    mockStudentApi.uploadPresensiSelfie.mockResolvedValue({
+      data: { file_url: '/api/v1/storage/files/presensi/selfie-1.jpg', sha256: 'a'.repeat(64) },
+    });
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+
+    const { container } = render(
+      <StudentPresensiModal
+        open={true}
+        sesi={{ id: 'sesi-1', pertemuanKe: 1, judul: 'Kuliah Perdana' } as never}
+        requireSelfie={true}
+        requireLocation={true}
+        initialPin=""
+        submitting={false}
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/-0\.9035, 100\.3519/i)).toBeTruthy();
+    });
+
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(fileInput, {
+      target: { files: [new File(['img'], 'selfie.jpg', { type: 'image/jpeg' })] },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByAltText('Preview selfie presensi')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Kirim Presensi/i }));
+    await waitFor(() => {
+      expect(mockStudentApi.uploadPresensiSelfie).toHaveBeenCalledTimes(1);
+      expect(onSubmit).toHaveBeenCalledWith({
+        sesiId: 'sesi-1',
+        latitude: -0.9035,
+        longitude: 100.3519,
+        location_accuracy_m: 18,
+        selfie_url: '/api/v1/storage/files/presensi/selfie-1.jpg',
+      });
+    });
+  });
+
+  it('LecturerAttendanceRosterCard: menampilkan tombol Lihat Bukti & detail koordinat pada modal', () => {
+    render(
+      <LecturerAttendanceRosterCard
+        loading={false}
+        bulkUploading={false}
+        onDownloadCsvTemplate={vi.fn()}
+        onUploadCsv={vi.fn()}
+        onManualStatus={vi.fn()}
+        rosterData={{
+          sesi: {
+            id: 'sesi-1',
+            kelasId: 'kelas-1',
+            pertemuanKe: 1,
+            judul: 'Sesi 1',
+            deliveryMode: 'OFFLINE_CAMPUS',
+            unlockAt: null,
+            lockAt: null,
+            attendancePin: null,
+            bapSummary: null,
+            bapRecordedAt: null,
+          },
+          roster: [
+            {
+              mahasiswa_id: 'm1',
+              nim: '2611001',
+              nama_lengkap: 'Aulia Putri',
+              email: 'aulia@stiepi.ac.id',
+              presensi: {
+                id: 'p1',
+                status: 'hadir',
+                sumber: 'akses_materi',
+                lateMinutes: 0,
+                latitude: -0.9035,
+                longitude: 100.3519,
+                locationAccuracyM: 15,
+                distanceFromCampusM: 42,
+                selfieUrl: '/api/v1/storage/files/presensi/selfie-1.jpg',
+                recordedAt: new Date().toISOString(),
+              },
+            },
+          ],
+        }}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Lihat Bukti/i }));
+    expect(screen.getByText(/Bukti Presensi — Aulia Putri/i)).toBeTruthy();
+    expect(screen.getByText(/42 meter/i)).toBeTruthy();
   });
 });

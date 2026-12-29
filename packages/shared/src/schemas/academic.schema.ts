@@ -261,6 +261,11 @@ export const UpdateAcademicPolicySchema = z.object({
   exam_grace_period_sec: z.coerce.number().int().min(0).max(600).optional(),
   require_tuton_activation: z.boolean().optional(),
   enforce_session_attendance_gate: z.boolean().optional(),
+  require_attendance_selfie: z.boolean().optional(),
+  require_attendance_location: z.boolean().optional(),
+  campus_latitude: z.coerce.number().min(-90).max(90).nullable().optional(),
+  campus_longitude: z.coerce.number().min(-180).max(180).nullable().optional(),
+  campus_radius_m: z.coerce.number().int().min(25).max(50000).optional(),
   late_to_alpha_ratio: z.coerce.number().int().min(0).max(20).optional(),
 });
 

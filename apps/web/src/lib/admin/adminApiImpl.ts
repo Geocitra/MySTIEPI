@@ -27,6 +27,7 @@ import type {
   ReviewPmbApplicantInput,
   RevokeCertificateInput,
   SiadakImportKrsInput,
+  UpdateAcademicPolicyInput,
   UpdateKelasKuliahInput,
   UpdateSkemaSertifikasiInput,
   UpdateUserStatusInput,
@@ -41,6 +42,7 @@ import type {
   KelasKuliahItem,
 } from '../studentApi';
 import type {
+  AcademicPolicyItem,
   AcademyOverviewResponse,
   AdminBankSoalItem,
   AdminBapRecapItem,
@@ -83,6 +85,14 @@ export const adminApi = {
     apiRequest<TahunAkademikItem>(`/academic/tahun-akademik/${id}/activate`, {
       method: 'PATCH',
       auth: true,
+    }),
+  getAcademicPolicy: () =>
+    apiRequest<AcademicPolicyItem>('/academic/policy', { auth: true }),
+  updateAcademicPolicy: (payload: UpdateAcademicPolicyInput) =>
+    apiRequest<AcademicPolicyItem>('/academic/policy', {
+      method: 'PATCH',
+      auth: true,
+      body: JSON.stringify(payload),
     }),
   getAdminOverview: () =>
     apiRequest<AdminOverviewResponse>('/academic/admin/overview', { auth: true }),

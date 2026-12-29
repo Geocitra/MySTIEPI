@@ -56,6 +56,24 @@ export async function updateDefaultAcademicPolicy(
       ...(input.enforce_session_attendance_gate !== undefined
         ? { enforceSessionAttendanceGate: input.enforce_session_attendance_gate }
         : {}),
+      ...(input.require_attendance_selfie !== undefined
+        ? { requireAttendanceSelfie: input.require_attendance_selfie }
+        : {}),
+      ...(input.require_attendance_location !== undefined
+        ? { requireAttendanceLocation: input.require_attendance_location }
+        : {}),
+      ...(input.campus_latitude !== undefined
+        ? { campusLatitude: input.campus_latitude }
+        : {}),
+      ...(input.campus_longitude !== undefined
+        ? { campusLongitude: input.campus_longitude }
+        : {}),
+      ...(input.campus_radius_m !== undefined
+        ? { campusRadiusM: input.campus_radius_m }
+        : {}),
+      ...(input.enforce_session_attendance_gate !== undefined
+        ? { enforceSessionAttendanceGate: input.enforce_session_attendance_gate }
+        : {}),
       ...(input.late_to_alpha_ratio !== undefined
         ? { lateToAlphaRatio: input.late_to_alpha_ratio }
         : {}),

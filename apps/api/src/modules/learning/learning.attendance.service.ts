@@ -9,7 +9,11 @@ import {
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
 import { recordActivityLog } from '../../shared/utils/audit.js';
-import { assertSesiLecturerOwnership, evaluateAttendanceWindow } from './learning.shared.js';
+import {
+  assertSesiLecturerOwnership,
+  calculateDistanceMeters,
+  evaluateAttendanceWindow,
+} from './learning.shared.js';
 
 export async function recordPresensi(
   kelasId: string,
@@ -32,7 +36,15 @@ export async function recordPresensi(
     }),
     prisma.academicPolicy.findFirst({
       where: { isDefault: true },
-      select: { attendanceOpenBeforeMin: true, attendanceToleranceMin: true },
+      select: {
+        attendanceOpenBeforeMin: true,
+        attendanceToleranceMin: true,
+        requireAttendanceSelfie: true,
+        requireAttendanceLocation: true,
+        campusLatitude: true,
+        campusLongitude: true,
+        campusRadiusM: true,
+      },
     }),
   ]);
   if (!sesi) {
@@ -43,6 +55,7 @@ export async function recordPresensi(
   let status: PresensiStatus = input.status;
   let sumber: PresensiSource = input.sumber;
   let lateMinutes = 0;
+  let distanceFromCampusM: number | null = null;
 
   if (actorRole === 'mahasiswa') {
     const mhs = await prisma.mahasiswaProfile.findUnique({
@@ -83,6 +96,47 @@ export async function recordPresensi(
           400,
           ERROR_CODES.VALIDATION_ERROR,
           'PIN presensi tidak sesuai. Masukkan PIN yang dibagikan dosen.'
+        );
+      }
+    }
+
+    const hasCoords = input.latitude !== undefined && input.longitude !== undefined;
+    if (policy?.requireAttendanceLocation && !hasCoords) {
+      throw new AppError(
+        400,
+        ERROR_CODES.VALIDATION_ERROR,
+        'Koordinat lokasi GPS wajib diaktifkan untuk mencatat presensi.'
+      );
+    }
+    if (policy?.requireAttendanceSelfie && !input.selfie_url) {
+      throw new AppError(
+        400,
+        ERROR_CODES.VALIDATION_ERROR,
+        'Bukti foto selfie wajib diunggah untuk mencatat presensi.'
+      );
+    }
+    if (
+      hasCoords &&
+      policy?.campusLatitude !== null &&
+      policy?.campusLatitude !== undefined &&
+      policy?.campusLongitude !== null &&
+      policy?.campusLongitude !== undefined
+    ) {
+      distanceFromCampusM = calculateDistanceMeters(
+        input.latitude!,
+        input.longitude!,
+        policy.campusLatitude,
+        policy.campusLongitude
+      );
+      if (
+        sesi.deliveryMode === 'OFFLINE_CAMPUS' &&
+        policy.requireAttendanceLocation &&
+        distanceFromCampusM > (policy.campusRadiusM ?? 250)
+      ) {
+        throw new AppError(
+          400,
+          ERROR_CODES.VALIDATION_ERROR,
+          `Lokasi Anda berjarak ${distanceFromCampusM} m dari kampus (maksimal ${policy.campusRadiusM ?? 250} m untuk kuliah tatap muka).`
         );
       }
     }
@@ -135,6 +189,11 @@ export async function recordPresensi(
       status,
       sumber,
       lateMinutes,
+      latitude: input.latitude ?? null,
+      longitude: input.longitude ?? null,
+      locationAccuracyM: input.location_accuracy_m ?? null,
+      distanceFromCampusM,
+      selfieUrl: input.selfie_url ?? null,
       ...overrideMeta,
     },
   });
@@ -234,6 +293,11 @@ export async function getMyPresensiSummary(kelasId: string, actorUserId: string)
         minAttendancePercent: true,
         attendanceOpenBeforeMin: true,
         attendanceToleranceMin: true,
+        requireAttendanceSelfie: true,
+        requireAttendanceLocation: true,
+        campusLatitude: true,
+        campusLongitude: true,
+        campusRadiusM: true,
       },
     }),
   ]);
@@ -275,6 +339,11 @@ export async function getMyPresensiSummary(kelasId: string, actorUserId: string)
       min_attendance_percent: policy?.minAttendancePercent ?? 75,
       attendance_open_before_min: policy?.attendanceOpenBeforeMin ?? 15,
       attendance_tolerance_min: policy?.attendanceToleranceMin ?? 15,
+      require_attendance_selfie: Boolean(policy?.requireAttendanceSelfie),
+      require_attendance_location: Boolean(policy?.requireAttendanceLocation),
+      campus_latitude: policy?.campusLatitude ?? null,
+      campus_longitude: policy?.campusLongitude ?? null,
+      campus_radius_m: policy?.campusRadiusM ?? 250,
     },
     records,
   };

@@ -49,7 +49,7 @@ export function AdminMasterStepperBar({
   ];
 
   return (
-    <div className="bg-white border border-zinc-200 rounded-2xl p-4 space-y-3">
+    <div data-tour="admin-master-stepper" className="bg-white border border-zinc-200 rounded-2xl p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#DC171F]">
           URUTAN SETUP MASTER AKADEMIK (KLIK LANGKAH UNTUK FOKUS)

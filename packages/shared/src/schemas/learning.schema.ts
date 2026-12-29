@@ -147,6 +147,16 @@ export const RecordPresensiSchema = z.object({
   sumber: z.enum(PRESENSI_SOURCES).default('akses_materi'),
   pin: z.string().trim().min(4).max(10).optional(),
   override_reason: z.string().trim().min(3).max(255).optional(),
+  latitude: z.coerce.number().min(-90).max(90).optional(),
+  longitude: z.coerce.number().min(-180).max(180).optional(),
+  location_accuracy_m: z.coerce.number().int().min(0).max(100000).optional(),
+  selfie_url: z
+    .string()
+    .trim()
+    .min(1)
+    .max(500)
+    .regex(/^\/api\/v1\/storage\/files\/presensi\/[A-Za-z0-9._-]+$/, 'URL foto selfie tidak valid')
+    .optional(),
 });
 
 export const ControlSesiAttendanceSchema = z.object({

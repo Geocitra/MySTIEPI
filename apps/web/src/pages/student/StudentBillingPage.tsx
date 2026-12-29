@@ -109,7 +109,7 @@ export function StudentBillingPage() {
       )}
 
       {/* 2 Summary KPI Cards ala MyUT Info Tagihan */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div data-tour="billing-summary" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-[#18181B] text-white rounded-2xl p-5 space-y-1">
           <div className="font-mono text-[11px] uppercase text-zinc-400 flex items-center gap-1.5">
             <Wallet className="w-3.5 h-3.5 text-amber-400" /> Tagihan Saat Ini
@@ -179,7 +179,7 @@ export function StudentBillingPage() {
       </div>
 
       {/* Billing History Table */}
-      <div className="bg-white border border-zinc-200 rounded-3xl overflow-hidden">
+      <div data-tour="billing-history" className="bg-white border border-zinc-200 rounded-3xl overflow-hidden">
         {loading ? (
           <div className="p-8 text-center font-mono text-xs text-zinc-500">
             Memuat riwayat billing...

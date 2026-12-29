@@ -475,6 +475,11 @@ model AcademicPolicy {
   examGracePeriodSec      Int                   @default(60) @map("exam_grace_period_sec")
   requireTutonActivation       Boolean               @default(false) @map("require_tuton_activation")
   enforceSessionAttendanceGate Boolean               @default(false) @map("enforce_session_attendance_gate")
+  requireAttendanceSelfie      Boolean               @default(false) @map("require_attendance_selfie")
+  requireAttendanceLocation    Boolean               @default(false) @map("require_attendance_location")
+  campusLatitude               Float?                @map("campus_latitude")
+  campusLongitude              Float?                @map("campus_longitude")
+  campusRadiusM                Int                   @default(250) @map("campus_radius_m")
   lateToAlphaRatio             Int                   @default(0) @map("late_to_alpha_ratio")
   gradingScaleJson             Json                  @map("grading_scale_json")
   isDefault             Boolean               @default(false) @map("is_default")
@@ -738,8 +743,13 @@ model Presensi {
   mahasiswaId String         @map("mahasiswa_id") @db.Uuid
   status      PresensiStatus
   sumber      PresensiSource
-  lateMinutes    Int            @default(0) @map("late_minutes")
-  overrideReason String?        @map("override_reason") @db.VarChar(255)
+  lateMinutes         Int            @default(0) @map("late_minutes")
+  latitude            Float?         @map("latitude")
+  longitude           Float?         @map("longitude")
+  locationAccuracyM   Int?           @map("location_accuracy_m")
+  distanceFromCampusM Int?           @map("distance_from_campus_m")
+  selfieUrl           String?        @map("selfie_url") @db.VarChar(500)
+  overrideReason      String?        @map("override_reason") @db.VarChar(255)
   overriddenById String?        @map("overridden_by_id") @db.Uuid
   recordedAt     DateTime       @default(now()) @map("recorded_at")
   updatedAt   DateTime       @updatedAt @map("updated_at")

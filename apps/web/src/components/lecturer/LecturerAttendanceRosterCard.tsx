@@ -1,9 +1,10 @@
 import type { PresensiStatus } from '@mystiepi/shared';
-import { Download, FileUp, Search, Users } from 'lucide-react';
+import { Camera, Download, FileUp, MapPin, Search, Users } from 'lucide-react';
 import { useMemo, useState, type ChangeEvent } from 'react';
 import type { SesiAttendanceRosterResult } from '../../lib/lecturerApi';
 import { formatPresensiSource, formatPresensiStatus } from '../../lib/uiLabels';
 import { PortalPaginationBar } from '../ui/PortalPaginationBar';
+import { AttendanceProofModal, type AttendanceProofData } from './AttendanceProofModal';
 
 const STATUS_BUTTONS: ReadonlyArray<{ value: PresensiStatus; label: string; activeClass: string }> = [
   { value: 'hadir', label: 'Hadir', activeClass: 'bg-emerald-600 text-white' },
@@ -33,6 +34,7 @@ export function LecturerAttendanceRosterCard({
   const [overrideReason, setOverrideReason] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [activeProof, setActiveProof] = useState<AttendanceProofData | null>(null);
   const pageSize = 10;
 
   const filteredRoster = useMemo(() => {
@@ -204,6 +206,29 @@ export function LecturerAttendanceRosterCard({
                               Catatan: {p.overrideReason}
                             </div>
                           )}
+                          {(p.selfieUrl || (p.latitude !== null && p.latitude !== undefined)) && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveProof({
+                                  namaLengkap: row.nama_lengkap,
+                                  nim: row.nim,
+                                  latitude: p.latitude,
+                                  longitude: p.longitude,
+                                  locationAccuracyM: p.locationAccuracyM,
+                                  distanceFromCampusM: p.distanceFromCampusM,
+                                  selfieUrl: p.selfieUrl,
+                                })
+                              }
+                              className="mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F7F5F0] border border-zinc-300 hover:border-[#DC171F] font-mono text-[10px] font-bold text-[#18181B] cursor-pointer"
+                            >
+                              {p.selfieUrl && <Camera className="w-3 h-3 text-[#DC171F]" />}
+                              {p.latitude !== null && p.latitude !== undefined && (
+                                <MapPin className="w-3 h-3 text-emerald-700" />
+                              )}
+                              <span>Lihat Bukti</span>
+                            </button>
+                          )}
                         </div>
                       ) : (
                         <span className="font-mono text-[11px] text-zinc-400">Belum Absen</span>
@@ -247,6 +272,7 @@ export function LecturerAttendanceRosterCard({
         />
         </div>
       )}
+      <AttendanceProofModal proof={activeProof} onClose={() => setActiveProof(null)} />
     </div>
   );
 }

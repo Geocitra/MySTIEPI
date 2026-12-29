@@ -7,6 +7,7 @@ import { validateWithSchema } from '../../lib/validation';
 import { AdminModal } from './AdminModal';
 import { AdminPaginationBar } from './AdminPaginationBar';
 import { AdminProdiFormCard } from './AdminProdiFormCard';
+import { InfoTooltip } from '../ui/InfoTooltip';
 
 interface AdminProdiMkSectionProps {
   prodis: ProdiItem[];
@@ -136,6 +137,7 @@ export function AdminProdiMkSection({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            data-tour="admin-prodi-form"
             onClick={() => setProdiModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-zinc-300 bg-white text-[#18181B] font-mono text-xs font-bold uppercase hover:bg-zinc-100 cursor-pointer"
           >
@@ -143,11 +145,16 @@ export function AdminProdiMkSection({
           </button>
           <button
             type="button"
+            data-tour="admin-mk-form"
             onClick={() => setMkModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#DC171F] text-white font-mono text-xs font-bold uppercase hover:bg-red-700 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" /> Tambah Mata Kuliah
           </button>
+          <InfoTooltip
+            title="Kode Otomatis (AUTO)"
+            description="Saat membuat Prodi, MK, atau Akun Sivitas, Anda bisa memilih Prodi/Semester agar kode terbentuk otomatis atau mengetik kode manual."
+          />
         </div>
       </div>
 

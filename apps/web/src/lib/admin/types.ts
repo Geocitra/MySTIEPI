@@ -293,3 +293,24 @@ export interface AdminRescheduledSesiItem {
     dosen: { nidn: string; user: { namaLengkap: string } };
   };
 }
+
+export interface AcademicPolicyItem {
+  id: string;
+  nama: string;
+  isDefault: boolean;
+  minAttendancePercent: number;
+  attendanceEnforcement: 'warn' | 'block_uas';
+  attendanceOpenBeforeMin: number;
+  attendanceToleranceMin: number;
+  lateSubmissionMode: 'require_approval' | 'allow_penalty' | 'reject';
+  latePenaltyPerDay: number;
+  examGracePeriodSec: number;
+  requireTutonActivation: boolean;
+  enforceSessionAttendanceGate: boolean;
+  requireAttendanceSelfie: boolean;
+  requireAttendanceLocation: boolean;
+  campusLatitude: number | null;
+  campusLongitude: number | null;
+  campusRadiusM: number;
+  lateToAlphaRatio: number;
+}

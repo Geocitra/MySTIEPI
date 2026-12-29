@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { STUDY_SERVICE_SCHEMES, type StudyServiceScheme } from '@mystiepi/shared';
 import type { KrsWorkspaceMeta } from '../../lib/studentApi';
 import { formatSkemaLayananLabel } from '../../lib/uiLabels';
+import { InfoTooltip } from '../ui/InfoTooltip';
 import type { PaymentModalData } from '../billing/PaymentModal';
 
 const WILAYAH_UJIAN_OPTIONS = [
@@ -70,8 +71,12 @@ export function KrsWorkspaceCards({
       {/* 1. Breakdown SKS & Skema Layanan */}
       <div className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-            Informasi SKS &amp; Layanan
+          <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+            <span>Informasi SKS &amp; Layanan</span>
+            <InfoTooltip
+              title="Skema Layanan & SKS"
+              description="SIPAS adalah paket mata kuliah tetap per semester, sedangkan Non-SIPAS memungkinkan pilih mata kuliah satuan sesuai sisa batas SKS."
+            />
           </span>
           <span className="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#F7F5F0] text-[#18181B]">
             {tahun_akademik ? tahun_akademik.nama : 'TA Belum Aktif'}
